@@ -35,6 +35,8 @@ public abstract class Enemy {
         return (int) Math.ceil(hp);
     }
 
+    public abstract String getSpriteName();
+
     public abstract float getStopY(float barricadeStopY);
 
     public abstract float getAttackInterval();

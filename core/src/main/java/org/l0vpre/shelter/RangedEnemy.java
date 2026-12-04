@@ -6,6 +6,11 @@ public class RangedEnemy extends Enemy {
     }
 
     @Override
+    public String getSpriteName() {
+        return "enemy-ranged";
+    }
+
+    @Override
     public float getStopY(float barricadeStopY) {
         return barricadeStopY + 80;
     }

@@ -10,6 +10,11 @@ public class MeleeEnemy extends Enemy {
     }
 
     @Override
+    public String getSpriteName() {
+        return "enemy-melee";
+    }
+
+    @Override
     public float getStopY(float barricadeStopY) {
         return barricadeStopY;
     }

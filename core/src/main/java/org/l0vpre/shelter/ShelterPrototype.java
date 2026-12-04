@@ -1,6 +1,8 @@
 package org.l0vpre.shelter;
 
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
@@ -56,6 +58,7 @@ public class ShelterPrototype extends ApplicationAdapter {
     private BitmapFont font;
     private final GlyphLayout labelLayout = new GlyphLayout();
     private SpriteSheet sprite;
+    private final Map<String, SpriteSheet> sprites = new LinkedHashMap<>();
     private double elapsedMillis;
 
     private final GameSession session = new GameSession();
@@ -99,6 +102,11 @@ public class ShelterPrototype extends ApplicationAdapter {
         font.getData().setScale(1.5f);
         sprite = new SpriteSheet(Gdx.files.internal("sprites/placeholder.png"),
                 Gdx.files.internal("sprites/placeholder.json"));
+        for (String name : new String[]{"enemy-melee", "enemy-ranged", "weapon-pistol",
+                "weapon-grenade", "barricade"}) {
+            sprites.put(name, new SpriteSheet(Gdx.files.internal("sprites/" + name + ".png"),
+                    Gdx.files.internal("sprites/" + name + ".json")));
+        }
 
         Gdx.input.setInputProcessor(new InputAdapter() {
             @Override
@@ -479,15 +487,6 @@ public class ShelterPrototype extends ApplicationAdapter {
         }
         shapes.setColor(0.34f, 0.38f, 0.39f, 1f);
         shapes.rect(STATUS_X, STATUS_Y, STATUS_WIDTH, STATUS_HEIGHT);
-        shapes.setColor(0.52f, 0.38f, 0.25f, 1f);
-        shapes.rect(BARRICADE_X, BARRICADE_Y, BARRICADE_WIDTH, BARRICADE_HEIGHT);
-        if (battle != null && session.getState() != GameSession.State.MENU) {
-            for (Enemy enemy : battle.getEnemies()) {
-                shapes.setColor(enemy.getRed(), enemy.getGreen(), enemy.getBlue(), 1f);
-                shapes.rect(enemy.getX() - ENEMY_SIZE / 2f, enemy.getY() - ENEMY_SIZE / 2f,
-                        ENEMY_SIZE, ENEMY_SIZE);
-            }
-        }
         shapes.end();
 
         if (battle != null && session.getState() != GameSession.State.MENU
@@ -524,6 +523,23 @@ public class ShelterPrototype extends ApplicationAdapter {
         batch.setProjectionMatrix(viewport.getCamera().combined);
         batch.begin();
         batch.draw(frame, HERO_X - width / 2f, HERO_Y - height / 2f, width, height);
+        drawBarricade();
+        if (battle != null && session.getState() != GameSession.State.MENU) {
+            for (Enemy enemy : battle.getEnemies()) {
+                drawFitted(sprites.get(enemy.getSpriteName()).frameAt((long) elapsedMillis),
+                        enemy.getX() - ENEMY_SIZE / 2f, enemy.getY() - ENEMY_SIZE / 2f,
+                        ENEMY_SIZE, ENEMY_SIZE);
+            }
+        }
+        if (battle != null && (session.getState() == GameSession.State.PLAYING
+                || session.getState() == GameSession.State.PAUSED)) {
+            for (int i = 0; i < battle.getActiveWeapons().size(); i++) {
+                ItemInstance item = battle.getActiveWeapons().get(i);
+                float x = PANEL_X + 5 + (i % 9) * 55;
+                float y = PANEL_Y + 58 - (i / 9) * 50;
+                drawItemIcon(item, x, y, 44, 27);
+            }
+        }
         if (battle != null && session.getState() != GameSession.State.MENU) {
             if (session.getCurrentWave() > 0) {
                 font.draw(batch, "Wave " + session.getCurrentWave() + "   HP: "
@@ -606,6 +622,7 @@ public class ShelterPrototype extends ApplicationAdapter {
         shapes.end();
 
         batch.begin();
+        drawBackpackIcons(gridY);
         font.draw(batch, "Expand Inventory", GRID_X, gridY + 515);
         font.draw(batch, "Expansion points: " + session.getExpansion().getRemaining(),
                 GRID_X, gridY + 475);
@@ -698,6 +715,12 @@ public class ShelterPrototype extends ApplicationAdapter {
         shapes.end();
 
         batch.begin();
+        drawBackpackIcons(gridY);
+        for (int i = 0; i < positions.size(); i++) {
+            ItemInstance item = session.getInventory().getFinds().get(i);
+            FindLayout.Position position = positions.get(i);
+            drawItemIcon(item, position.x(), position.y(), position.width(), position.height());
+        }
         font.draw(batch, "Shop", GRID_X, gridY + 505);
         String label = inventoryMessage;
         if (selectedItem != null) {
@@ -710,6 +733,84 @@ public class ShelterPrototype extends ApplicationAdapter {
         font.draw(batch, "Refresh " + session.getRefreshesRemaining(), 65, gridY - 186);
         font.draw(batch, "Start battle", 285, gridY - 186);
         batch.end();
+    }
+
+    private void drawBackpackIcons(float gridY) {
+        for (Placement placement : session.getBackpack().getPlacements()) {
+            ItemInstance item = placement.item();
+            int minRow = Integer.MAX_VALUE;
+            int maxRow = Integer.MIN_VALUE;
+            int minColumn = Integer.MAX_VALUE;
+            int maxColumn = Integer.MIN_VALUE;
+            for (Cell cell : item.getDefinition().getCells()) {
+                minRow = Math.min(minRow, cell.row());
+                maxRow = Math.max(maxRow, cell.row());
+                minColumn = Math.min(minColumn, cell.column());
+                maxColumn = Math.max(maxColumn, cell.column());
+            }
+            float x = GRID_X + (placement.column() + minColumn) * CELL_SIZE;
+            float y = gridY + (Backpack.SIZE - 1 - placement.row() - maxRow) * CELL_SIZE;
+            drawItemIcon(item, x, y, (maxColumn - minColumn + 1) * CELL_SIZE,
+                    (maxRow - minRow + 1) * CELL_SIZE);
+        }
+    }
+
+    private void drawItemIcon(ItemInstance item, float x, float y, float width, float height) {
+        SpriteSheet sheet = sprites.get("weapon-" + item.getDefinition().getId());
+        if (sheet == null) {
+            return;
+        }
+        TextureRegion frame = sheet.frameAt((long) elapsedMillis);
+        int minRow = Integer.MAX_VALUE;
+        int maxRow = Integer.MIN_VALUE;
+        int minColumn = Integer.MAX_VALUE;
+        int maxColumn = Integer.MIN_VALUE;
+        for (Cell cell : item.getDefinition().getCells()) {
+            minRow = Math.min(minRow, cell.row());
+            maxRow = Math.max(maxRow, cell.row());
+            minColumn = Math.min(minColumn, cell.column());
+            maxColumn = Math.max(maxColumn, cell.column());
+        }
+        float cellWidth = width / (maxColumn - minColumn + 1);
+        float cellHeight = height / (maxRow - minRow + 1);
+        float scale = Math.min(width / frame.getRegionWidth(), height / frame.getRegionHeight()) * 0.9f;
+        float imageWidth = frame.getRegionWidth() * scale;
+        float imageHeight = frame.getRegionHeight() * scale;
+        float imageX = x + (width - imageWidth) / 2;
+        float imageY = y + (height - imageHeight) / 2;
+        for (Cell cell : item.getDefinition().getCells()) {
+            float left = Math.max(imageX, x + (cell.column() - minColumn) * cellWidth);
+            float right = Math.min(imageX + imageWidth, x + (cell.column() - minColumn + 1) * cellWidth);
+            float bottom = Math.max(imageY, y + (maxRow - cell.row()) * cellHeight);
+            float top = Math.min(imageY + imageHeight, y + (maxRow - cell.row() + 1) * cellHeight);
+            if (right <= left || top <= bottom) {
+                continue;
+            }
+            float u = frame.getU() + (frame.getU2() - frame.getU()) * (left - imageX) / imageWidth;
+            float u2 = frame.getU() + (frame.getU2() - frame.getU()) * (right - imageX) / imageWidth;
+            float v = frame.getV() + (frame.getV2() - frame.getV()) * (imageY + imageHeight - top) / imageHeight;
+            float v2 = frame.getV() + (frame.getV2() - frame.getV()) * (imageY + imageHeight - bottom) / imageHeight;
+            batch.draw(frame.getTexture(), left, bottom, right - left, top - bottom, u, v2, u2, v);
+        }
+    }
+
+    private void drawBarricade() {
+        TextureRegion frame = sprites.get("barricade").frameAt((long) elapsedMillis);
+        float tileWidth = BARRICADE_HEIGHT * frame.getRegionWidth() / (float) frame.getRegionHeight();
+        for (float x = BARRICADE_X; x < BARRICADE_X + BARRICADE_WIDTH; x += tileWidth) {
+            float width = Math.min(tileWidth, BARRICADE_X + BARRICADE_WIDTH - x);
+            float u2 = frame.getU() + (frame.getU2() - frame.getU()) * width / tileWidth;
+            batch.draw(frame.getTexture(), x, BARRICADE_Y, width, BARRICADE_HEIGHT,
+                    frame.getU(), frame.getV2(), u2, frame.getV());
+        }
+    }
+
+    private void drawFitted(TextureRegion frame, float x, float y, float width, float height) {
+        float scale = Math.min(width / frame.getRegionWidth(), height / frame.getRegionHeight());
+        float drawWidth = frame.getRegionWidth() * scale;
+        float drawHeight = frame.getRegionHeight() * scale;
+        batch.draw(frame, x + (width - drawWidth) / 2, y + (height - drawHeight) / 2,
+                drawWidth, drawHeight);
     }
 
     private void setItemColor(ItemInstance item) {
@@ -792,6 +893,20 @@ public class ShelterPrototype extends ApplicationAdapter {
         previous.dispose();
     }
 
+    protected void replaceSprite(String name, FileHandle png, FileHandle json) {
+        if (name.equals("placeholder")) {
+            replaceSprite(png, json);
+            return;
+        }
+        SpriteSheet previous = sprites.get(name);
+        if (previous == null) {
+            throw new IllegalArgumentException("Unknown sprite: " + name);
+        }
+        SpriteSheet replacement = new SpriteSheet(png, json);
+        sprites.put(name, replacement);
+        previous.dispose();
+    }
+
     @Override
     public void resize(int width, int height) {
         cancelSelection();
@@ -828,6 +943,9 @@ public class ShelterPrototype extends ApplicationAdapter {
         batch.dispose();
         font.dispose();
         sprite.dispose();
+        for (SpriteSheet sheet : sprites.values()) {
+            sheet.dispose();
+        }
 
         Gdx.app.log(TAG, "dispose");
     }
