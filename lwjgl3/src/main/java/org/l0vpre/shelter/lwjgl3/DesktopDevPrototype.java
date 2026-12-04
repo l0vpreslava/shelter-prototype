@@ -22,7 +22,7 @@ public class DesktopDevPrototype extends ShelterPrototype {
     private static final long POLL_MILLIS = 100;
     private static final long DEBOUNCE_MILLIS = 300;
     private static final String[] NAMES = {
-            "placeholder", "enemy-melee", "enemy-ranged", "weapon-pistol", "weapon-grenade", "barricade"
+            "hero", "enemy-melee", "enemy-ranged", "weapon-pistol", "weapon-grenade", "barricade"
     };
 
     private record Revision(File file, long modified, long size) { }
@@ -63,6 +63,13 @@ public class DesktopDevPrototype extends ShelterPrototype {
     }
 
     private Revision sourceRevision(String name) {
+        if (name.equals("hero")) {
+            File heroAseprite = new File(artDirectory, "hero.aseprite");
+            File heroAse = new File(artDirectory, "hero.ase");
+            if (!heroAseprite.isFile() && !heroAse.isFile()) {
+                name = "placeholder";
+            }
+        }
         File aseprite = new File(artDirectory, name + ".aseprite");
         File ase = new File(artDirectory, name + ".ase");
         File source = aseprite;

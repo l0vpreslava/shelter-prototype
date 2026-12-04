@@ -10,6 +10,7 @@ public class WaveProgressTest {
             enemy.takeDamage(15);
         }
         session.update(0.1f, 864);
+        TestFixtures.resolveChoices(session);
     }
 
     @Test
@@ -20,6 +21,7 @@ public class WaveProgressTest {
         assertTrue(session.startWave());
         session.update(2.5f, 864);
         assertTrue(session.useAbility());
+        TestFixtures.resolveChoices(session);
         assertEquals(GameSession.State.WAVE_COMPLETE, session.getState());
         assertEquals(1, session.getCompletedWaves());
         assertFalse(session.useAbility());

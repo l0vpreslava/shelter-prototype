@@ -12,6 +12,26 @@ public class TestFixtures {
         session.confirmExpansion();
     }
 
+    public static void resolveChoices(GameSession session) {
+        while (session.getState() == GameSession.State.CHOOSING_TRAIT
+                || session.getState() == GameSession.State.EXPANDING) {
+            if (session.getState() == GameSession.State.CHOOSING_TRAIT) {
+                session.selectTrait(0);
+                session.confirmTrait();
+            } else {
+                ExpansionController expansion = session.getExpansion();
+                for (int row = 0; row < Backpack.SIZE && expansion.getRemaining() > 0; row++) {
+                    for (int column = 0; column < Backpack.SIZE && expansion.getRemaining() > 0; column++) {
+                        if (!session.getBackpack().isOpen(row, column)) {
+                            expansion.toggle(row, column);
+                        }
+                    }
+                }
+                session.confirmExpansion();
+            }
+        }
+    }
+
     public static Backpack backpack() {
         return inventory().getBackpack();
     }

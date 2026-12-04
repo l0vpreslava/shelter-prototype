@@ -9,6 +9,11 @@ public class SingleAttack implements AttackBehavior {
     }
 
     @Override
+    public AttackCategory getCategory() {
+        return AttackCategory.NORMAL;
+    }
+
+    @Override
     public float getEffectRadius() {
         return 0;
     }

@@ -21,6 +21,11 @@ public class AreaAttack implements AttackBehavior {
     }
 
     @Override
+    public AttackCategory getCategory() {
+        return AttackCategory.AREA;
+    }
+
+    @Override
     public float getEffectRadius() {
         return radius;
     }

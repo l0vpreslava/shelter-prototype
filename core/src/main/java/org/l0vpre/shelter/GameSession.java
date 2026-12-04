@@ -1,7 +1,11 @@
 package org.l0vpre.shelter;
 
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
+
 public class GameSession {
-    public enum State { MENU, PLAYING, PAUSED, EXPANDING, PREPARING, GAME_OVER, WAVE_COMPLETE }
+    public enum State { MENU, PLAYING, PAUSED, EXPANDING, CHOOSING_TRAIT, PREPARING, GAME_OVER, WAVE_COMPLETE }
 
     private State state = State.MENU;
     private Barricade barricade;
@@ -14,9 +18,84 @@ public class GameSession {
     private int refreshesRemaining;
     private int currentWave;
     private int completedWaves;
+    private RunProgress progress;
+    private State afterChoices;
+    private int traitLevel;
+    private int selectedTrait = -1;
+    private boolean initialExpansion;
+    private final TraitGenerator traitGenerator = new TraitGenerator(new Random());
+    private List<TraitOffer> traitOffers = Collections.emptyList();
 
     public State getState() {
         return state;
+    }
+
+    public RunProgress getProgress() {
+        return progress;
+    }
+
+    public int getTraitLevel() {
+        return traitLevel;
+    }
+
+    public List<TraitOffer> getTraitOffers() {
+        return traitOffers;
+    }
+
+    public int getSelectedTrait() {
+        return selectedTrait;
+    }
+
+    public boolean selectTrait(int index) {
+        if (state != State.CHOOSING_TRAIT || index < 0 || index >= traitOffers.size()) {
+            return false;
+        }
+        selectedTrait = index;
+        return true;
+    }
+
+    public boolean confirmTrait() {
+        if (state != State.CHOOSING_TRAIT || selectedTrait < 0) {
+            return false;
+        }
+        progress.applyTrait(traitOffers.get(selectedTrait));
+        selectedTrait = -1;
+        if (ExpansionController.isExpansionLevel(traitLevel)) {
+            int closed = 0;
+            for (int row = 0; row < Backpack.SIZE; row++) {
+                for (int column = 0; column < Backpack.SIZE; column++) {
+                    if (!inventory.getBackpack().isOpen(row, column)) {
+                        closed++;
+                    }
+                }
+            }
+            if (closed > 0) {
+                expansion = new ExpansionController(inventory.getBackpack(), Math.min(6, closed));
+                initialExpansion = false;
+                state = State.EXPANDING;
+                return true;
+            }
+        }
+        nextChoice();
+        return true;
+    }
+
+    private void nextChoice() {
+        if (progress.hasPendingLevel()) {
+            traitLevel = progress.takePendingLevel();
+            traitOffers = traitGenerator.generate(PrototypeBalance.TRAIT_OFFER_COUNT);
+            selectedTrait = -1;
+            state = State.CHOOSING_TRAIT;
+        } else {
+            state = afterChoices;
+        }
+    }
+
+    private void showPendingChoices() {
+        if (progress.hasPendingLevel()) {
+            afterChoices = state;
+            nextChoice();
+        }
     }
 
     public int getCurrentWave() {
@@ -55,9 +134,13 @@ public class GameSession {
         if (state != State.EXPANDING || !expansion.confirm()) {
             return false;
         }
-        supply = new SupplyController();
-        supply.addFinds(inventory);
-        state = State.PREPARING;
+        if (initialExpansion) {
+            supply = new SupplyController();
+            supply.addFinds(inventory);
+            state = State.PREPARING;
+        } else {
+            nextChoice();
+        }
         return true;
     }
 
@@ -68,9 +151,14 @@ public class GameSession {
     public void start() {
         inventory = new Inventory();
         barricade = new Barricade(100);
-        battle = new Battle(barricade, 270, 210, 304);
+        progress = new RunProgress();
+        battle = new Battle(barricade, 270, 210, 304, progress);
         supply = null;
         expansion = new ExpansionController(inventory.getBackpack(), 12);
+        initialExpansion = true;
+        selectedTrait = -1;
+        traitLevel = 0;
+        traitOffers = Collections.emptyList();
         wave = null;
         abilityCooldown = 0;
         refreshesRemaining = 3;
@@ -125,11 +213,20 @@ public class GameSession {
             return false;
         }
 
+        if (battle.isGameOver()) {
+            state = State.GAME_OVER;
+            return false;
+        }
         battle.pulse();
         abilityCooldown = 15;
         wave.checkComplete();
-        if (wave.isComplete()) {
-            completeWave();
+        if (battle.isGameOver()) {
+            state = State.GAME_OVER;
+        } else {
+            if (wave.isComplete()) {
+                completeWave();
+            }
+            showPendingChoices();
         }
         return true;
     }
@@ -166,8 +263,11 @@ public class GameSession {
         wave.update(delta, spawnY);
         if (battle.isGameOver()) {
             state = State.GAME_OVER;
-        } else if (wave.isComplete()) {
-            completeWave();
+        } else {
+            if (wave.isComplete()) {
+                completeWave();
+            }
+            showPendingChoices();
         }
     }
 }

@@ -12,6 +12,7 @@ public class Battle {
 
     private final ArrayList<Enemy> enemies = new ArrayList<>();
     private final Barricade barricade;
+    private final RunProgress progress;
     private final float heroX;
     private final float heroY;
     private final float stopY;
@@ -24,10 +25,19 @@ public class Battle {
     private int kills;
 
     public Battle(Barricade barricade, float heroX, float heroY, float stopY) {
+        this(barricade, heroX, heroY, stopY, null);
+    }
+
+    public Battle(Barricade barricade, float heroX, float heroY, float stopY, RunProgress progress) {
+        this.progress = progress;
         this.barricade = barricade;
         this.heroX = heroX;
         this.heroY = heroY;
         this.stopY = stopY;
+    }
+
+    public boolean hasPendingLevel() {
+        return progress != null && progress.hasPendingLevel();
     }
 
     public void setWeapons(Backpack backpack) {
@@ -135,7 +145,8 @@ public class Battle {
                     // Gold temporarily uses purple damage until the original value is known.
                     multiplier = 2.2f;
                 }
-                definition.getAttack().attack(target, enemies, definition.getDamage() * multiplier);
+                definition.getAttack().attack(target, enemies, definition.getDamage() * multiplier
+                        * (progress == null ? 1 : progress.damageMultiplier(definition.getAttack().getCategory())));
                 cooldowns.put(weapon, definition.getInterval());
                 shotX = target.getX();
                 shotY = target.getY();
@@ -162,6 +173,9 @@ public class Battle {
             if (iterator.next().getHp() <= 0) {
                 iterator.remove();
                 kills++;
+                if (progress != null) {
+                    progress.rewardKill();
+                }
             }
         }
     }

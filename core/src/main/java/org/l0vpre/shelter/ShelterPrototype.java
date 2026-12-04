@@ -100,8 +100,8 @@ public class ShelterPrototype extends ApplicationAdapter {
         batch = new SpriteBatch();
         font = new BitmapFont();
         font.getData().setScale(1.5f);
-        sprite = new SpriteSheet(Gdx.files.internal("sprites/placeholder.png"),
-                Gdx.files.internal("sprites/placeholder.json"));
+        sprite = new SpriteSheet(Gdx.files.internal("sprites/hero.png"),
+                Gdx.files.internal("sprites/hero.json"));
         for (String name : new String[]{"enemy-melee", "enemy-ranged", "weapon-pistol",
                 "weapon-grenade", "barricade"}) {
             sprites.put(name, new SpriteSheet(Gdx.files.internal("sprites/" + name + ".png"),
@@ -237,6 +237,24 @@ public class ShelterPrototype extends ApplicationAdapter {
         viewport.unproject(touch);
         GameSession.State state = session.getState();
         float middle = worldHeight / 2f;
+
+        if (state == GameSession.State.CHOOSING_TRAIT) {
+            if (touch.x >= 54 && touch.x <= 486) {
+                for (int i = 0; i < session.getTraitOffers().size(); i++) {
+                    float bottom = middle + 110 - i * 76;
+                    if (touch.y >= bottom && touch.y <= bottom + 64) {
+                        session.selectTrait(i);
+                        return true;
+                    }
+                }
+            }
+            if (touch.x >= 150 && touch.x <= 390
+                    && touch.y >= middle - 205 && touch.y <= middle - 145) {
+                session.confirmTrait();
+                return true;
+            }
+            return false;
+        }
 
         if (state == GameSession.State.EXPANDING) {
             float gridY = middle - 216;
@@ -485,6 +503,16 @@ public class ShelterPrototype extends ApplicationAdapter {
                 || session.getState() == GameSession.State.PAUSED)) {
             drawWeapons(battle);
         }
+        if (session.getProgress() != null && session.getState() != GameSession.State.MENU) {
+            shapes.setColor(0.14f, 0.17f, 0.18f, 1f);
+            shapes.rect(20, worldHeight - 76, 180, 8);
+            float xpFraction = (float) (session.getProgress().getXp() / PrototypeBalance.XP_PER_LEVEL);
+            if (session.getProgress().getLevel() == PrototypeBalance.MAX_LEVEL) {
+                xpFraction = 1;
+            }
+            shapes.setColor(0.35f, 0.72f, 0.55f, 1f);
+            shapes.rect(20, worldHeight - 76, 180 * xpFraction, 8);
+        }
         shapes.setColor(0.34f, 0.38f, 0.39f, 1f);
         shapes.rect(STATUS_X, STATUS_Y, STATUS_WIDTH, STATUS_HEIGHT);
         shapes.end();
@@ -551,12 +579,22 @@ public class ShelterPrototype extends ApplicationAdapter {
                         enemy.getY() + ENEMY_SIZE / 2f + 20);
             }
         }
+        if (session.getProgress() != null && session.getState() != GameSession.State.MENU) {
+            String level = "Level " + session.getProgress().getLevel();
+            if (session.getProgress().getLevel() == PrototypeBalance.MAX_LEVEL) {
+                level += " MAX";
+            }
+            font.draw(batch, level + "   Gold " + session.getProgress().getGold(),
+                    20, worldHeight - 44);
+        }
         if (session.getState() == GameSession.State.MENU) {
             font.draw(batch, "Inventory", PANEL_X + 20, PANEL_Y + PANEL_HEIGHT - 24);
         }
         batch.end();
 
-        if (session.getState() == GameSession.State.EXPANDING) {
+        if (session.getState() == GameSession.State.CHOOSING_TRAIT) {
+            drawTraitChoice();
+        } else if (session.getState() == GameSession.State.EXPANDING) {
             drawExpansion();
         } else if (session.getState() == GameSession.State.PREPARING) {
             drawBackpack();
@@ -590,6 +628,55 @@ public class ShelterPrototype extends ApplicationAdapter {
             shapes.setColor(0.4f, 0.8f, 0.5f, 1f);
             shapes.rect(x, y - 5, 44 * ready, 4);
         }
+    }
+
+    private void drawTraitChoice() {
+        float middle = worldHeight / 2f;
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        shapes.setColor(0.09f, 0.12f, 0.15f, 1f);
+        shapes.rect(24, middle - 230, 492, 490);
+        for (int i = 0; i < session.getTraitOffers().size(); i++) {
+            TraitRarity rarity = session.getTraitOffers().get(i).rarity();
+            if (rarity == TraitRarity.BLUE) {
+                shapes.setColor(0.30f, 0.55f, 0.85f, 1f);
+            } else if (rarity == TraitRarity.PURPLE) {
+                shapes.setColor(0.65f, 0.32f, 0.78f, 1f);
+            } else {
+                shapes.setColor(0.95f, 0.72f, 0.18f, 1f);
+            }
+            float bottom = middle + 110 - i * 76;
+            shapes.rect(54, bottom, 432, 64);
+            if (session.getSelectedTrait() == i) {
+                shapes.setColor(0.30f, 0.50f, 0.39f, 1f);
+            } else {
+                shapes.setColor(0.17f, 0.21f, 0.24f, 1f);
+            }
+            shapes.rect(58, bottom + 4, 424, 56);
+        }
+        if (session.getSelectedTrait() < 0) {
+            shapes.setColor(0.13f, 0.15f, 0.16f, 1f);
+        } else {
+            shapes.setColor(0.20f, 0.26f, 0.30f, 1f);
+        }
+        shapes.rect(150, middle - 205, 240, 60);
+        shapes.end();
+
+        batch.begin();
+        font.draw(batch, "Select Trait - Level " + session.getTraitLevel(), 54, middle + 235);
+        for (int i = 0; i < session.getTraitOffers().size(); i++) {
+            TraitOffer offer = session.getTraitOffers().get(i);
+            String name = offer.label();
+            labelLayout.setText(font, name);
+            float scale = Math.min(1.5f, 1.5f * 404 / labelLayout.width);
+            font.getData().setScale(scale);
+            float bottom = middle + 110 - i * 76;
+            font.draw(batch, name, 68, bottom + 52);
+            font.getData().setScale(1.5f);
+            font.draw(batch, "Taken: " + session.getProgress().getTraitCount(offer.type()),
+                    68, bottom + 27);
+        }
+        font.draw(batch, "Select", 195, middle - 163);
+        batch.end();
     }
 
     private void drawExpansion() {
@@ -853,6 +940,7 @@ public class ShelterPrototype extends ApplicationAdapter {
             font.draw(batch, "Wave: " + session.getCurrentWave(), 70, middle + 90);
             font.draw(batch, "Enemies killed: " + session.getBattle().getKills(), 70, middle + 45);
             font.draw(batch, "Completed waves: " + session.getCompletedWaves(), 70, middle);
+            font.draw(batch, "Gold earned: " + session.getProgress().getGold(), 70, middle - 45);
             font.draw(batch, "Return", 85, middle - 112);
             font.draw(batch, "Restart", 320, middle - 112);
         } else if (state == GameSession.State.PLAYING) {
@@ -894,7 +982,7 @@ public class ShelterPrototype extends ApplicationAdapter {
     }
 
     protected void replaceSprite(String name, FileHandle png, FileHandle json) {
-        if (name.equals("placeholder")) {
+        if (name.equals("hero") || name.equals("placeholder")) {
             replaceSprite(png, json);
             return;
         }

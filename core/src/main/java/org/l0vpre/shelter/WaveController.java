@@ -51,6 +51,9 @@ public class WaveController {
             spawnTimer -= step;
 
             checkComplete();
+            if (battle.hasPendingLevel()) {
+                break;
+            }
         }
     }
 }

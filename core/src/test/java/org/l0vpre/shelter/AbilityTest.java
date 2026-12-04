@@ -52,6 +52,7 @@ public class AbilityTest {
         session.update(2.5f, 864);
         assertTrue(session.useAbility());
         assertEquals(4, session.getBattle().getKills());
+        TestFixtures.resolveChoices(session);
         assertEquals(GameSession.State.WAVE_COMPLETE, session.getState());
         assertFalse(session.useAbility());
         session.update(20, 864);

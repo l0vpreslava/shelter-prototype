@@ -65,6 +65,7 @@ public class GameSessionTest {
             enemy.takeDamage(15);
         }
         session.update(0.1f, 864);
+        TestFixtures.resolveChoices(session);
         assertEquals(GameSession.State.WAVE_COMPLETE, session.getState());
         session.menu();
         assertEquals(GameSession.State.MENU, session.getState());
