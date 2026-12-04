@@ -180,7 +180,10 @@ public class ProgressTest {
         assertEquals(GameSession.State.PREPARING, session.getState());
         assertEquals(1, session.getCompletedWaves());
         assertEquals(4, session.getProgress().getTraitCount(TraitType.NORMAL_DAMAGE)
-                + session.getProgress().getTraitCount(TraitType.AREA_DAMAGE) + session.getProgress().getTraitCount(TraitType.XP_GAIN));
+                + session.getProgress().getTraitCount(TraitType.AREA_DAMAGE)
+                + session.getProgress().getTraitCount(TraitType.XP_GAIN)
+                + session.getProgress().getTraitCount(TraitType.RELOAD)
+                + session.getProgress().getTraitCount(TraitType.AREA_RELOAD));
         session.start();
         assertEquals(1, session.getProgress().getLevel());
         assertEquals(0, session.getProgress().getGold());

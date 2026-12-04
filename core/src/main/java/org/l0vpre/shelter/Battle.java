@@ -57,6 +57,27 @@ public class Battle {
         return Collections.unmodifiableList(weapons);
     }
 
+    public float getReloadInterval(ItemInstance item) {
+        ItemDefinition definition = item.getDefinition();
+        float multiplier = progress == null ? 1 : progress.reloadMultiplier(definition.getAttack().getCategory());
+        return definition.getInterval() * multiplier;
+    }
+
+    public void applyTrait(TraitOffer offer) {
+        if (progress == null) {
+            return;
+        }
+        Map<ItemInstance, Float> oldIntervals = new IdentityHashMap<>();
+        for (ItemInstance item : cooldowns.keySet()) {
+            oldIntervals.put(item, getReloadInterval(item));
+        }
+        progress.applyTrait(offer);
+        for (ItemInstance item : cooldowns.keySet()) {
+            float remaining = cooldowns.get(item);
+            cooldowns.put(item, remaining * getReloadInterval(item) / oldIntervals.get(item));
+        }
+    }
+
     public float getCooldown(ItemInstance item) {
         Float cooldown = cooldowns.get(item);
         return cooldown == null ? 0 : cooldown;
@@ -147,7 +168,7 @@ public class Battle {
                 }
                 definition.getAttack().attack(target, enemies, definition.getDamage() * multiplier
                         * (progress == null ? 1 : progress.damageMultiplier(definition.getAttack().getCategory())));
-                cooldowns.put(weapon, definition.getInterval());
+                cooldowns.put(weapon, getReloadInterval(weapon));
                 shotX = target.getX();
                 shotY = target.getY();
                 shotRadius = definition.getAttack().getEffectRadius();

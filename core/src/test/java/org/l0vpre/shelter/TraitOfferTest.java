@@ -10,14 +10,14 @@ public class TraitOfferTest {
     @Test
     public void generatorReturnsDistinctReadonlyOffersAndValidatesCount() {
         TraitGenerator generator = new TraitGenerator(new Random(5));
-        for (int count : new int[]{3, 4, 9}) {
+        for (int count : new int[]{3, 4, 15}) {
             List<TraitOffer> offers = generator.generate(count);
             assertEquals(count, offers.size());
             assertEquals(count, new HashSet<>(offers).size());
             assertThrows(UnsupportedOperationException.class, () -> offers.clear());
         }
         assertThrows(IllegalArgumentException.class, () -> generator.generate(-1));
-        assertThrows(IllegalArgumentException.class, () -> generator.generate(10));
+        assertThrows(IllegalArgumentException.class, () -> generator.generate(16));
     }
 
     @Test

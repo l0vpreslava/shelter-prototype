@@ -9,9 +9,13 @@ public class RunProgress {
     private int normalTraits;
     private int areaTraits;
     private int xpTraits;
+    private int reloadTraits;
+    private int areaReloadTraits;
     private double normalBonus;
     private double areaBonus;
     private double xpBonus;
+    private double reloadBonus;
+    private double areaReloadBonus;
     private final ArrayDeque<Integer> pendingLevels = new ArrayDeque<>();
 
     public int getLevel() {
@@ -34,6 +38,10 @@ public class RunProgress {
                 return areaTraits;
             case XP_GAIN:
                 return xpTraits;
+            case RELOAD:
+                return reloadTraits;
+            case AREA_RELOAD:
+                return areaReloadTraits;
             default:
                 return 0;
         }
@@ -77,7 +85,23 @@ public class RunProgress {
                 xpTraits++;
                 xpBonus += offer.bonus();
                 break;
+            case RELOAD:
+                reloadTraits++;
+                reloadBonus += offer.bonus();
+                break;
+            case AREA_RELOAD:
+                areaReloadTraits++;
+                areaReloadBonus += offer.bonus();
+                break;
         }
+    }
+
+    public float reloadMultiplier(AttackCategory category) {
+        double reduction = reloadBonus;
+        if (category == AttackCategory.AREA) {
+            reduction += areaReloadBonus;
+        }
+        return (float) Math.max(PrototypeBalance.MIN_RELOAD_FRACTION, 1 - reduction);
     }
 
     public float damageMultiplier(AttackCategory category) {

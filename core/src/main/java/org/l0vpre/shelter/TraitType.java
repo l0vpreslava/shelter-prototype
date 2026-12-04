@@ -1,5 +1,5 @@
 package org.l0vpre.shelter;
 
 public enum TraitType {
-    NORMAL_DAMAGE, AREA_DAMAGE, XP_GAIN
+    NORMAL_DAMAGE, AREA_DAMAGE, XP_GAIN, RELOAD, AREA_RELOAD
 }

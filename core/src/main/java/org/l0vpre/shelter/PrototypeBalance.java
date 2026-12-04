@@ -17,4 +17,11 @@ public class PrototypeBalance {
     public static final double TRAIT_BONUS_I = 0.05;
     public static final double TRAIT_BONUS_II = 0.07;
     public static final double TRAIT_BONUS_III = 0.10;
+    public static final double RELOAD_I = 0.04;
+    public static final double RELOAD_II = 0.08;
+    public static final double RELOAD_III = 0.12;
+    public static final double AREA_RELOAD_I = 0.03;
+    public static final double AREA_RELOAD_II = 0.05;
+    public static final double AREA_RELOAD_III = 0.07;
+    public static final double MIN_RELOAD_FRACTION = 0.20;
 }

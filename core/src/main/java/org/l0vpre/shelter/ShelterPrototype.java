@@ -115,6 +115,9 @@ public class ShelterPrototype extends ApplicationAdapter {
                     cancelSelection();
                     return true;
                 }
+                if (handleSpeedButton(screenX, screenY)) {
+                    return true;
+                }
                 if (handleTopMenu(screenX, screenY)) {
                     return true;
                 }
@@ -233,6 +236,21 @@ public class ShelterPrototype extends ApplicationAdapter {
         });
 
         Gdx.app.log(TAG, "create");
+    }
+
+    private boolean handleSpeedButton(int screenX, int screenY) {
+        GameSession.State state = session.getState();
+        if (state == GameSession.State.MENU || state == GameSession.State.GAME_OVER) {
+            return false;
+        }
+        touch.set(screenX, screenY);
+        viewport.unproject(touch);
+        if (touch.x >= 310 && touch.x <= 398
+                && touch.y >= worldHeight - 68 && touch.y <= worldHeight - 8) {
+            session.cycleSpeed();
+            return true;
+        }
+        return false;
     }
 
     private boolean handleTopMenu(int screenX, int screenY) {
@@ -479,9 +497,7 @@ public class ShelterPrototype extends ApplicationAdapter {
 
     private void update(float delta) {
         session.update(delta, FIELD_Y + FIELD_HEIGHT + worldHeight - WORLD_HEIGHT - ENEMY_SIZE / 2f);
-        if (session.getState() == GameSession.State.PLAYING) {
-            elapsedMillis += delta * 1000.0;
-        }
+        elapsedMillis += session.getLastSimulatedDelta() * 1000.0;
     }
 
     private void draw() {
@@ -613,6 +629,21 @@ public class ShelterPrototype extends ApplicationAdapter {
             drawControls();
         }
         drawTopMenu();
+        drawSpeedButton();
+    }
+
+    private void drawSpeedButton() {
+        GameSession.State state = session.getState();
+        if (state == GameSession.State.MENU || state == GameSession.State.GAME_OVER) {
+            return;
+        }
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        shapes.setColor(0.20f, 0.26f, 0.30f, 1f);
+        shapes.rect(310, worldHeight - 68, 88, 60);
+        shapes.end();
+        batch.begin();
+        font.draw(batch, session.getSpeed() + "x", 335, worldHeight - 28);
+        batch.end();
     }
 
     private void drawTopMenu() {
@@ -651,7 +682,7 @@ public class ShelterPrototype extends ApplicationAdapter {
             }
             shapes.setColor(0.18f, 0.21f, 0.23f, 1f);
             shapes.rect(x, y - 5, 44, 4);
-            float interval = item.getDefinition().getInterval();
+            float interval = battle.getReloadInterval(item);
             float ready = 1 - Math.min(1, battle.getCooldown(item) / interval);
             shapes.setColor(0.4f, 0.8f, 0.5f, 1f);
             shapes.rect(x, y - 5, 44 * ready, 4);

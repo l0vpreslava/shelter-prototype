@@ -21,6 +21,10 @@ public class GameSession {
     private int refreshesRemaining;
     private int currentWave;
     private int completedWaves;
+    private int speed = 1;
+    private double accumulatedTime;
+    private float lastSimulatedDelta;
+    private static final double SIMULATION_STEP = 1.0 / 60;
     private RunProgress progress;
     private State afterChoices;
     private int traitLevel;
@@ -31,6 +35,20 @@ public class GameSession {
 
     public State getState() {
         return state;
+    }
+
+    public int getSpeed() {
+        return speed;
+    }
+
+    public void cycleSpeed() {
+        if (state != State.MENU && state != State.GAME_OVER) {
+            speed = speed % 3 + 1;
+        }
+    }
+
+    public float getLastSimulatedDelta() {
+        return lastSimulatedDelta;
     }
 
     public RunProgress getProgress() {
@@ -61,7 +79,7 @@ public class GameSession {
         if (state != State.CHOOSING_TRAIT || selectedTrait < 0) {
             return false;
         }
-        progress.applyTrait(traitOffers.get(selectedTrait));
+        battle.applyTrait(traitOffers.get(selectedTrait));
         selectedTrait = -1;
         nextChoice();
         return true;
@@ -187,6 +205,9 @@ public class GameSession {
         refreshesRemaining = 3;
         currentWave = 0;
         completedWaves = 0;
+        speed = 1;
+        accumulatedTime = 0;
+        lastSimulatedDelta = 0;
         supplyPending = false;
         expansionDue = false;
         pausedFromState = null;
@@ -246,6 +267,9 @@ public class GameSession {
             }
             showPendingChoices();
         }
+        if (state != State.PLAYING) {
+            accumulatedTime = 0;
+        }
         return true;
     }
 
@@ -259,6 +283,7 @@ public class GameSession {
         if (state == State.PLAYING || state == State.PREPARING
                 || state == State.EXPANDING || state == State.CHOOSING_TRAIT) {
             pausedFromState = state;
+            accumulatedTime = 0;
             state = State.PAUSED;
         }
     }
@@ -277,19 +302,30 @@ public class GameSession {
     }
 
     public void update(float delta, float spawnY) {
-        if (state != State.PLAYING) {
+        lastSimulatedDelta = 0;
+        if (state != State.PLAYING || delta <= 0) {
+            accumulatedTime = 0;
             return;
         }
 
-        abilityCooldown = Math.max(0, abilityCooldown - Math.max(0, delta));
-        wave.update(delta, spawnY);
-        if (battle.isGameOver()) {
-            state = State.GAME_OVER;
-        } else {
-            if (wave.isComplete()) {
-                completeWave();
+        accumulatedTime += (double) delta * speed;
+        while (accumulatedTime + 0.0000001 >= SIMULATION_STEP && state == State.PLAYING) {
+            float step = (float) SIMULATION_STEP;
+            accumulatedTime -= SIMULATION_STEP;
+            abilityCooldown = Math.max(0, abilityCooldown - step);
+            wave.update(step, spawnY);
+            lastSimulatedDelta += step;
+            if (battle.isGameOver()) {
+                state = State.GAME_OVER;
+            } else {
+                if (wave.isComplete()) {
+                    completeWave();
+                }
+                showPendingChoices();
             }
-            showPendingChoices();
+        }
+        if (state != State.PLAYING) {
+            accumulatedTime = 0;
         }
     }
 }
