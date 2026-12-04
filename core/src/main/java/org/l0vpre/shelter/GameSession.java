@@ -10,6 +10,7 @@ public class GameSession {
     private Inventory inventory;
     private SupplyController supply;
     private float abilityCooldown;
+    private int refreshesRemaining;
 
     public State getState() {
         return state;
@@ -47,7 +48,22 @@ public class GameSession {
         supply.addFinds(inventory);
         wave = null;
         abilityCooldown = 0;
+        refreshesRemaining = 3;
         state = State.PREPARING;
+    }
+
+    public int getRefreshesRemaining() {
+        return refreshesRemaining;
+    }
+
+    public boolean refreshFinds() {
+        if (state != State.PREPARING || refreshesRemaining == 0) {
+            return false;
+        }
+        inventory.discardFinds();
+        supply.addFinds(inventory);
+        refreshesRemaining--;
+        return true;
     }
 
     public boolean startWave() {

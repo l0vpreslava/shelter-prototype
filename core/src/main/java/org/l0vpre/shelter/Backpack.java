@@ -16,7 +16,7 @@ public class Backpack {
                 open[row][column] = true;
             }
         }
-        ItemDefinition pistol = new ItemDefinition("Pistol",
+        ItemDefinition pistol = new ItemDefinition("pistol", "Pistol",
                 Arrays.asList(new Cell(0, 0), new Cell(0, 1)), true);
         place(new ItemInstance(pistol, 1), 3, 3);
     }

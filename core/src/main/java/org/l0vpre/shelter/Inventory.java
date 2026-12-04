@@ -17,7 +17,7 @@ public class Inventory {
     }
 
     public boolean addFind(ItemInstance item) {
-        if (item == null || finds.contains(item) || containsInBackpack(item)) {
+        if (item == null || finds.size() >= 10 || finds.contains(item) || containsInBackpack(item)) {
             return false;
         }
         finds.add(item);
@@ -25,7 +25,7 @@ public class Inventory {
     }
 
     public boolean leaveHere(ItemInstance item) {
-        if (!containsInBackpack(item)) {
+        if (finds.size() >= 10 || !containsInBackpack(item)) {
             return false;
         }
         backpack.remove(item);
@@ -45,6 +45,115 @@ public class Inventory {
         }
         finds.remove(item);
         return true;
+    }
+
+    public boolean canMerge(ItemInstance source, ItemInstance target) {
+        if (source == null || target == null || source == target
+                || (!containsInBackpack(source) && !finds.contains(source))
+                || (!containsInBackpack(target) && !finds.contains(target))
+                || !source.getDefinition().isWeapon() || !target.getDefinition().isWeapon()
+                || !source.getDefinition().getId().equals(target.getDefinition().getId())
+                || !source.getDefinition().getCells().equals(target.getDefinition().getCells())
+                || source.getQuality() != target.getQuality() || target.getQuality() >= 3) {
+            return false;
+        }
+
+        Placement targetPlacement = null;
+        for (Placement placement : backpack.getPlacements()) {
+            if (placement.item() == target) {
+                targetPlacement = placement;
+                break;
+            }
+        }
+        if (targetPlacement != null) {
+            for (Cell cell : target.getDefinition().getCells()) {
+                int row = targetPlacement.row() + cell.row();
+                int column = targetPlacement.column() + cell.column();
+                ItemInstance occupant = backpack.itemAt(row, column);
+                if (!backpack.isOpen(row, column)
+                        || (occupant != null && occupant != source && occupant != target)) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    public boolean merge(ItemInstance source, ItemInstance target) {
+        if (!canMerge(source, target)) {
+            return false;
+        }
+        Placement targetPlacement = null;
+        for (Placement placement : backpack.getPlacements()) {
+            if (placement.item() == target) {
+                targetPlacement = placement;
+                break;
+            }
+        }
+        ItemInstance improved = new ItemInstance(target.getDefinition(), target.getQuality() + 1);
+        int targetIndex = finds.indexOf(target);
+        if (targetPlacement != null) {
+            backpack.remove(source);
+            finds.remove(source);
+            backpack.remove(target);
+            backpack.place(improved, targetPlacement.row(), targetPlacement.column());
+        } else {
+            finds.set(targetIndex, improved);
+            finds.remove(source);
+            backpack.remove(source);
+        }
+        return true;
+    }
+
+    private List<ItemInstance> targetsAt(ItemInstance source, int row, int column) {
+        List<ItemInstance> targets = new ArrayList<>();
+        for (Cell cell : source.getDefinition().getCells()) {
+            ItemInstance occupant = backpack.itemAt(row + cell.row(), column + cell.column());
+            if (occupant != null && occupant != source && !targets.contains(occupant)) {
+                targets.add(occupant);
+            }
+        }
+        return targets;
+    }
+
+    public boolean canDrop(ItemInstance source, int row, int column) {
+        if (source == null || (!containsInBackpack(source) && !finds.contains(source))) {
+            return false;
+        }
+        List<ItemInstance> targets = targetsAt(source, row, column);
+        if (targets.size() > 1) {
+            return false;
+        }
+        if (targets.size() == 1) {
+            return canMerge(source, targets.get(0));
+        }
+        return backpack.canPlace(source, row, column);
+    }
+
+    public boolean drop(ItemInstance source, int row, int column) {
+        if (!canDrop(source, row, column)) {
+            return false;
+        }
+        List<ItemInstance> targets = targetsAt(source, row, column);
+        if (targets.size() == 1) {
+            return merge(source, targets.get(0));
+        }
+        return toBackpack(source, row, column);
+    }
+
+    public boolean autoPlace(ItemInstance item) {
+        if (!finds.contains(item)) {
+            return false;
+        }
+        for (int row = 0; row < Backpack.SIZE; row++) {
+            for (int column = 0; column < Backpack.SIZE; column++) {
+                if (backpack.canPlace(item, row, column)) {
+                    return toBackpack(item, row, column);
+                }
+            }
+        }
+        return false;
     }
 
     public void discardFinds() {

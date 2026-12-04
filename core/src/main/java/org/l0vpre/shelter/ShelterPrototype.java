@@ -1,5 +1,7 @@
 package org.l0vpre.shelter;
 
+import java.util.List;
+
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputAdapter;
@@ -43,7 +45,6 @@ public class ShelterPrototype extends ApplicationAdapter {
     private static final float MAX_DELTA = 0.1f;
     private static final int GRID_X = 54;
     private static final int CELL_SIZE = 48;
-    private static final int FINDS_PER_PAGE = 3;
 
     private final boolean adaptivePortrait;
     private float worldHeight = WORLD_HEIGHT;
@@ -63,8 +64,16 @@ public class ShelterPrototype extends ApplicationAdapter {
     private int previewRow = -1;
     private int previewColumn = -1;
     private boolean invalidMove;
+    private ItemInstance previewFind;
     private boolean noWeapon;
-    private int findsPage;
+    private int gesturePointer = -1;
+    private long gestureStarted;
+    private float gestureX;
+    private float gestureY;
+    private boolean gestureFromFinds;
+    private boolean dragged;
+    private boolean moved;
+    private String inventoryMessage = "";
     private boolean spaceHeld;
     private boolean paused;
     private boolean skipNextDelta;
@@ -96,12 +105,83 @@ public class ShelterPrototype extends ApplicationAdapter {
                     cancelSelection();
                     return true;
                 }
+                if (session.getState() == GameSession.State.PREPARING) {
+                    return beginGesture(screenX, screenY, pointer);
+                }
                 return handleTouch(screenX, screenY);
             }
 
             @Override
-            public boolean mouseMoved(int screenX, int screenY) {
-                updatePreview(screenX, screenY);
+            public boolean touchDragged(int screenX, int screenY, int pointer) {
+                if (pointer != gesturePointer || selectedItem == null) {
+                    return false;
+                }
+                touch.set(screenX, screenY);
+                viewport.unproject(touch);
+                float dx = touch.x - gestureX;
+                float dy = touch.y - gestureY;
+                if (dx * dx + dy * dy > 64) {
+                    moved = true;
+                }
+                if (moved) {
+                    dragged = true;
+                    updatePreview(screenX, screenY);
+                }
+                return true;
+            }
+
+            @Override
+            public boolean touchUp(int screenX, int screenY, int pointer, int button) {
+                if (pointer != gesturePointer || selectedItem == null) {
+                    return false;
+                }
+                touch.set(screenX, screenY);
+                viewport.unproject(touch);
+                float gridY = worldHeight / 2f - 216;
+                float dx = touch.x - gestureX;
+                float dy = touch.y - gestureY;
+                if (dx * dx + dy * dy > 64) {
+                    moved = true;
+                }
+                if (moved) {
+                    dragged = true;
+                }
+                if (dragged) {
+                    if (touch.x >= GRID_X && touch.x < GRID_X + CELL_SIZE * Backpack.SIZE
+                            && touch.y >= gridY && touch.y < gridY + CELL_SIZE * Backpack.SIZE) {
+                        int column = (int) ((touch.x - GRID_X) / CELL_SIZE);
+                        int row = Backpack.SIZE - 1 - (int) ((touch.y - gridY) / CELL_SIZE);
+                        if (!session.getInventory().drop(selectedItem, row, column)) {
+                            inventoryMessage = "Cannot place here";
+                        }
+                    } else if (touch.x >= GRID_X && touch.x <= GRID_X + 432
+                            && touch.y >= gridY - 150 && touch.y <= gridY - 10) {
+                        ItemInstance target = findAt(touch.x, touch.y, gridY);
+                        if (target != null && target != selectedItem) {
+                            if (!session.getInventory().merge(selectedItem, target)) {
+                                inventoryMessage = "Cannot merge";
+                            }
+                        } else if (target == null && !gestureFromFinds
+                                && !session.getInventory().leaveHere(selectedItem)) {
+                            inventoryMessage = "Finds are full";
+                        }
+                    }
+                } else if (gestureFromFinds && !moved
+                        && System.currentTimeMillis() - gestureStarted < 300) {
+                    if (!session.getInventory().autoPlace(selectedItem)) {
+                        inventoryMessage = "No space in backpack";
+                    }
+                }
+                cancelSelection();
+                return true;
+            }
+
+            @Override
+            public boolean touchCancelled(int screenX, int screenY, int pointer, int button) {
+                if (pointer == gesturePointer) {
+                    cancelSelection();
+                    return true;
+                }
                 return false;
             }
 
@@ -149,58 +229,19 @@ public class ShelterPrototype extends ApplicationAdapter {
         float middle = worldHeight / 2f;
 
         if (state == GameSession.State.PREPARING) {
-            clampFindsPage();
             float gridY = middle - 216;
-            if (touch.x >= GRID_X && touch.x < GRID_X + CELL_SIZE * Backpack.SIZE
-                    && touch.y >= gridY && touch.y < gridY + CELL_SIZE * Backpack.SIZE) {
-                selectedColumn = (int) ((touch.x - GRID_X) / CELL_SIZE);
-                selectedRow = Backpack.SIZE - 1 - (int) ((touch.y - gridY) / CELL_SIZE);
-                if (selectedItem == null) {
-                    selectedItem = session.getBackpack().itemAt(selectedRow, selectedColumn);
-                    invalidMove = false;
-                } else if (session.getInventory().toBackpack(selectedItem, selectedRow, selectedColumn)) {
-                    cancelSelection();
-                } else {
-                    previewRow = selectedRow;
-                    previewColumn = selectedColumn;
-                    invalidMove = true;
-                }
-                return true;
-            }
-            if (touch.y >= gridY - 110 && touch.y < gridY - 10
-                    && touch.x >= 54 && touch.x < 486) {
-                int index = findAt(touch.x, touch.y, gridY);
-                if (index >= 0) {
-                    selectedItem = session.getInventory().getFinds().get(index);
-                    previewRow = -1;
-                    previewColumn = -1;
-                    invalidMove = false;
-                } else if (selectedItem != null && session.getInventory().leaveHere(selectedItem)) {
-                    cancelSelection();
-                }
-                return true;
-            }
-            if (touch.y >= gridY - 160 && touch.y <= gridY - 115) {
-                if (touch.x >= 54 && touch.x < 160) {
-                    findsPage = Math.max(0, findsPage - 1);
-                } else if (touch.x >= 165 && touch.x < 270) {
-                    if ((findsPage + 1) * FINDS_PER_PAGE < session.getInventory().getFinds().size()) {
-                        findsPage++;
-                    }
-                } else if (touch.x >= 280 && touch.x <= 486 && selectedItem != null) {
-                    if (session.getInventory().leaveHere(selectedItem)) {
-                        cancelSelection();
-                    }
-                }
-                return true;
-            }
             if (touch.y >= gridY - 220 && touch.y <= gridY - 170) {
-                if (touch.x >= 54 && touch.x < 260) {
-                    cancelSelection();
-                } else if (touch.x >= 280 && touch.x <= 486) {
-                    startWave();
+                if (touch.x >= 54 && touch.x <= 260) {
+                    if (session.refreshFinds()) {
+                        cancelSelection();
+                        inventoryMessage = "";
+                    }
+                    return true;
                 }
-                return true;
+                if (touch.x >= 280 && touch.x <= 486) {
+                    startWave();
+                    return true;
+                }
             }
             return false;
         }
@@ -224,7 +265,6 @@ public class ShelterPrototype extends ApplicationAdapter {
                 } else if (state == GameSession.State.WAVE_COMPLETE) {
                     cancelSelection();
                     session.openSupply();
-                    findsPage = 0;
                 } else if (state != GameSession.State.PLAYING) {
                     startRun();
                 }
@@ -239,26 +279,67 @@ public class ShelterPrototype extends ApplicationAdapter {
         return false;
     }
 
-    private void clampFindsPage() {
-        int lastPage = Math.max(0, (session.getInventory().getFinds().size() - 1) / FINDS_PER_PAGE);
-        findsPage = Math.min(findsPage, lastPage);
-    }
-
-    private int findAt(float x, float y, float gridY) {
-        for (int visible = 0; visible < FINDS_PER_PAGE; visible++) {
-            int index = findsPage * FINDS_PER_PAGE + visible;
-            float left = GRID_X + visible * 144;
-            if (index < session.getInventory().getFinds().size()
-                    && x >= left + 10 && x <= left + 132
-                    && y >= gridY - 98 && y <= gridY - 18) {
-                return index;
+    private ItemInstance findAt(float x, float y, float gridY) {
+        List<ItemInstance> finds = session.getInventory().getFinds();
+        List<FindLayout.Position> positions = FindLayout.arrange(finds, GRID_X, gridY - 150, 432);
+        for (int i = 0; i < positions.size(); i++) {
+            FindLayout.Position position = positions.get(i);
+            if (x >= position.x() && x <= position.x() + position.width()
+                    && y >= position.y() && y <= position.y() + position.height()) {
+                return finds.get(i);
             }
         }
-        return -1;
+        return null;
+    }
+
+    private boolean beginGesture(int screenX, int screenY, int pointer) {
+        if (gesturePointer >= 0) {
+            return false;
+        }
+        touch.set(screenX, screenY);
+        viewport.unproject(touch);
+        float gridY = worldHeight / 2f - 216;
+        ItemInstance item = null;
+        boolean fromFinds = false;
+        if (touch.x >= GRID_X && touch.x < GRID_X + CELL_SIZE * Backpack.SIZE
+                && touch.y >= gridY && touch.y < gridY + CELL_SIZE * Backpack.SIZE) {
+            int column = (int) ((touch.x - GRID_X) / CELL_SIZE);
+            int row = Backpack.SIZE - 1 - (int) ((touch.y - gridY) / CELL_SIZE);
+            item = session.getBackpack().itemAt(row, column);
+        } else {
+            List<FindLayout.Position> positions = FindLayout.arrange(
+                    session.getInventory().getFinds(), GRID_X, gridY - 150, 432);
+            for (int i = 0; i < positions.size(); i++) {
+                FindLayout.Position position = positions.get(i);
+                if (touch.x >= position.x() && touch.x <= position.x() + position.width()
+                        && touch.y >= position.y() && touch.y <= position.y() + position.height()) {
+                    item = session.getInventory().getFinds().get(i);
+                    fromFinds = true;
+                    break;
+                }
+            }
+        }
+        if (item == null) {
+            return handleTouch(screenX, screenY);
+        }
+        selectedItem = item;
+        gesturePointer = pointer;
+        gestureStarted = System.currentTimeMillis();
+        gestureX = touch.x;
+        gestureY = touch.y;
+        gestureFromFinds = fromFinds;
+        dragged = false;
+        moved = false;
+        inventoryMessage = "";
+        return true;
     }
 
     private void cancelSelection() {
         selectedItem = null;
+        previewFind = null;
+        gesturePointer = -1;
+        dragged = false;
+        moved = false;
         previewRow = -1;
         previewColumn = -1;
         selectedRow = -1;
@@ -283,16 +364,24 @@ public class ShelterPrototype extends ApplicationAdapter {
                 && touch.y >= gridY && touch.y < gridY + CELL_SIZE * Backpack.SIZE) {
             previewColumn = (int) ((touch.x - GRID_X) / CELL_SIZE);
             previewRow = Backpack.SIZE - 1 - (int) ((touch.y - gridY) / CELL_SIZE);
-            invalidMove = !session.getBackpack().canPlace(selectedItem, previewRow, previewColumn);
+            previewFind = null;
+            invalidMove = !session.getInventory().canDrop(selectedItem, previewRow, previewColumn);
         } else {
             previewRow = -1;
             previewColumn = -1;
+            previewFind = findAt(touch.x, touch.y, gridY);
+            if (previewFind == selectedItem) {
+                previewFind = null;
+            }
+            if (previewFind != null) {
+                invalidMove = !session.getInventory().canMerge(selectedItem, previewFind);
+            }
         }
     }
 
     private void startRun() {
         session.start();
-        findsPage = 0;
+        inventoryMessage = "";
         noWeapon = false;
         cancelSelection();
         elapsedMillis = 0;
@@ -412,7 +501,6 @@ public class ShelterPrototype extends ApplicationAdapter {
     }
 
     private void drawBackpack() {
-        clampFindsPage();
         float gridY = worldHeight / 2f - 216;
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         shapes.setColor(0.09f, 0.12f, 0.15f, 1f);
@@ -424,8 +512,9 @@ public class ShelterPrototype extends ApplicationAdapter {
                 } else {
                     shapes.setColor(0.22f, 0.25f, 0.27f, 1f);
                 }
-                if (session.getBackpack().itemAt(row, column) != null) {
-                    shapes.setColor(0.35f, 0.55f, 0.78f, 1f);
+                ItemInstance item = session.getBackpack().itemAt(row, column);
+                if (item != null) {
+                    setItemColor(item);
                 }
                 if (selectedItem != null && previewRow >= 0) {
                     for (Cell cell : selectedItem.getDefinition().getCells()) {
@@ -446,60 +535,62 @@ public class ShelterPrototype extends ApplicationAdapter {
             }
         }
         shapes.setColor(0.13f, 0.17f, 0.19f, 1f);
-        shapes.rect(54, gridY - 110, 432, 100);
-        for (int visible = 0; visible < FINDS_PER_PAGE; visible++) {
-            int index = findsPage * FINDS_PER_PAGE + visible;
-            if (index < session.getInventory().getFinds().size()) {
-                ItemInstance item = session.getInventory().getFinds().get(index);
-                if (item == selectedItem) {
-                    shapes.setColor(0.75f, 0.61f, 0.30f, 1f);
+        shapes.rect(GRID_X, gridY - 150, 432, 140);
+        List<FindLayout.Position> positions = FindLayout.arrange(
+                session.getInventory().getFinds(), GRID_X, gridY - 150, 432);
+        for (int i = 0; i < positions.size(); i++) {
+            ItemInstance item = session.getInventory().getFinds().get(i);
+            FindLayout.Position position = positions.get(i);
+            if (item == previewFind) {
+                if (invalidMove) {
+                    shapes.setColor(0.75f, 0.25f, 0.25f, 1f);
                 } else {
-                    shapes.setColor(0.35f, 0.55f, 0.78f, 1f);
+                    shapes.setColor(0.25f, 0.75f, 0.45f, 1f);
                 }
-                for (Cell cell : item.getDefinition().getCells()) {
-                    shapes.rect(GRID_X + visible * 144 + 48 + cell.column() * 24,
-                            gridY - 52 - cell.row() * 24, 22, 22);
-                }
+            } else if (item == selectedItem) {
+                shapes.setColor(0.75f, 0.61f, 0.30f, 1f);
+            } else {
+                setItemColor(item);
+            }
+            for (Cell cell : item.getDefinition().getCells()) {
+                float x = position.x() + (cell.column() - position.minColumn()) * position.cellSize();
+                float y = position.y() + position.height()
+                        - (cell.row() - position.minRow() + 1) * position.cellSize();
+                shapes.rect(x, y, position.cellSize() - 1, position.cellSize() - 1);
             }
         }
         shapes.setColor(0.20f, 0.26f, 0.30f, 1f);
-        shapes.rect(54, gridY - 160, 106, 45);
-        shapes.rect(165, gridY - 160, 105, 45);
-        shapes.rect(280, gridY - 160, 206, 45);
+        if (session.getRefreshesRemaining() == 0) {
+            shapes.setColor(0.13f, 0.15f, 0.16f, 1f);
+        }
         shapes.rect(54, gridY - 220, 206, 50);
+        shapes.setColor(0.20f, 0.26f, 0.30f, 1f);
         shapes.rect(280, gridY - 220, 206, 50);
         shapes.end();
 
         batch.begin();
         font.draw(batch, "Shop", GRID_X, gridY + 505);
-        int pages = Math.max(1, (session.getInventory().getFinds().size() + FINDS_PER_PAGE - 1)
-                / FINDS_PER_PAGE);
-        font.draw(batch, "Finds " + (findsPage + 1) + "/" + pages, 300, gridY + 505);
-        String label = "Choose an item";
+        String label = inventoryMessage;
         if (selectedItem != null) {
             label = selectedItem.getDefinition().getName() + "  Quality: " + selectedItem.getQuality();
-        }
-        if (invalidMove) {
-            label = "Cannot place here";
         }
         if (noWeapon && !session.getBackpack().hasWeapon()) {
             label = "Put a weapon in backpack";
         }
         font.draw(batch, label, GRID_X, gridY + 470);
-        for (int visible = 0; visible < FINDS_PER_PAGE; visible++) {
-            int index = findsPage * FINDS_PER_PAGE + visible;
-            if (index < session.getInventory().getFinds().size()) {
-                ItemInstance item = session.getInventory().getFinds().get(index);
-                font.draw(batch, item.getDefinition().getName() + "  Q" + item.getQuality(),
-                        GRID_X + visible * 144 + 12, gridY - 78);
-            }
-        }
-        font.draw(batch, "Prev", 65, gridY - 125);
-        font.draw(batch, "Next", 175, gridY - 125);
-        font.draw(batch, "Leave here", 285, gridY - 125);
-        font.draw(batch, "Cancel", 80, gridY - 186);
+        font.draw(batch, "Refresh " + session.getRefreshesRemaining(), 65, gridY - 186);
         font.draw(batch, "Start battle", 285, gridY - 186);
         batch.end();
+    }
+
+    private void setItemColor(ItemInstance item) {
+        if (item.getQuality() == 1) {
+            shapes.setColor(0.58f, 0.61f, 0.62f, 1f);
+        } else if (item.getQuality() == 2) {
+            shapes.setColor(0.30f, 0.55f, 0.85f, 1f);
+        } else {
+            shapes.setColor(0.65f, 0.32f, 0.78f, 1f);
+        }
     }
 
     private void drawControls() {
@@ -563,6 +654,7 @@ public class ShelterPrototype extends ApplicationAdapter {
 
     @Override
     public void resize(int width, int height) {
+        cancelSelection();
         worldHeight = WORLD_HEIGHT;
 
         if (adaptivePortrait && width > 0 && height > 0) {
@@ -576,6 +668,7 @@ public class ShelterPrototype extends ApplicationAdapter {
     @Override
     public void pause() {
         paused = true;
+        cancelSelection();
         spaceHeld = false;
         session.pause();
         Gdx.app.log(TAG, "pause");
