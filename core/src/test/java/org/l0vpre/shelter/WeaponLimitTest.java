@@ -9,7 +9,7 @@ import static org.junit.Assert.*;
 public class WeaponLimitTest {
     @Test
     public void limitCountsCopiesButAllowsMovementAndMerge() throws Exception {
-        Inventory inventory = new Inventory();
+        Inventory inventory = TestFixtures.inventory();
         Backpack backpack = inventory.getBackpack();
         Field field = Backpack.class.getDeclaredField("open");
         field.setAccessible(true);
@@ -49,7 +49,7 @@ public class WeaponLimitTest {
 
     @Test
     public void activeWeaponCooldownsAreIndependentAndReadOnly() {
-        Inventory inventory = new Inventory();
+        Inventory inventory = TestFixtures.inventory();
         ItemInstance pistol = inventory.getBackpack().itemAt(3, 3);
         Battle battle = new Battle(new Barricade(100), 270, 210, 304);
         battle.setWeapons(inventory.getBackpack());

@@ -8,6 +8,7 @@ public class RefreshTest {
     public void refreshReplacesFindsButKeepsBackpackAndHasThreeUses() {
         GameSession session = new GameSession();
         session.start();
+        TestFixtures.confirmExpansion(session);
         ItemInstance pistol = session.getBackpack().itemAt(3, 3);
         ItemInstance oldFind = session.getInventory().getFinds().get(0);
         assertTrue(session.refreshFinds());
@@ -26,6 +27,7 @@ public class RefreshTest {
     public void attemptsPersistBetweenWavesAndResetOnRetry() {
         GameSession session = new GameSession();
         session.start();
+        TestFixtures.confirmExpansion(session);
         assertTrue(session.refreshFinds());
         assertTrue(session.startWave());
         assertFalse(session.refreshFinds());
@@ -40,6 +42,7 @@ public class RefreshTest {
         assertEquals(2, session.getRefreshesRemaining());
         assertTrue(session.refreshFinds());
         session.start();
+        TestFixtures.confirmExpansion(session);
         assertEquals(3, session.getRefreshesRemaining());
     }
 }

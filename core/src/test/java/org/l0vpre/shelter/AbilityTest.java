@@ -8,6 +8,7 @@ public class AbilityTest {
     public void pulseKillsAllLivingEnemiesOnce() {
         GameSession session = new GameSession();
         session.start();
+        TestFixtures.confirmExpansion(session);
         assertTrue(session.startWave());
         session.getBattle().addEnemy(new MeleeEnemy(900, 600));
         session.getBattle().addEnemy(new RangedEnemy(900, 600));
@@ -23,6 +24,7 @@ public class AbilityTest {
     public void cooldownFreezesOnPauseAndRetryResets() {
         GameSession session = new GameSession();
         session.start();
+        TestFixtures.confirmExpansion(session);
         assertTrue(session.startWave());
         assertTrue(session.useAbility());
         session.pause();
@@ -33,6 +35,7 @@ public class AbilityTest {
         session.update(5, 864);
         assertEquals(10, session.getAbilityCooldown(), 0.001f);
         session.start();
+        TestFixtures.confirmExpansion(session);
         assertTrue(session.startWave());
         assertEquals(0, session.getAbilityCooldown(), 0);
         assertTrue(session.useAbility());
@@ -44,6 +47,7 @@ public class AbilityTest {
     public void pulseEndsWaveOnlyAfterAllSpawns() {
         GameSession session = new GameSession();
         session.start();
+        TestFixtures.confirmExpansion(session);
         assertTrue(session.startWave());
         session.update(2.5f, 864);
         assertTrue(session.useAbility());

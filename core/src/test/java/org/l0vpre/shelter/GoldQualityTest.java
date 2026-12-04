@@ -7,7 +7,7 @@ import static org.junit.Assert.*;
 public class GoldQualityTest {
     @Test
     public void purpleMergesIntoGoldAndGoldIsFinal() {
-        Inventory inventory = new Inventory();
+        Inventory inventory = TestFixtures.inventory();
         ItemInstance first = new ItemInstance(Weapons.pistol(), 3);
         ItemInstance second = new ItemInstance(Weapons.pistol(), 3);
         assertTrue(inventory.addFind(first));
@@ -30,7 +30,7 @@ public class GoldQualityTest {
     }
 
     private int remainingHpAfterShot(int quality) {
-        Inventory inventory = new Inventory();
+        Inventory inventory = TestFixtures.inventory();
         ItemInstance initial = inventory.getBackpack().itemAt(3, 3);
         inventory.leaveHere(initial);
         ItemInstance weapon = new ItemInstance(Weapons.pistol(), quality);

@@ -8,6 +8,7 @@ public class SupplyTest {
     public void preparationFreezesAndUnclaimedFindsAreDiscarded() {
         GameSession session = new GameSession();
         session.start();
+        TestFixtures.confirmExpansion(session);
         assertEquals(GameSession.State.PREPARING, session.getState());
         session.update(10, 864);
         assertTrue(session.getBattle().getEnemies().isEmpty());
@@ -23,6 +24,7 @@ public class SupplyTest {
     public void noWeaponBlocksStartWithoutDiscardingFinds() {
         GameSession session = new GameSession();
         session.start();
+        TestFixtures.confirmExpansion(session);
         ItemInstance pistol = session.getBackpack().itemAt(3, 3);
         assertTrue(session.getInventory().leaveHere(pistol));
         assertFalse(session.startWave());
@@ -34,6 +36,7 @@ public class SupplyTest {
     public void nextSupplyKeepsRunAndCreatesFreshWave() {
         GameSession session = new GameSession();
         session.start();
+        TestFixtures.confirmExpansion(session);
         assertTrue(session.startWave());
         session.getBarricade().takeDamage(10);
         session.update(2.5f, 864);

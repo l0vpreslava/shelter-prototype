@@ -12,7 +12,7 @@ public class MergeTest {
 
     @Test
     public void previewCheckIsPureAndMatchesDrop() {
-        Inventory inventory = new Inventory();
+        Inventory inventory = TestFixtures.inventory();
         ItemInstance target = inventory.getBackpack().itemAt(3, 3);
         ItemInstance source = pistol(1);
         assertTrue(inventory.addFind(source));
@@ -27,7 +27,7 @@ public class MergeTest {
 
     @Test
     public void mergesTwiceIntoTargetBackpackLocation() {
-        Inventory inventory = new Inventory();
+        Inventory inventory = TestFixtures.inventory();
         ItemInstance target = inventory.getBackpack().itemAt(3, 3);
         ItemInstance source = pistol(1);
         assertTrue(inventory.addFind(source));
@@ -44,7 +44,7 @@ public class MergeTest {
 
     @Test
     public void targetCanBeFindAndSourceCanComeFromEitherOwner() {
-        Inventory inventory = new Inventory();
+        Inventory inventory = TestFixtures.inventory();
         ItemInstance source = inventory.getBackpack().itemAt(3, 3);
         ItemInstance target = pistol(1);
         assertTrue(inventory.addFind(target));
@@ -60,7 +60,7 @@ public class MergeTest {
 
     @Test
     public void mergesTwoBackpackItemsAtTargetPosition() {
-        Inventory inventory = new Inventory();
+        Inventory inventory = TestFixtures.inventory();
         ItemInstance target = inventory.getBackpack().itemAt(3, 3);
         ItemInstance source = pistol(1);
         assertTrue(inventory.addFind(source));
@@ -73,7 +73,7 @@ public class MergeTest {
 
     @Test
     public void rejectsDifferentTypesQualitiesAndMaximumWithoutChanges() {
-        Inventory inventory = new Inventory();
+        Inventory inventory = TestFixtures.inventory();
         ItemInstance target = inventory.getBackpack().itemAt(3, 3);
         ItemInstance different = new ItemInstance(new ItemDefinition("other", "Other",
                 Arrays.asList(new Cell(0, 0), new Cell(0, 1)), true), 1);

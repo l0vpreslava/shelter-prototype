@@ -6,7 +6,7 @@ import static org.junit.Assert.*;
 public class WeaponsTest {
     @Test
     public void twoWeaponsFireAndFindsDoNot() {
-        Inventory inventory = new Inventory();
+        Inventory inventory = TestFixtures.inventory();
         ItemInstance first = inventory.getBackpack().itemAt(3, 3);
         ItemInstance second = new ItemInstance(first.getDefinition(), 1);
         assertTrue(inventory.addFind(second));
@@ -25,7 +25,7 @@ public class WeaponsTest {
 
     @Test
     public void cooldownBelongsToEachItemAndKillsCountOnce() {
-        Inventory inventory = new Inventory();
+        Inventory inventory = TestFixtures.inventory();
         ItemInstance first = inventory.getBackpack().itemAt(3, 3);
         ItemInstance second = new ItemInstance(first.getDefinition(), 1);
         Battle battle = new Battle(new Barricade(100), 270, 210, 304);
@@ -47,6 +47,7 @@ public class WeaponsTest {
     public void noWeaponBlocksResume() {
         GameSession session = new GameSession();
         session.start();
+        TestFixtures.confirmExpansion(session);
         ItemInstance pistol = session.getBackpack().itemAt(3, 3);
         assertTrue(session.getInventory().leaveHere(pistol));
         assertFalse(session.startWave());

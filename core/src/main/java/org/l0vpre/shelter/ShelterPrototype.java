@@ -9,6 +9,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.HdpiUtils;
@@ -53,6 +54,7 @@ public class ShelterPrototype extends ApplicationAdapter {
     private ShapeRenderer shapes;
     private SpriteBatch batch;
     private BitmapFont font;
+    private final GlyphLayout labelLayout = new GlyphLayout();
     private SpriteSheet sprite;
     private double elapsedMillis;
 
@@ -227,6 +229,26 @@ public class ShelterPrototype extends ApplicationAdapter {
         viewport.unproject(touch);
         GameSession.State state = session.getState();
         float middle = worldHeight / 2f;
+
+        if (state == GameSession.State.EXPANDING) {
+            float gridY = middle - 216;
+            if (touch.x >= GRID_X && touch.x < GRID_X + CELL_SIZE * Backpack.SIZE
+                    && touch.y >= gridY && touch.y < gridY + CELL_SIZE * Backpack.SIZE) {
+                int column = (int) ((touch.x - GRID_X) / CELL_SIZE);
+                int row = Backpack.SIZE - 1 - (int) ((touch.y - gridY) / CELL_SIZE);
+                session.getExpansion().toggle(row, column);
+                return true;
+            }
+            if (touch.y >= gridY - 80 && touch.y <= gridY - 20) {
+                if (touch.x >= 54 && touch.x <= 250) {
+                    session.getExpansion().reset();
+                } else if (touch.x >= 270 && touch.x <= 486) {
+                    session.confirmExpansion();
+                }
+                return true;
+            }
+            return false;
+        }
 
         if (state == GameSession.State.PREPARING) {
             float gridY = middle - 216;
@@ -503,7 +525,9 @@ public class ShelterPrototype extends ApplicationAdapter {
         }
         batch.end();
 
-        if (session.getState() == GameSession.State.PREPARING) {
+        if (session.getState() == GameSession.State.EXPANDING) {
+            drawExpansion();
+        } else if (session.getState() == GameSession.State.PREPARING) {
             drawBackpack();
         } else {
             drawControls();
@@ -535,6 +559,59 @@ public class ShelterPrototype extends ApplicationAdapter {
             shapes.setColor(0.4f, 0.8f, 0.5f, 1f);
             shapes.rect(x, y - 5, 44 * ready, 4);
         }
+    }
+
+    private void drawExpansion() {
+        float gridY = worldHeight / 2f - 216;
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        shapes.setColor(0.09f, 0.12f, 0.15f, 1f);
+        shapes.rect(24, gridY - 100, 492, 630);
+        for (int row = 0; row < Backpack.SIZE; row++) {
+            for (int column = 0; column < Backpack.SIZE; column++) {
+                if (session.getExpansion().isSelected(row, column)) {
+                    shapes.setColor(0.75f, 0.61f, 0.30f, 1f);
+                } else if (session.getBackpack().itemAt(row, column) != null) {
+                    setItemColor(session.getBackpack().itemAt(row, column));
+                } else if (session.getBackpack().isOpen(row, column)) {
+                    shapes.setColor(0.38f, 0.55f, 0.45f, 1f);
+                } else {
+                    shapes.setColor(0.22f, 0.25f, 0.27f, 1f);
+                }
+                shapes.rect(GRID_X + column * CELL_SIZE + 2,
+                        gridY + (Backpack.SIZE - 1 - row) * CELL_SIZE + 2,
+                        CELL_SIZE - 4, CELL_SIZE - 4);
+            }
+        }
+        shapes.setColor(0.20f, 0.26f, 0.30f, 1f);
+        shapes.rect(54, gridY - 80, 196, 60);
+        if (session.getExpansion().getRemaining() != 0) {
+            shapes.setColor(0.13f, 0.15f, 0.16f, 1f);
+        }
+        shapes.rect(270, gridY - 80, 216, 60);
+        shapes.end();
+
+        batch.begin();
+        font.draw(batch, "Expand Inventory", GRID_X, gridY + 515);
+        font.draw(batch, "Expansion points: " + session.getExpansion().getRemaining(),
+                GRID_X, gridY + 475);
+        for (int row = 0; row < Backpack.SIZE; row++) {
+            for (int column = 0; column < Backpack.SIZE; column++) {
+                if (!session.getBackpack().isOpen(row, column)
+                        && !session.getExpansion().isSelected(row, column)) {
+                    font.draw(batch, "+", GRID_X + column * CELL_SIZE + 15,
+                            gridY + (Backpack.SIZE - 1 - row) * CELL_SIZE + 34);
+                }
+            }
+        }
+        font.draw(batch, "Reset", 85, gridY - 42);
+        String confirmLabel = "Expansion completed.";
+        labelLayout.setText(font, confirmLabel);
+        float labelScale = Math.min(1.5f, 1.5f * 200 / labelLayout.width);
+        font.getData().setScale(labelScale);
+        labelLayout.setText(font, confirmLabel);
+        font.draw(batch, labelLayout, 270 + (216 - labelLayout.width) / 2, gridY - 42);
+        font.getData().setScale(1.5f);
+        batch.end();
     }
 
     private void drawBackpack() {

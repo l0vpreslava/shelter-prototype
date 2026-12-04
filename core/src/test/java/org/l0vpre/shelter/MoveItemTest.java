@@ -6,7 +6,7 @@ import static org.junit.Assert.*;
 public class MoveItemTest {
     @Test
     public void validMoveKeepsSameItemAndReleasesOldCells() {
-        Backpack backpack = new Backpack();
+        Backpack backpack = TestFixtures.backpack();
         ItemInstance pistol = backpack.itemAt(3, 3);
         assertTrue(backpack.move(pistol, 4, 4));
         assertNull(backpack.itemAt(3, 3));
@@ -18,7 +18,7 @@ public class MoveItemTest {
 
     @Test
     public void invalidMoveLeavesOldPlacementUntouched() {
-        Backpack backpack = new Backpack();
+        Backpack backpack = TestFixtures.backpack();
         ItemInstance pistol = backpack.itemAt(3, 3);
         assertFalse(backpack.move(pistol, 2, 3));
         assertSame(pistol, backpack.itemAt(3, 3));

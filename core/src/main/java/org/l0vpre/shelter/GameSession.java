@@ -1,7 +1,7 @@
 package org.l0vpre.shelter;
 
 public class GameSession {
-    public enum State { MENU, PLAYING, PAUSED, PREPARING, GAME_OVER, WAVE_COMPLETE }
+    public enum State { MENU, PLAYING, PAUSED, EXPANDING, PREPARING, GAME_OVER, WAVE_COMPLETE }
 
     private State state = State.MENU;
     private Barricade barricade;
@@ -9,6 +9,7 @@ public class GameSession {
     private WaveController wave;
     private Inventory inventory;
     private SupplyController supply;
+    private ExpansionController expansion;
     private float abilityCooldown;
     private int refreshesRemaining;
 
@@ -36,6 +37,20 @@ public class GameSession {
         return inventory;
     }
 
+    public ExpansionController getExpansion() {
+        return expansion;
+    }
+
+    public boolean confirmExpansion() {
+        if (state != State.EXPANDING || !expansion.confirm()) {
+            return false;
+        }
+        supply = new SupplyController();
+        supply.addFinds(inventory);
+        state = State.PREPARING;
+        return true;
+    }
+
     public SupplyController getSupply() {
         return supply;
     }
@@ -44,12 +59,12 @@ public class GameSession {
         inventory = new Inventory();
         barricade = new Barricade(100);
         battle = new Battle(barricade, 270, 210, 304);
-        supply = new SupplyController();
-        supply.addFinds(inventory);
+        supply = null;
+        expansion = new ExpansionController(inventory.getBackpack(), 12);
         wave = null;
         abilityCooldown = 0;
         refreshesRemaining = 3;
-        state = State.PREPARING;
+        state = State.EXPANDING;
     }
 
     public int getRefreshesRemaining() {

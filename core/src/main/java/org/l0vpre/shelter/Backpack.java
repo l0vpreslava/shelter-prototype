@@ -10,8 +10,8 @@ public class Backpack {
     private final ArrayList<Placement> placements = new ArrayList<>();
 
     public Backpack() {
-        for (int row = 3; row <= 6; row++) {
-            for (int column = 3; column <= 5; column++) {
+        for (int row = 3; row <= 5; row++) {
+            for (int column = 2; column <= 6; column++) {
                 open[row][column] = true;
             }
         }
@@ -99,6 +99,10 @@ public class Backpack {
             }
         }
         return false;
+    }
+
+    void openCell(int row, int column) {
+        open[row][column] = true;
     }
 
     public boolean isOpen(int row, int column) {

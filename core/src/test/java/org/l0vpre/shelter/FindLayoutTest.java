@@ -34,7 +34,7 @@ public class FindLayoutTest {
 
     @Test
     public void autoFitAndLimitPreserveExistingItems() {
-        Inventory inventory = new Inventory();
+        Inventory inventory = TestFixtures.inventory();
         ItemInstance original = inventory.getBackpack().itemAt(3, 3);
         ItemDefinition shape = new ItemDefinition("L", Arrays.asList(
                 new Cell(0, 0), new Cell(1, 0), new Cell(1, 1)));

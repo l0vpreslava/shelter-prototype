@@ -8,7 +8,7 @@ import static org.junit.Assert.*;
 public class PlacementTest {
     @Test
     public void checksBoundsOpenCellsOccupancyAndOwnCellsWithoutChanges() {
-        Backpack backpack = new Backpack();
+        Backpack backpack = TestFixtures.backpack();
         ItemInstance pistol = backpack.itemAt(3, 3);
         ItemInstance other = new ItemInstance(pistol.getDefinition(), 1);
 
@@ -26,7 +26,7 @@ public class PlacementTest {
 
     @Test
     public void lShapeLeavesItsCornerFree() {
-        Backpack backpack = new Backpack();
+        Backpack backpack = TestFixtures.backpack();
         ItemDefinition shape = new ItemDefinition("L", Arrays.asList(
                 new Cell(0, 0), new Cell(1, 0), new Cell(1, 1)));
         ItemInstance item = new ItemInstance(shape, 1);

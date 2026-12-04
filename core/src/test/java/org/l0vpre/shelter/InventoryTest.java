@@ -7,7 +7,7 @@ import static org.junit.Assert.*;
 public class InventoryTest {
     @Test
     public void transferAndInvalidDestinationPreserveIdentity() {
-        Inventory inventory = new Inventory();
+        Inventory inventory = TestFixtures.inventory();
         ItemInstance pistol = inventory.getBackpack().itemAt(3, 3);
         assertTrue(inventory.leaveHere(pistol));
         assertNull(inventory.getBackpack().itemAt(3, 3));
@@ -22,7 +22,7 @@ public class InventoryTest {
 
     @Test
     public void findsHaveNoSixItemLimitAndDiscardIsSeparate() {
-        Inventory inventory = new Inventory();
+        Inventory inventory = TestFixtures.inventory();
         ItemDefinition shape = new ItemDefinition("Test",
                 Collections.singletonList(new Cell(0, 0)));
         for (int i = 0; i < 10; i++) {

@@ -6,7 +6,7 @@ import static org.junit.Assert.*;
 public class AreaAttackTest {
     @Test
     public void grenadeHitsTargetAndNearbyOnceButNotDistant() {
-        Inventory inventory = new Inventory();
+        Inventory inventory = TestFixtures.inventory();
         assertTrue(inventory.leaveHere(inventory.getBackpack().itemAt(3, 3)));
         ItemInstance grenade = new ItemInstance(Weapons.grenade(), 1);
         assertTrue(inventory.addFind(grenade));
@@ -32,7 +32,7 @@ public class AreaAttackTest {
 
     @Test
     public void rangeQualityAndBothCooldownsWorkTogether() {
-        Inventory inventory = new Inventory();
+        Inventory inventory = TestFixtures.inventory();
         ItemInstance grenade = new ItemInstance(Weapons.grenade(), 2);
         assertTrue(inventory.addFind(grenade));
         assertTrue(inventory.toBackpack(grenade, 4, 3));

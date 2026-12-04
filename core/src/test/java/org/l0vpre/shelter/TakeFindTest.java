@@ -9,7 +9,7 @@ import static org.junit.Assert.*;
 public class TakeFindTest {
     @Test
     public void mergesOnePairAtATimeThroughGold() {
-        Inventory inventory = new Inventory();
+        Inventory inventory = TestFixtures.inventory();
         for (int quality = 1; quality <= 3; quality++) {
             ItemInstance find = new ItemInstance(Weapons.pistol(), quality);
             assertTrue(inventory.addFind(find));
@@ -19,13 +19,13 @@ public class TakeFindTest {
         ItemInstance gold = new ItemInstance(Weapons.pistol(), 4);
         assertTrue(inventory.addFind(gold));
         assertTrue(inventory.takeFind(gold));
-        assertSame(gold, inventory.getBackpack().itemAt(4, 3));
+        assertSame(gold, inventory.getBackpack().itemAt(3, 5));
         assertEquals(4, inventory.getBackpack().itemAt(3, 3).getQuality());
     }
 
     @Test
     public void choosesFirstPairAndDoesNotChain() {
-        Inventory inventory = new Inventory();
+        Inventory inventory = TestFixtures.inventory();
         ItemInstance second = new ItemInstance(Weapons.pistol(), 1);
         ItemInstance blue = new ItemInstance(Weapons.pistol(), 2);
         assertTrue(inventory.addFind(second));
@@ -42,24 +42,25 @@ public class TakeFindTest {
 
     @Test
     public void differentFindsDoNotMergeWithEachOther() {
-        Inventory inventory = new Inventory();
+        Inventory inventory = TestFixtures.inventory();
         ItemInstance first = new ItemInstance(Weapons.grenade(), 1);
         ItemInstance second = new ItemInstance(Weapons.grenade(), 1);
         assertTrue(inventory.addFind(first));
         assertTrue(inventory.addFind(second));
         assertTrue(inventory.takeFind(first));
-        assertSame(first, inventory.getBackpack().itemAt(4, 3));
+        assertSame(first, inventory.getBackpack().itemAt(3, 5));
         assertSame(second, inventory.getFinds().get(0));
     }
 
     @Test
     public void mergesWhenAllOpenCellsAreOccupied() {
-        Inventory inventory = new Inventory();
+        Inventory inventory = TestFixtures.inventory();
         ItemDefinition filler = new ItemDefinition("Filler",
                 Collections.singletonList(new Cell(0, 0)));
-        for (int row = 3; row <= 6; row++) {
-            for (int column = 3; column <= 5; column++) {
-                if (inventory.getBackpack().itemAt(row, column) == null) {
+        for (int row = 0; row < Backpack.SIZE; row++) {
+            for (int column = 0; column < Backpack.SIZE; column++) {
+                if (inventory.getBackpack().isOpen(row, column)
+                        && inventory.getBackpack().itemAt(row, column) == null) {
                     ItemInstance item = new ItemInstance(filler, 1);
                     assertTrue(inventory.addFind(item));
                     assertTrue(inventory.toBackpack(item, row, column));
@@ -75,7 +76,7 @@ public class TakeFindTest {
 
     @Test
     public void mergesEvenWhenWeaponLimitReached() throws Exception {
-        Inventory inventory = new Inventory();
+        Inventory inventory = TestFixtures.inventory();
         Backpack backpack = inventory.getBackpack();
         Field field = Backpack.class.getDeclaredField("open");
         field.setAccessible(true);
