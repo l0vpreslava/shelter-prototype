@@ -115,6 +115,9 @@ public class ShelterPrototype extends ApplicationAdapter {
                     cancelSelection();
                     return true;
                 }
+                if (handleTopMenu(screenX, screenY)) {
+                    return true;
+                }
                 if (session.getState() == GameSession.State.PREPARING) {
                     return beginGesture(screenX, screenY, pointer);
                 }
@@ -232,6 +235,23 @@ public class ShelterPrototype extends ApplicationAdapter {
         Gdx.app.log(TAG, "create");
     }
 
+    private boolean handleTopMenu(int screenX, int screenY) {
+        GameSession.State state = session.getState();
+        if (state != GameSession.State.PLAYING && state != GameSession.State.PREPARING
+                && state != GameSession.State.EXPANDING && state != GameSession.State.CHOOSING_TRAIT) {
+            return false;
+        }
+        touch.set(screenX, screenY);
+        viewport.unproject(touch);
+        if (touch.x >= 410 && touch.x <= 524
+                && touch.y >= worldHeight - 68 && touch.y <= worldHeight - 8) {
+            cancelSelection();
+            session.pause();
+            return true;
+        }
+        return false;
+    }
+
     private boolean handleTouch(int screenX, int screenY) {
         touch.set(screenX, screenY);
         viewport.unproject(touch);
@@ -312,19 +332,10 @@ public class ShelterPrototype extends ApplicationAdapter {
             return true;
         }
 
-        if (state == GameSession.State.PLAYING && touch.x >= 410 && touch.x <= 524
-                && touch.y >= worldHeight - 68 && touch.y <= worldHeight - 8) {
-            session.pause();
-            return true;
-        }
-
         if (touch.x >= 150 && touch.x <= 390) {
             if (touch.y >= middle && touch.y <= middle + 64) {
                 if (state == GameSession.State.PAUSED) {
                     continueRun();
-                } else if (state == GameSession.State.WAVE_COMPLETE) {
-                    cancelSelection();
-                    session.openSupply();
                 } else if (state != GameSession.State.PLAYING) {
                     startRun();
                 }
@@ -601,6 +612,23 @@ public class ShelterPrototype extends ApplicationAdapter {
         } else {
             drawControls();
         }
+        drawTopMenu();
+    }
+
+    private void drawTopMenu() {
+        GameSession.State state = session.getState();
+        if (state != GameSession.State.PLAYING && state != GameSession.State.PREPARING
+                && state != GameSession.State.EXPANDING && state != GameSession.State.CHOOSING_TRAIT) {
+            return;
+        }
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        shapes.setColor(0.20f, 0.26f, 0.30f, 1f);
+        shapes.rect(410, worldHeight - 68, 114, 60);
+        shapes.setColor(0.85f, 0.88f, 0.88f, 1f);
+        for (int i = 0; i < 3; i++) {
+            shapes.rect(450, worldHeight - 30 - i * 10, 34, 4);
+        }
+        shapes.end();
     }
 
     private void drawWeapons(Battle battle) {
@@ -710,7 +738,7 @@ public class ShelterPrototype extends ApplicationAdapter {
 
         batch.begin();
         drawBackpackIcons(gridY);
-        font.draw(batch, "Expand Inventory", GRID_X, gridY + 515);
+        font.draw(batch, "Expand Inventory - Wave " + session.getExpansionWave(), GRID_X, gridY + 515);
         font.draw(batch, "Expansion points: " + session.getExpansion().getRemaining(),
                 GRID_X, gridY + 475);
         for (int row = 0; row < Backpack.SIZE; row++) {
@@ -923,7 +951,6 @@ public class ShelterPrototype extends ApplicationAdapter {
             shapes.rect(54, middle - 150, 196, 60);
             shapes.rect(290, middle - 150, 196, 60);
         } else if (state == GameSession.State.PLAYING) {
-            shapes.rect(410, worldHeight - 68, 114, 60);
             shapes.rect(340, 184, 184, 64);
         } else {
             shapes.rect(150, middle, 240, 64);
@@ -944,7 +971,6 @@ public class ShelterPrototype extends ApplicationAdapter {
             font.draw(batch, "Return", 85, middle - 112);
             font.draw(batch, "Restart", 320, middle - 112);
         } else if (state == GameSession.State.PLAYING) {
-            font.draw(batch, "Pause", 425, worldHeight - 28);
             String ability = "Pulse ready";
             if (session.getAbilityCooldown() > 0) {
                 ability = "Pulse: " + (int) Math.ceil(session.getAbilityCooldown()) + "s";
@@ -956,9 +982,6 @@ public class ShelterPrototype extends ApplicationAdapter {
             if (state == GameSession.State.PAUSED) {
                 title = "Paused";
                 action = "Continue";
-            } else if (state == GameSession.State.WAVE_COMPLETE) {
-                title = "Wave " + session.getCurrentWave() + " complete";
-                action = "Supply";
             }
             font.draw(batch, title, 160, middle + 125);
             if (state == GameSession.State.PAUSED && noWeapon) {

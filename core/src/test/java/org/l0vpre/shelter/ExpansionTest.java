@@ -48,8 +48,8 @@ public class ExpansionTest {
         assertEquals(GameSession.State.PREPARING, session.getState());
         assertEquals(3, session.getInventory().getFinds().size());
         assertFalse(session.confirmExpansion());
-        assertTrue(ExpansionController.isExpansionLevel(1));
-        assertTrue(ExpansionController.isExpansionLevel(30));
-        assertFalse(ExpansionController.isExpansionLevel(29));
+        assertTrue(ExpansionController.isExpansionWave(1));
+        assertTrue(ExpansionController.isExpansionWave(30));
+        assertFalse(ExpansionController.isExpansionWave(29));
     }
 }

@@ -20,8 +20,8 @@ public class ExpansionController {
         this.points = points;
     }
 
-    public static boolean isExpansionLevel(int level) {
-        return level == 1 || (level >= 5 && level <= 30 && level % 5 == 0);
+    public static boolean isExpansionWave(int wave) {
+        return wave == 1 || (wave >= 5 && wave <= 30 && wave % 5 == 0);
     }
 
     public int getRemaining() {

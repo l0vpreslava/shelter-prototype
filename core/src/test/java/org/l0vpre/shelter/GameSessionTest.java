@@ -66,7 +66,7 @@ public class GameSessionTest {
         }
         session.update(0.1f, 864);
         TestFixtures.resolveChoices(session);
-        assertEquals(GameSession.State.WAVE_COMPLETE, session.getState());
+        assertEquals(GameSession.State.PREPARING, session.getState());
         session.menu();
         assertEquals(GameSession.State.MENU, session.getState());
     }

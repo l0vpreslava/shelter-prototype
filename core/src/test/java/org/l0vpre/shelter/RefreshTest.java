@@ -37,9 +37,7 @@ public class RefreshTest {
         session.update(2.5f, 864);
         assertTrue(session.useAbility());
         TestFixtures.resolveChoices(session);
-        assertEquals(GameSession.State.WAVE_COMPLETE, session.getState());
-        assertFalse(session.refreshFinds());
-        session.openSupply();
+        assertEquals(GameSession.State.PREPARING, session.getState());
         assertEquals(2, session.getRefreshesRemaining());
         assertTrue(session.refreshFinds());
         session.start();

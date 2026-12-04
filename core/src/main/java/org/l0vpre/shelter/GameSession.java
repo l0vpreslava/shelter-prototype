@@ -5,9 +5,12 @@ import java.util.List;
 import java.util.Random;
 
 public class GameSession {
-    public enum State { MENU, PLAYING, PAUSED, EXPANDING, CHOOSING_TRAIT, PREPARING, GAME_OVER, WAVE_COMPLETE }
+    public enum State { MENU, PLAYING, PAUSED, EXPANDING, CHOOSING_TRAIT, PREPARING, GAME_OVER }
 
     private State state = State.MENU;
+    private State pausedFromState;
+    private boolean supplyPending;
+    private boolean expansionDue;
     private Barricade barricade;
     private Battle battle;
     private WaveController wave;
@@ -60,7 +63,39 @@ public class GameSession {
         }
         progress.applyTrait(traitOffers.get(selectedTrait));
         selectedTrait = -1;
-        if (ExpansionController.isExpansionLevel(traitLevel)) {
+        nextChoice();
+        return true;
+    }
+
+    public int getExpansionWave() {
+        return initialExpansion ? 1 : currentWave + 1;
+    }
+
+    private void nextChoice() {
+        if (progress.hasPendingLevel()) {
+            traitLevel = progress.takePendingLevel();
+            traitOffers = traitGenerator.generate(PrototypeBalance.TRAIT_OFFER_COUNT);
+            selectedTrait = -1;
+            state = State.CHOOSING_TRAIT;
+        } else if (supplyPending) {
+            advanceToSupply();
+        } else {
+            state = afterChoices;
+        }
+    }
+
+    private void showPendingChoices() {
+        if (progress.hasPendingLevel()) {
+            afterChoices = state;
+            nextChoice();
+        } else if (supplyPending) {
+            advanceToSupply();
+        }
+    }
+
+    private void advanceToSupply() {
+        if (expansionDue) {
+            expansionDue = false;
             int closed = 0;
             for (int row = 0; row < Backpack.SIZE; row++) {
                 for (int column = 0; column < Backpack.SIZE; column++) {
@@ -73,29 +108,17 @@ public class GameSession {
                 expansion = new ExpansionController(inventory.getBackpack(), Math.min(6, closed));
                 initialExpansion = false;
                 state = State.EXPANDING;
-                return true;
+                return;
             }
         }
-        nextChoice();
-        return true;
+        enterSupply();
     }
 
-    private void nextChoice() {
-        if (progress.hasPendingLevel()) {
-            traitLevel = progress.takePendingLevel();
-            traitOffers = traitGenerator.generate(PrototypeBalance.TRAIT_OFFER_COUNT);
-            selectedTrait = -1;
-            state = State.CHOOSING_TRAIT;
-        } else {
-            state = afterChoices;
-        }
-    }
-
-    private void showPendingChoices() {
-        if (progress.hasPendingLevel()) {
-            afterChoices = state;
-            nextChoice();
-        }
+    private void enterSupply() {
+        supply = new SupplyController();
+        supply.addFinds(inventory);
+        supplyPending = false;
+        state = State.PREPARING;
     }
 
     public int getCurrentWave() {
@@ -164,6 +187,9 @@ public class GameSession {
         refreshesRemaining = 3;
         currentWave = 0;
         completedWaves = 0;
+        supplyPending = false;
+        expansionDue = false;
+        pausedFromState = null;
         state = State.EXPANDING;
     }
 
@@ -196,14 +222,6 @@ public class GameSession {
         return true;
     }
 
-    public void openSupply() {
-        if (state == State.WAVE_COMPLETE) {
-            supply = new SupplyController();
-            supply.addFinds(inventory);
-            state = State.PREPARING;
-        }
-    }
-
     public float getAbilityCooldown() {
         return abilityCooldown;
     }
@@ -233,11 +251,14 @@ public class GameSession {
 
     private void completeWave() {
         completedWaves++;
-        state = State.WAVE_COMPLETE;
+        supplyPending = true;
+        expansionDue = ExpansionController.isExpansionWave(currentWave + 1);
     }
 
     public void pause() {
-        if (state == State.PLAYING) {
+        if (state == State.PLAYING || state == State.PREPARING
+                || state == State.EXPANDING || state == State.CHOOSING_TRAIT) {
+            pausedFromState = state;
             state = State.PAUSED;
         }
     }
@@ -246,7 +267,8 @@ public class GameSession {
         if (state != State.PAUSED) {
             return false;
         }
-        state = State.PLAYING;
+        state = pausedFromState;
+        pausedFromState = null;
         return true;
     }
 

@@ -6,6 +6,10 @@ public class PrototypeBalance {
     public static final int GOLD_PER_KILL = 5;
     public static final double XP_PER_LEVEL = 20;
     public static final int MAX_LEVEL = 30;
+    public static final int FIND_WEIGHT_GRAY = 850;
+    public static final int FIND_WEIGHT_BLUE = 120;
+    public static final int FIND_WEIGHT_PURPLE = 25;
+    public static final int FIND_WEIGHT_GOLD = 5;
     public static final int TRAIT_OFFER_COUNT = 4;
     public static final int TRAIT_WEIGHT_BLUE = 70;
     public static final int TRAIT_WEIGHT_PURPLE = 25;

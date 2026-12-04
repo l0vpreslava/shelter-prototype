@@ -22,7 +22,7 @@ public class WaveProgressTest {
         session.update(2.5f, 864);
         assertTrue(session.useAbility());
         TestFixtures.resolveChoices(session);
-        assertEquals(GameSession.State.WAVE_COMPLETE, session.getState());
+        assertEquals(GameSession.State.PREPARING, session.getState());
         assertEquals(1, session.getCompletedWaves());
         assertFalse(session.useAbility());
         session.update(5, 864);
@@ -46,7 +46,6 @@ public class WaveProgressTest {
         assertEquals(1, session.getCompletedWaves());
         session.update(10, 864);
         assertEquals(1, session.getCompletedWaves());
-        session.openSupply();
         assertEquals(1, session.getCurrentWave());
         assertTrue(session.startWave());
         assertFalse(session.startWave());

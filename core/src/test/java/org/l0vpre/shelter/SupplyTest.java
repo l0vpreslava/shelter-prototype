@@ -42,10 +42,9 @@ public class SupplyTest {
         session.update(2.5f, 864);
         assertTrue(session.useAbility());
         TestFixtures.resolveChoices(session);
-        assertEquals(GameSession.State.WAVE_COMPLETE, session.getState());
+        assertEquals(GameSession.State.PREPARING, session.getState());
         Battle oldBattle = session.getBattle();
         Inventory oldInventory = session.getInventory();
-        session.openSupply();
         assertEquals(GameSession.State.PREPARING, session.getState());
         assertSame(oldBattle, session.getBattle());
         assertSame(oldInventory, session.getInventory());

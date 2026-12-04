@@ -153,7 +153,7 @@ public class ProgressTest {
     }
 
     @Test
-    public void multipleLevelsShowEachTraitAndExpansionBeforeWaveResult() {
+    public void multipleLevelsShowEachTraitBeforeAutomaticSupply() {
         GameSession session = new GameSession();
         session.start();
         TestFixtures.confirmExpansion(session);
@@ -173,16 +173,11 @@ public class ProgressTest {
             assertFalse(session.startWave());
             assertFalse(session.useAbility());
             assertFalse(session.resume());
-            session.openSupply();
             assertEquals(GameSession.State.CHOOSING_TRAIT, session.getState());
             assertTrue(session.selectTrait(2));
             assertTrue(session.confirmTrait());
         }
-        assertEquals(GameSession.State.EXPANDING, session.getState());
-        assertEquals(6, session.getExpansion().getRemaining());
-        assertFalse(session.startWave());
-        TestFixtures.resolveChoices(session);
-        assertEquals(GameSession.State.WAVE_COMPLETE, session.getState());
+        assertEquals(GameSession.State.PREPARING, session.getState());
         assertEquals(1, session.getCompletedWaves());
         assertEquals(4, session.getProgress().getTraitCount(TraitType.NORMAL_DAMAGE)
                 + session.getProgress().getTraitCount(TraitType.AREA_DAMAGE) + session.getProgress().getTraitCount(TraitType.XP_GAIN));
