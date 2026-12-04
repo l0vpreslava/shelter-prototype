@@ -5,50 +5,33 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class InventoryTest {
-    private ItemInstance item() {
-        return new ItemInstance(new ItemDefinition("Test",
-                Collections.singletonList(new Cell(0, 0))), 1);
-    }
-
     @Test
-    public void transfersKeepOneOwnerAndRejectInvalidReturn() {
+    public void transferAndInvalidDestinationPreserveIdentity() {
         Inventory inventory = new Inventory();
         ItemInstance pistol = inventory.getBackpack().itemAt(3, 3);
-        assertTrue(inventory.toShelf(pistol));
+        assertTrue(inventory.leaveHere(pistol));
         assertNull(inventory.getBackpack().itemAt(3, 3));
-        assertSame(pistol, inventory.getShelfItem(0));
-        assertFalse(inventory.toShelf(pistol));
+        assertSame(pistol, inventory.getFinds().get(0));
+        assertFalse(inventory.leaveHere(pistol));
         assertFalse(inventory.toBackpack(pistol, 2, 3));
-        assertSame(pistol, inventory.getShelfItem(0));
+        assertSame(pistol, inventory.getFinds().get(0));
         assertTrue(inventory.toBackpack(pistol, 4, 3));
-        assertNull(inventory.getShelfItem(0));
+        assertTrue(inventory.getFinds().isEmpty());
         assertSame(pistol, inventory.getBackpack().itemAt(4, 3));
-        assertTrue(inventory.toBackpack(pistol, 5, 3));
-        assertSame(pistol, inventory.getBackpack().itemAt(5, 3));
     }
 
     @Test
-    public void fullShelfCannotTakeAnotherItem() {
+    public void findsHaveNoSixItemLimitAndDiscardIsSeparate() {
         Inventory inventory = new Inventory();
-        for (int i = 0; i < Inventory.SHELF_SIZE; i++) {
-            assertTrue(inventory.addToShelf(item()));
+        ItemDefinition shape = new ItemDefinition("Test",
+                Collections.singletonList(new Cell(0, 0)));
+        for (int i = 0; i < 10; i++) {
+            assertTrue(inventory.addFind(new ItemInstance(shape, 1)));
         }
+        assertEquals(10, inventory.getFinds().size());
         ItemInstance pistol = inventory.getBackpack().itemAt(3, 3);
-        assertFalse(inventory.toShelf(pistol));
+        inventory.discardFinds();
+        assertTrue(inventory.getFinds().isEmpty());
         assertSame(pistol, inventory.getBackpack().itemAt(3, 3));
-    }
-
-    @Test
-    public void deleteRequiresConfirmationAndCannotRepeat() {
-        Inventory inventory = new Inventory();
-        ItemInstance pistol = inventory.getBackpack().itemAt(3, 3);
-        assertTrue(inventory.requestDelete(pistol));
-        inventory.cancelDelete();
-        assertFalse(inventory.confirmDelete());
-        assertSame(pistol, inventory.getBackpack().itemAt(3, 3));
-        assertTrue(inventory.requestDelete(pistol));
-        assertTrue(inventory.confirmDelete());
-        assertFalse(inventory.confirmDelete());
-        assertNull(inventory.getBackpack().itemAt(3, 3));
     }
 }

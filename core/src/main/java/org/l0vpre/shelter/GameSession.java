@@ -44,6 +44,7 @@ public class GameSession {
         barricade = new Barricade(100);
         battle = new Battle(barricade, 270, 210, 304);
         supply = new SupplyController();
+        supply.addFinds(inventory);
         wave = null;
         abilityCooldown = 0;
         state = State.PREPARING;
@@ -57,7 +58,7 @@ public class GameSession {
         if (battle.getWeaponCount() == 0) {
             return false;
         }
-        supply.discard();
+        inventory.discardFinds();
         wave = new WaveController(battle);
         state = State.PLAYING;
         return true;
@@ -66,6 +67,7 @@ public class GameSession {
     public void openSupply() {
         if (state == State.WAVE_COMPLETE) {
             supply = new SupplyController();
+            supply.addFinds(inventory);
             state = State.PREPARING;
         }
     }

@@ -5,34 +5,28 @@ import static org.junit.Assert.*;
 
 public class SupplyTest {
     @Test
-    public void preparationFreezesAndOffersCanBeTakenOnce() {
+    public void preparationFreezesAndUnclaimedFindsAreDiscarded() {
         GameSession session = new GameSession();
         session.start();
         assertEquals(GameSession.State.PREPARING, session.getState());
         session.update(10, 864);
         assertTrue(session.getBattle().getEnemies().isEmpty());
-        assertTrue(session.getSupply().take(0, session.getInventory()));
-        assertFalse(session.getSupply().take(0, session.getInventory()));
+        assertEquals(3, session.getInventory().getFinds().size());
+        ItemInstance item = session.getInventory().getFinds().get(0);
+        assertTrue(session.getInventory().toBackpack(item, 4, 3));
         assertTrue(session.startWave());
-        assertNull(session.getSupply().getOffer(1));
-        assertNull(session.getSupply().getOffer(2));
+        assertTrue(session.getInventory().getFinds().isEmpty());
+        assertSame(item, session.getBackpack().itemAt(4, 3));
     }
 
     @Test
-    public void fullShelfKeepsOfferAndNoWeaponBlocksStart() {
+    public void noWeaponBlocksStartWithoutDiscardingFinds() {
         GameSession session = new GameSession();
         session.start();
         ItemInstance pistol = session.getBackpack().itemAt(3, 3);
-        assertTrue(session.getInventory().toShelf(pistol));
-        for (int i = 0; i < 3; i++) {
-            assertTrue(session.getSupply().take(i, session.getInventory()));
-        }
-        SupplyController more = new SupplyController();
-        assertTrue(more.take(0, session.getInventory()));
-        assertTrue(more.take(1, session.getInventory()));
-        assertFalse(more.take(2, session.getInventory()));
-        assertNotNull(more.getOffer(2));
+        assertTrue(session.getInventory().leaveHere(pistol));
         assertFalse(session.startWave());
+        assertEquals(4, session.getInventory().getFinds().size());
         assertEquals(GameSession.State.PREPARING, session.getState());
     }
 
