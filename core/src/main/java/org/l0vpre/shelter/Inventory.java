@@ -148,6 +148,18 @@ public class Inventory {
         return toBackpack(source, row, column);
     }
 
+    public boolean takeFind(ItemInstance item) {
+        if (!finds.contains(item)) {
+            return false;
+        }
+        for (Placement placement : backpack.getPlacements()) {
+            if (canMerge(item, placement.item())) {
+                return merge(item, placement.item());
+            }
+        }
+        return autoPlace(item);
+    }
+
     public boolean autoPlace(ItemInstance item) {
         if (!finds.contains(item) || !canAdd(item)) {
             return false;

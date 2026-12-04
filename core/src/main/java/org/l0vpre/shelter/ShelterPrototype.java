@@ -168,7 +168,7 @@ public class ShelterPrototype extends ApplicationAdapter {
                     }
                 } else if (gestureFromFinds && !moved
                         && System.currentTimeMillis() - gestureStarted < 300) {
-                    if (!session.getInventory().autoPlace(selectedItem)) {
+                    if (!session.getInventory().takeFind(selectedItem)) {
                         inventoryMessage = "No space in backpack";
                     }
                 }
