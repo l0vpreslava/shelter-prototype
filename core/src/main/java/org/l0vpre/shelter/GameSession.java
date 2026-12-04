@@ -12,9 +12,19 @@ public class GameSession {
     private ExpansionController expansion;
     private float abilityCooldown;
     private int refreshesRemaining;
+    private int currentWave;
+    private int completedWaves;
 
     public State getState() {
         return state;
+    }
+
+    public int getCurrentWave() {
+        return currentWave;
+    }
+
+    public int getCompletedWaves() {
+        return completedWaves;
     }
 
     public Barricade getBarricade() {
@@ -64,6 +74,8 @@ public class GameSession {
         wave = null;
         abilityCooldown = 0;
         refreshesRemaining = 3;
+        currentWave = 0;
+        completedWaves = 0;
         state = State.EXPANDING;
     }
 
@@ -91,6 +103,7 @@ public class GameSession {
         }
         inventory.discardFinds();
         wave = new WaveController(battle);
+        currentWave++;
         state = State.PLAYING;
         return true;
     }
@@ -116,9 +129,14 @@ public class GameSession {
         abilityCooldown = 15;
         wave.checkComplete();
         if (wave.isComplete()) {
-            state = State.WAVE_COMPLETE;
+            completeWave();
         }
         return true;
+    }
+
+    private void completeWave() {
+        completedWaves++;
+        state = State.WAVE_COMPLETE;
     }
 
     public void pause() {
@@ -149,7 +167,7 @@ public class GameSession {
         if (battle.isGameOver()) {
             state = State.GAME_OVER;
         } else if (wave.isComplete()) {
-            state = State.WAVE_COMPLETE;
+            completeWave();
         }
     }
 }
