@@ -9,6 +9,10 @@ public class ItemDefinition {
     private final String name;
     private final List<Cell> cells;
     private final boolean weapon;
+    private final float damage;
+    private final float interval;
+    private final float range;
+    private final AttackBehavior attack;
 
     public ItemDefinition(String name, List<Cell> cells) {
         this(name, name, cells, false);
@@ -19,10 +23,36 @@ public class ItemDefinition {
     }
 
     public ItemDefinition(String id, String name, List<Cell> cells, boolean weapon) {
+        this(id, name, cells, weapon ? 6 : 0, 1, 450,
+                weapon ? new SingleAttack() : null);
+    }
+
+    public ItemDefinition(String id, String name, List<Cell> cells, float damage,
+            float interval, float range, AttackBehavior attack) {
         this.id = id;
         this.name = name;
-        this.weapon = weapon;
+        this.weapon = attack != null;
+        this.damage = damage;
+        this.interval = interval;
+        this.range = range;
+        this.attack = attack;
         this.cells = Collections.unmodifiableList(new ArrayList<>(cells));
+    }
+
+    public float getDamage() {
+        return damage;
+    }
+
+    public float getInterval() {
+        return interval;
+    }
+
+    public float getRange() {
+        return range;
+    }
+
+    public AttackBehavior getAttack() {
+        return attack;
     }
 
     public String getId() {

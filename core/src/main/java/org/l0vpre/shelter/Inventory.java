@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 public class Inventory {
+    public static final int MAX_WEAPONS = 18;
     private final Backpack backpack = new Backpack();
     private final ArrayList<ItemInstance> finds = new ArrayList<>();
 
@@ -37,7 +38,7 @@ public class Inventory {
         if (containsInBackpack(item)) {
             return backpack.move(item, row, column);
         }
-        if (!finds.contains(item) || !backpack.canPlace(item, row, column)) {
+        if (!finds.contains(item) || !canAdd(item) || !backpack.canPlace(item, row, column)) {
             return false;
         }
         if (!backpack.place(item, row, column)) {
@@ -54,7 +55,7 @@ public class Inventory {
                 || !source.getDefinition().isWeapon() || !target.getDefinition().isWeapon()
                 || !source.getDefinition().getId().equals(target.getDefinition().getId())
                 || !source.getDefinition().getCells().equals(target.getDefinition().getCells())
-                || source.getQuality() != target.getQuality() || target.getQuality() >= 3) {
+                || source.getQuality() != target.getQuality() || target.getQuality() >= ItemInstance.MAX_QUALITY) {
             return false;
         }
 
@@ -128,7 +129,12 @@ public class Inventory {
         if (targets.size() == 1) {
             return canMerge(source, targets.get(0));
         }
-        return backpack.canPlace(source, row, column);
+        return (containsInBackpack(source) || canAdd(source))
+                && backpack.canPlace(source, row, column);
+    }
+
+    private boolean canAdd(ItemInstance item) {
+        return !item.getDefinition().isWeapon() || backpack.getWeaponCount() < MAX_WEAPONS;
     }
 
     public boolean drop(ItemInstance source, int row, int column) {
@@ -143,7 +149,7 @@ public class Inventory {
     }
 
     public boolean autoPlace(ItemInstance item) {
-        if (!finds.contains(item)) {
+        if (!finds.contains(item) || !canAdd(item)) {
             return false;
         }
         for (int row = 0; row < Backpack.SIZE; row++) {

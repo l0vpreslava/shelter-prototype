@@ -71,7 +71,7 @@ public class GameSession {
             return false;
         }
         battle.setWeapons(inventory.getBackpack());
-        if (battle.getWeaponCount() == 0) {
+        if (battle.getWeaponCount() == 0 || battle.getWeaponCount() > Inventory.MAX_WEAPONS) {
             return false;
         }
         inventory.discardFinds();

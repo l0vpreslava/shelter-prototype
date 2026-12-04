@@ -84,8 +84,8 @@ public class MergeTest {
         assertFalse(inventory.merge(blue, target));
         assertSame(target, inventory.getBackpack().itemAt(3, 3));
         assertEquals(2, inventory.getFinds().size());
-        ItemInstance max1 = pistol(3);
-        ItemInstance max2 = pistol(3);
+        ItemInstance max1 = pistol(4);
+        ItemInstance max2 = pistol(4);
         assertTrue(inventory.addFind(max1));
         assertTrue(inventory.addFind(max2));
         assertFalse(inventory.merge(max1, max2));

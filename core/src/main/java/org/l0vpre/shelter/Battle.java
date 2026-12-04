@@ -8,7 +8,6 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 
 public class Battle {
-    private static final float PISTOL_RANGE = 450;
     private static final float SHOT_DURATION = 0.12f;
 
     private final ArrayList<Enemy> enemies = new ArrayList<>();
@@ -21,6 +20,7 @@ public class Battle {
     private float shotTime;
     private float shotX;
     private float shotY;
+    private float shotRadius;
     private int kills;
 
     public Battle(Barricade barricade, float heroX, float heroY, float stopY) {
@@ -41,6 +41,15 @@ public class Battle {
                 }
             }
         }
+    }
+
+    public List<ItemInstance> getActiveWeapons() {
+        return Collections.unmodifiableList(weapons);
+    }
+
+    public float getCooldown(ItemInstance item) {
+        Float cooldown = cooldowns.get(item);
+        return cooldown == null ? 0 : cooldown;
     }
 
     public int getWeaponCount() {
@@ -69,6 +78,10 @@ public class Battle {
 
     public float getShotX() {
         return shotX;
+    }
+
+    public float getShotRadius() {
+        return shotRadius;
     }
 
     public float getShotY() {
@@ -103,11 +116,13 @@ public class Battle {
             if (cooldowns.get(weapon) > 0) {
                 continue;
             }
+            ItemDefinition definition = weapon.getDefinition();
+            float range = definition.getRange();
             Enemy target = null;
             for (Enemy enemy : enemies) {
                 float dx = enemy.getX() - heroX;
                 float dy = enemy.getY() - heroY;
-                if (enemy.getHp() > 0 && dx * dx + dy * dy <= PISTOL_RANGE * PISTOL_RANGE
+                if (enemy.getHp() > 0 && dx * dx + dy * dy <= range * range
                         && (target == null || enemy.getY() < target.getY())) {
                     target = enemy;
                 }
@@ -116,13 +131,15 @@ public class Battle {
                 float multiplier = 1;
                 if (weapon.getQuality() == 2) {
                     multiplier = 1.5f;
-                } else if (weapon.getQuality() == 3) {
+                } else if (weapon.getQuality() >= 3) {
+                    // Gold temporarily uses purple damage until the original value is known.
                     multiplier = 2.2f;
                 }
-                target.takeDamage(6 * multiplier);
-                cooldowns.put(weapon, 1f);
+                definition.getAttack().attack(target, enemies, definition.getDamage() * multiplier);
+                cooldowns.put(weapon, definition.getInterval());
                 shotX = target.getX();
                 shotY = target.getY();
+                shotRadius = definition.getAttack().getEffectRadius();
                 shotTime = SHOT_DURATION;
             }
         }

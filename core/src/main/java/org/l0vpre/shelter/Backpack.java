@@ -1,7 +1,6 @@
 package org.l0vpre.shelter;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -16,9 +15,17 @@ public class Backpack {
                 open[row][column] = true;
             }
         }
-        ItemDefinition pistol = new ItemDefinition("pistol", "Pistol",
-                Arrays.asList(new Cell(0, 0), new Cell(0, 1)), true);
-        place(new ItemInstance(pistol, 1), 3, 3);
+        place(new ItemInstance(Weapons.pistol(), 1), 3, 3);
+    }
+
+    public int getWeaponCount() {
+        int count = 0;
+        for (Placement placement : placements) {
+            if (placement.item().getDefinition().isWeapon()) {
+                count++;
+            }
+        }
+        return count;
     }
 
     public boolean hasWeapon() {

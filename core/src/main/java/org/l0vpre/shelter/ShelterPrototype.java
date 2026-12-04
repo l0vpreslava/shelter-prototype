@@ -438,11 +438,15 @@ public class ShelterPrototype extends ApplicationAdapter {
         shapes.rect(FIELD_X, FIELD_Y, FIELD_WIDTH, FIELD_HEIGHT + worldHeight - WORLD_HEIGHT);
         shapes.setColor(0.12f, 0.15f, 0.19f, 1f);
         shapes.rect(PANEL_X, PANEL_Y, PANEL_WIDTH, PANEL_HEIGHT);
+        Battle battle = session.getBattle();
+        if (battle != null && (session.getState() == GameSession.State.PLAYING
+                || session.getState() == GameSession.State.PAUSED)) {
+            drawWeapons(battle);
+        }
         shapes.setColor(0.34f, 0.38f, 0.39f, 1f);
         shapes.rect(STATUS_X, STATUS_Y, STATUS_WIDTH, STATUS_HEIGHT);
         shapes.setColor(0.52f, 0.38f, 0.25f, 1f);
         shapes.rect(BARRICADE_X, BARRICADE_Y, BARRICADE_WIDTH, BARRICADE_HEIGHT);
-        Battle battle = session.getBattle();
         if (battle != null && session.getState() != GameSession.State.MENU) {
             for (Enemy enemy : battle.getEnemies()) {
                 shapes.setColor(enemy.getRed(), enemy.getGreen(), enemy.getBlue(), 1f);
@@ -457,7 +461,11 @@ public class ShelterPrototype extends ApplicationAdapter {
                 && !battle.isGameOver() && !session.getWave().isComplete()) {
             shapes.begin(ShapeRenderer.ShapeType.Line);
             shapes.setColor(1f, 0.9f, 0.3f, 1f);
-            shapes.line(HERO_X, HERO_Y, battle.getShotX(), battle.getShotY());
+            if (battle.getShotRadius() > 0) {
+                shapes.circle(battle.getShotX(), battle.getShotY(), battle.getShotRadius(), 32);
+            } else {
+                shapes.line(HERO_X, HERO_Y, battle.getShotX(), battle.getShotY());
+            }
             shapes.end();
         }
 
@@ -490,13 +498,42 @@ public class ShelterPrototype extends ApplicationAdapter {
                         enemy.getY() + ENEMY_SIZE / 2f + 20);
             }
         }
-        font.draw(batch, "Inventory", PANEL_X + 20, PANEL_Y + PANEL_HEIGHT - 24);
+        if (session.getState() == GameSession.State.MENU) {
+            font.draw(batch, "Inventory", PANEL_X + 20, PANEL_Y + PANEL_HEIGHT - 24);
+        }
         batch.end();
 
         if (session.getState() == GameSession.State.PREPARING) {
             drawBackpack();
         } else {
             drawControls();
+        }
+    }
+
+    private void drawWeapons(Battle battle) {
+        List<ItemInstance> weapons = battle.getActiveWeapons();
+        for (int i = 0; i < weapons.size() && i < Inventory.MAX_WEAPONS; i++) {
+            ItemInstance item = weapons.get(i);
+            float x = PANEL_X + 5 + (i % 9) * 55;
+            float y = PANEL_Y + 58 - (i / 9) * 50;
+            int maxRow = 0;
+            int maxColumn = 0;
+            for (Cell cell : item.getDefinition().getCells()) {
+                maxRow = Math.max(maxRow, cell.row());
+                maxColumn = Math.max(maxColumn, cell.column());
+            }
+            float size = Math.min(16f, Math.min(44f / (maxColumn + 1), 28f / (maxRow + 1)));
+            setItemColor(item);
+            for (Cell cell : item.getDefinition().getCells()) {
+                shapes.rect(x + cell.column() * size,
+                        y + 27 - (cell.row() + 1) * size, size - 1, size - 1);
+            }
+            shapes.setColor(0.18f, 0.21f, 0.23f, 1f);
+            shapes.rect(x, y - 5, 44, 4);
+            float interval = item.getDefinition().getInterval();
+            float ready = 1 - Math.min(1, battle.getCooldown(item) / interval);
+            shapes.setColor(0.4f, 0.8f, 0.5f, 1f);
+            shapes.rect(x, y - 5, 44 * ready, 4);
         }
     }
 
@@ -588,8 +625,10 @@ public class ShelterPrototype extends ApplicationAdapter {
             shapes.setColor(0.58f, 0.61f, 0.62f, 1f);
         } else if (item.getQuality() == 2) {
             shapes.setColor(0.30f, 0.55f, 0.85f, 1f);
-        } else {
+        } else if (item.getQuality() == 3) {
             shapes.setColor(0.65f, 0.32f, 0.78f, 1f);
+        } else {
+            shapes.setColor(0.95f, 0.72f, 0.18f, 1f);
         }
     }
 
