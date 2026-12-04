@@ -68,10 +68,13 @@ public class ShelterPrototype extends ApplicationAdapter {
     private ItemInstance selectedItem;
     private int previewRow = -1;
     private int previewColumn = -1;
+    private boolean backpackPreview;
     private boolean invalidMove;
     private ItemInstance previewFind;
     private boolean noWeapon;
     private int gesturePointer = -1;
+    private int strokePointer = -1;
+    private ExpansionStroke expansionStroke;
     private long gestureStarted;
     private float gestureX;
     private float gestureY;
@@ -111,6 +114,9 @@ public class ShelterPrototype extends ApplicationAdapter {
         Gdx.input.setInputProcessor(new InputAdapter() {
             @Override
             public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+                if (strokePointer >= 0) {
+                    return true;
+                }
                 if (button == Input.Buttons.RIGHT && session.getState() == GameSession.State.PREPARING) {
                     cancelSelection();
                     return true;
@@ -121,6 +127,10 @@ public class ShelterPrototype extends ApplicationAdapter {
                 if (handleTopMenu(screenX, screenY)) {
                     return true;
                 }
+                if (session.getState() == GameSession.State.EXPANDING
+                        && beginExpansionStroke(screenX, screenY, pointer)) {
+                    return true;
+                }
                 if (session.getState() == GameSession.State.PREPARING) {
                     return beginGesture(screenX, screenY, pointer);
                 }
@@ -129,6 +139,12 @@ public class ShelterPrototype extends ApplicationAdapter {
 
             @Override
             public boolean touchDragged(int screenX, int screenY, int pointer) {
+                if (strokePointer >= 0) {
+                    if (pointer == strokePointer) {
+                        moveExpansionStroke(screenX, screenY);
+                    }
+                    return true;
+                }
                 if (pointer != gesturePointer || selectedItem == null) {
                     return false;
                 }
@@ -148,6 +164,13 @@ public class ShelterPrototype extends ApplicationAdapter {
 
             @Override
             public boolean touchUp(int screenX, int screenY, int pointer, int button) {
+                if (strokePointer >= 0) {
+                    if (pointer == strokePointer) {
+                        moveExpansionStroke(screenX, screenY);
+                        endExpansionStroke();
+                    }
+                    return true;
+                }
                 if (pointer != gesturePointer || selectedItem == null) {
                     return false;
                 }
@@ -165,9 +188,8 @@ public class ShelterPrototype extends ApplicationAdapter {
                 if (dragged) {
                     if (touch.x >= GRID_X && touch.x < GRID_X + CELL_SIZE * Backpack.SIZE
                             && touch.y >= gridY && touch.y < gridY + CELL_SIZE * Backpack.SIZE) {
-                        int column = (int) ((touch.x - GRID_X) / CELL_SIZE);
-                        int row = Backpack.SIZE - 1 - (int) ((touch.y - gridY) / CELL_SIZE);
-                        if (!session.getInventory().drop(selectedItem, row, column)) {
+                        Cell anchor = centeredAnchor(selectedItem, touch.x, touch.y, gridY);
+                        if (!session.getInventory().drop(selectedItem, anchor.row(), anchor.column())) {
                             inventoryMessage = "Cannot place here";
                         }
                     } else if (touch.x >= GRID_X && touch.x <= GRID_X + 432
@@ -194,6 +216,10 @@ public class ShelterPrototype extends ApplicationAdapter {
 
             @Override
             public boolean touchCancelled(int screenX, int screenY, int pointer, int button) {
+                if (pointer == strokePointer) {
+                    endExpansionStroke();
+                    return true;
+                }
                 if (pointer == gesturePointer) {
                     cancelSelection();
                     return true;
@@ -238,6 +264,41 @@ public class ShelterPrototype extends ApplicationAdapter {
         Gdx.app.log(TAG, "create");
     }
 
+    private boolean beginExpansionStroke(int screenX, int screenY, int pointer) {
+        touch.set(screenX, screenY);
+        viewport.unproject(touch);
+        float gridY = worldHeight / 2f - 216;
+        if (touch.x < GRID_X || touch.x >= GRID_X + CELL_SIZE * Backpack.SIZE
+                || touch.y < gridY || touch.y >= gridY + CELL_SIZE * Backpack.SIZE) {
+            return false;
+        }
+        float row = (gridY + CELL_SIZE * Backpack.SIZE - touch.y) / CELL_SIZE;
+        float column = (touch.x - GRID_X) / CELL_SIZE;
+        expansionStroke = new ExpansionStroke(session.getExpansion(), row, column);
+        strokePointer = pointer;
+        return true;
+    }
+
+    private void moveExpansionStroke(int screenX, int screenY) {
+        touch.set(screenX, screenY);
+        viewport.unproject(touch);
+        float gridY = worldHeight / 2f - 216;
+        float row = (gridY + CELL_SIZE * Backpack.SIZE - touch.y) / CELL_SIZE;
+        float column = (touch.x - GRID_X) / CELL_SIZE;
+        expansionStroke.move(row, column);
+    }
+
+    private void endExpansionStroke() {
+        strokePointer = -1;
+        expansionStroke = null;
+    }
+
+    private Cell centeredAnchor(ItemInstance item, float x, float y, float gridY) {
+        float row = (gridY + CELL_SIZE * Backpack.SIZE - y) / CELL_SIZE;
+        float column = (x - GRID_X) / CELL_SIZE;
+        return ItemGeometry.centeredAnchor(item, row, column);
+    }
+
     private boolean handleSpeedButton(int screenX, int screenY) {
         GameSession.State state = session.getState();
         if (state == GameSession.State.MENU || state == GameSession.State.GAME_OVER) {
@@ -263,6 +324,7 @@ public class ShelterPrototype extends ApplicationAdapter {
         viewport.unproject(touch);
         if (touch.x >= 410 && touch.x <= 524
                 && touch.y >= worldHeight - 68 && touch.y <= worldHeight - 8) {
+            endExpansionStroke();
             cancelSelection();
             session.pause();
             return true;
@@ -296,13 +358,6 @@ public class ShelterPrototype extends ApplicationAdapter {
 
         if (state == GameSession.State.EXPANDING) {
             float gridY = middle - 216;
-            if (touch.x >= GRID_X && touch.x < GRID_X + CELL_SIZE * Backpack.SIZE
-                    && touch.y >= gridY && touch.y < gridY + CELL_SIZE * Backpack.SIZE) {
-                int column = (int) ((touch.x - GRID_X) / CELL_SIZE);
-                int row = Backpack.SIZE - 1 - (int) ((touch.y - gridY) / CELL_SIZE);
-                session.getExpansion().toggle(row, column);
-                return true;
-            }
             if (touch.y >= gridY - 80 && touch.y <= gridY - 20) {
                 if (touch.x >= 54 && touch.x <= 250) {
                     session.getExpansion().reset();
@@ -431,6 +486,7 @@ public class ShelterPrototype extends ApplicationAdapter {
         moved = false;
         previewRow = -1;
         previewColumn = -1;
+        backpackPreview = false;
         selectedRow = -1;
         selectedColumn = -1;
         invalidMove = false;
@@ -451,13 +507,16 @@ public class ShelterPrototype extends ApplicationAdapter {
         float gridY = worldHeight / 2f - 216;
         if (touch.x >= GRID_X && touch.x < GRID_X + CELL_SIZE * Backpack.SIZE
                 && touch.y >= gridY && touch.y < gridY + CELL_SIZE * Backpack.SIZE) {
-            previewColumn = (int) ((touch.x - GRID_X) / CELL_SIZE);
-            previewRow = Backpack.SIZE - 1 - (int) ((touch.y - gridY) / CELL_SIZE);
+            Cell anchor = centeredAnchor(selectedItem, touch.x, touch.y, gridY);
+            backpackPreview = true;
+            previewRow = anchor.row();
+            previewColumn = anchor.column();
             previewFind = null;
             invalidMove = !session.getInventory().canDrop(selectedItem, previewRow, previewColumn);
         } else {
             previewRow = -1;
             previewColumn = -1;
+            backpackPreview = false;
             previewFind = findAt(touch.x, touch.y, gridY);
             if (previewFind == selectedItem) {
                 previewFind = null;
@@ -469,6 +528,7 @@ public class ShelterPrototype extends ApplicationAdapter {
     }
 
     private void startRun() {
+        endExpansionStroke();
         session.start();
         inventoryMessage = "";
         noWeapon = false;
@@ -808,7 +868,7 @@ public class ShelterPrototype extends ApplicationAdapter {
                 if (item != null) {
                     setItemColor(item);
                 }
-                if (selectedItem != null && previewRow >= 0) {
+                if (selectedItem != null && backpackPreview) {
                     for (Cell cell : selectedItem.getDefinition().getCells()) {
                         if (row == previewRow + cell.row() && column == previewColumn + cell.column()) {
                             if (invalidMove) {
@@ -1051,6 +1111,7 @@ public class ShelterPrototype extends ApplicationAdapter {
 
     @Override
     public void resize(int width, int height) {
+        endExpansionStroke();
         cancelSelection();
         worldHeight = WORLD_HEIGHT;
 
@@ -1064,6 +1125,7 @@ public class ShelterPrototype extends ApplicationAdapter {
 
     @Override
     public void pause() {
+        endExpansionStroke();
         paused = true;
         cancelSelection();
         spaceHeld = false;
