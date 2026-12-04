@@ -9,8 +9,8 @@ public class EnemyMovementTest {
 
     @Test
     public void equalTimeGivesEqualDistance() {
-        Enemy smallSteps = new Enemy(270, 620, 15, 35);
-        Enemy largeSteps = new Enemy(270, 620, 15, 35);
+        Enemy smallSteps = new MeleeEnemy(270, 620, 15, 35);
+        Enemy largeSteps = new MeleeEnemy(270, 620, 15, 35);
 
         for (int i = 0; i < 100; i++) {
             smallSteps.update(0.01f, STOP_Y);
@@ -25,7 +25,7 @@ public class EnemyMovementTest {
 
     @Test
     public void stopsAtBarricadeAndStaysThere() {
-        Enemy enemy = new Enemy(270, 620, 15, 35);
+        Enemy enemy = new MeleeEnemy(270, 620, 15, 35);
 
         enemy.update(100, STOP_Y);
         assertEquals(304, enemy.getY(), 0.001f);
@@ -35,7 +35,7 @@ public class EnemyMovementTest {
 
     @Test
     public void deadEnemyDoesNotMove() {
-        Enemy enemy = new Enemy(270, 620, 15, 35);
+        Enemy enemy = new MeleeEnemy(270, 620, 15, 35);
         enemy.takeDamage(15);
 
         enemy.update(1, STOP_Y);

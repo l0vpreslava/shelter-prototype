@@ -22,6 +22,12 @@ public class WaveController {
         return complete;
     }
 
+    public void checkComplete() {
+        if (!battle.isGameOver() && spawned == ENEMY_COUNT && battle.getEnemies().isEmpty()) {
+            complete = true;
+        }
+    }
+
     public void update(float delta, float spawnY) {
         if (complete || battle.isGameOver() || delta <= 0) {
             return;
@@ -30,7 +36,7 @@ public class WaveController {
         float remaining = delta;
         while (remaining > 0 && !complete && !battle.isGameOver()) {
             if (spawned < ENEMY_COUNT && spawnTimer <= 0) {
-                battle.addEnemy(new Enemy(SPAWN_X[spawned], spawnY, 15, 35));
+                battle.addEnemy(new MeleeEnemy(SPAWN_X[spawned], spawnY));
                 spawned++;
                 spawnTimer = SPAWN_INTERVAL;
             }
@@ -44,9 +50,7 @@ public class WaveController {
             remaining -= step;
             spawnTimer -= step;
 
-            if (!battle.isGameOver() && spawned == ENEMY_COUNT && battle.getEnemies().isEmpty()) {
-                complete = true;
-            }
+            checkComplete();
         }
     }
 }

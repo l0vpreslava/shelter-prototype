@@ -8,8 +8,8 @@ import static org.junit.Assert.assertThrows;
 public class HealthTest {
     @Test
     public void damageChangesOnlyTheTarget() {
-        Enemy first = new Enemy(10, 20, 15, 35);
-        Enemy second = new Enemy(30, 40, 15, 35);
+        Enemy first = new MeleeEnemy(10, 20, 15, 35);
+        Enemy second = new MeleeEnemy(30, 40, 15, 35);
         Barricade barricade = new Barricade(100);
 
         first.takeDamage(5);
@@ -22,7 +22,7 @@ public class HealthTest {
 
     @Test
     public void damageCannotReduceHealthBelowZero() {
-        Enemy enemy = new Enemy(10, 20, 15, 35);
+        Enemy enemy = new MeleeEnemy(10, 20, 15, 35);
         Barricade barricade = new Barricade(100);
 
         enemy.takeDamage(100);

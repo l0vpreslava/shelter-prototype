@@ -11,6 +11,7 @@ public class GameSessionTest {
     public void pauseAndMenuFreezeWaveAndBattle() {
         GameSession session = new GameSession();
         session.start();
+        assertTrue(session.startWave());
         session.update(0.1f, 864);
         Enemy enemy = session.getBattle().getEnemies().get(0);
         float position = enemy.getY();
@@ -33,6 +34,7 @@ public class GameSessionTest {
     public void retryCreatesFreshRun() {
         GameSession session = new GameSession();
         session.start();
+        assertTrue(session.startWave());
         Battle oldBattle = session.getBattle();
         session.update(1, 864);
         session.getBarricade().takeDamage(100);
@@ -40,6 +42,7 @@ public class GameSessionTest {
         assertEquals(GameSession.State.GAME_OVER, session.getState());
 
         session.start();
+        assertTrue(session.startWave());
         assertNotSame(oldBattle, session.getBattle());
         assertEquals(100, session.getBarricade().getHp());
         assertEquals(0, session.getBattle().getKills());
@@ -52,6 +55,7 @@ public class GameSessionTest {
     public void waveCompletionIsResultScreen() {
         GameSession session = new GameSession();
         session.start();
+        assertTrue(session.startWave());
         session.update(2.5f, 864);
         for (Enemy enemy : session.getBattle().getEnemies()) {
             enemy.takeDamage(15);

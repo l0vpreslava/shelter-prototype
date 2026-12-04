@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.IdentityHashMap;
+import java.util.Map;
 
 public class Battle {
     private static final float PISTOL_RANGE = 450;
@@ -14,7 +16,8 @@ public class Battle {
     private final float heroX;
     private final float heroY;
     private final float stopY;
-    private float pistolCooldown;
+    private final ArrayList<ItemInstance> weapons = new ArrayList<>();
+    private final Map<ItemInstance, Float> cooldowns = new IdentityHashMap<>();
     private float shotTime;
     private float shotX;
     private float shotY;
@@ -25,6 +28,23 @@ public class Battle {
         this.heroX = heroX;
         this.heroY = heroY;
         this.stopY = stopY;
+    }
+
+    public void setWeapons(Backpack backpack) {
+        weapons.clear();
+        for (Placement placement : backpack.getPlacements()) {
+            ItemInstance item = placement.item();
+            if (item.getDefinition().isWeapon()) {
+                weapons.add(item);
+                if (!cooldowns.containsKey(item)) {
+                    cooldowns.put(item, 0f);
+                }
+            }
+        }
+    }
+
+    public int getWeaponCount() {
+        return weapons.size();
     }
 
     public void addEnemy(Enemy enemy) {
@@ -61,39 +81,65 @@ public class Battle {
         }
 
         shotTime = Math.max(0, shotTime - delta);
-        pistolCooldown = Math.max(0, pistolCooldown - delta);
+        for (ItemInstance weapon : weapons) {
+            cooldowns.put(weapon, Math.max(0, cooldowns.get(weapon) - delta));
+        }
 
         for (Enemy enemy : enemies) {
+            float enemyStopY = enemy.getStopY(stopY);
             float travelTime = 0;
-            if (enemy.getY() > stopY && enemy.getSpeed() > 0) {
-                travelTime = (enemy.getY() - stopY) / enemy.getSpeed();
+            if (enemy.getY() > enemyStopY && enemy.getSpeed() > 0) {
+                travelTime = (enemy.getY() - enemyStopY) / enemy.getSpeed();
             }
 
-            enemy.update(delta, stopY);
-            enemy.attack(Math.max(0, delta - travelTime), stopY, barricade);
+            enemy.update(delta, enemyStopY);
+            enemy.attack(Math.max(0, delta - travelTime), enemyStopY, barricade);
             if (isGameOver()) {
                 return;
             }
         }
 
-        Enemy target = null;
-        for (Enemy enemy : enemies) {
-            float dx = enemy.getX() - heroX;
-            float dy = enemy.getY() - heroY;
-            if (enemy.getHp() > 0 && dx * dx + dy * dy <= PISTOL_RANGE * PISTOL_RANGE
-                    && (target == null || enemy.getY() < target.getY())) {
-                target = enemy;
+        for (ItemInstance weapon : weapons) {
+            if (cooldowns.get(weapon) > 0) {
+                continue;
+            }
+            Enemy target = null;
+            for (Enemy enemy : enemies) {
+                float dx = enemy.getX() - heroX;
+                float dy = enemy.getY() - heroY;
+                if (enemy.getHp() > 0 && dx * dx + dy * dy <= PISTOL_RANGE * PISTOL_RANGE
+                        && (target == null || enemy.getY() < target.getY())) {
+                    target = enemy;
+                }
+            }
+            if (target != null) {
+                float multiplier = 1;
+                if (weapon.getQuality() == 2) {
+                    multiplier = 1.5f;
+                } else if (weapon.getQuality() == 3) {
+                    multiplier = 2.2f;
+                }
+                target.takeDamage(6 * multiplier);
+                cooldowns.put(weapon, 1f);
+                shotX = target.getX();
+                shotY = target.getY();
+                shotTime = SHOT_DURATION;
             }
         }
 
-        if (target != null && pistolCooldown <= 0) {
-            target.takeDamage(6);
-            pistolCooldown = 1;
-            shotX = target.getX();
-            shotY = target.getY();
-            shotTime = SHOT_DURATION;
-        }
+        removeDeadEnemies();
+    }
 
+    public void pulse() {
+        for (Enemy enemy : enemies) {
+            if (enemy.getHp() > 0) {
+                enemy.takeDamage(15);
+            }
+        }
+        removeDeadEnemies();
+    }
+
+    private void removeDeadEnemies() {
         Iterator<Enemy> iterator = enemies.iterator();
         while (iterator.hasNext()) {
             if (iterator.next().getHp() <= 0) {

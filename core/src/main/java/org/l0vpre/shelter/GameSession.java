@@ -1,12 +1,15 @@
 package org.l0vpre.shelter;
 
 public class GameSession {
-    public enum State { MENU, PLAYING, PAUSED, GAME_OVER, WAVE_COMPLETE }
+    public enum State { MENU, PLAYING, PAUSED, PREPARING, GAME_OVER, WAVE_COMPLETE }
 
     private State state = State.MENU;
     private Barricade barricade;
     private Battle battle;
     private WaveController wave;
+    private Inventory inventory;
+    private SupplyController supply;
+    private float abilityCooldown;
 
     public State getState() {
         return state;
@@ -24,11 +27,65 @@ public class GameSession {
         return wave;
     }
 
+    public Backpack getBackpack() {
+        return inventory.getBackpack();
+    }
+
+    public Inventory getInventory() {
+        return inventory;
+    }
+
+    public SupplyController getSupply() {
+        return supply;
+    }
+
     public void start() {
+        inventory = new Inventory();
         barricade = new Barricade(100);
         battle = new Battle(barricade, 270, 210, 304);
+        supply = new SupplyController();
+        wave = null;
+        abilityCooldown = 0;
+        state = State.PREPARING;
+    }
+
+    public boolean startWave() {
+        if (state != State.PREPARING) {
+            return false;
+        }
+        battle.setWeapons(inventory.getBackpack());
+        if (battle.getWeaponCount() == 0) {
+            return false;
+        }
+        supply.discard();
         wave = new WaveController(battle);
         state = State.PLAYING;
+        return true;
+    }
+
+    public void openSupply() {
+        if (state == State.WAVE_COMPLETE) {
+            supply = new SupplyController();
+            state = State.PREPARING;
+        }
+    }
+
+    public float getAbilityCooldown() {
+        return abilityCooldown;
+    }
+
+    public boolean useAbility() {
+        if (state != State.PLAYING || abilityCooldown > 0) {
+            return false;
+        }
+
+        battle.pulse();
+        abilityCooldown = 15;
+        wave.checkComplete();
+        if (wave.isComplete()) {
+            state = State.WAVE_COMPLETE;
+        }
+        return true;
     }
 
     public void pause() {
@@ -37,10 +94,12 @@ public class GameSession {
         }
     }
 
-    public void resume() {
-        if (state == State.PAUSED) {
-            state = State.PLAYING;
+    public boolean resume() {
+        if (state != State.PAUSED) {
+            return false;
         }
+        state = State.PLAYING;
+        return true;
     }
 
     public void menu() {
@@ -52,6 +111,7 @@ public class GameSession {
             return;
         }
 
+        abilityCooldown = Math.max(0, abilityCooldown - Math.max(0, delta));
         wave.update(delta, spawnY);
         if (battle.isGameOver()) {
             state = State.GAME_OVER;
