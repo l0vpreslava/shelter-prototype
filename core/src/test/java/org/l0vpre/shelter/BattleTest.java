@@ -1,0 +1,82 @@
+package org.l0vpre.shelter;
+
+import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+public class BattleTest {
+    @Test
+    public void attacksStartAfterArrivalAndRepeatEachSecond() {
+        Barricade barricade = new Barricade(100);
+        Enemy enemy = new Enemy(900, 339, 15, 35);
+        Battle battle = new Battle(barricade, 270, 210, 304);
+        battle.addEnemy(enemy);
+
+        battle.update(1.5f);
+        assertEquals(100, barricade.getHp());
+        battle.update(0.5f);
+        assertEquals(98, barricade.getHp());
+        battle.update(2);
+        assertEquals(94, barricade.getHp());
+    }
+
+    @Test
+    public void pistolSelectsClosestLivingTargetInRange() {
+        Battle battle = new Battle(new Barricade(100), 270, 210, 304);
+        Enemy outside = new Enemy(900, 304, 15, 0);
+        Enemy farther = new Enemy(270, 500, 15, 0);
+        Enemy closer = new Enemy(270, 400, 15, 0);
+        battle.addEnemy(outside);
+        battle.addEnemy(farther);
+        battle.addEnemy(closer);
+
+        battle.update(0.1f);
+        assertEquals(15, outside.getHp());
+        assertEquals(15, farther.getHp());
+        assertEquals(9, closer.getHp());
+        battle.update(0.5f);
+        assertEquals(9, closer.getHp());
+    }
+
+    @Test
+    public void switchesTargetAndCountsEachDeathOnce() {
+        Battle battle = new Battle(new Barricade(100), 270, 210, 304);
+        Enemy first = new Enemy(270, 400, 6, 0);
+        Enemy second = new Enemy(270, 500, 6, 0);
+        battle.addEnemy(first);
+        battle.addEnemy(second);
+
+        battle.update(0.1f);
+        assertEquals(1, battle.getKills());
+        assertEquals(1, battle.getEnemies().size());
+        battle.update(1);
+        assertEquals(2, battle.getKills());
+        battle.update(2);
+        assertEquals(2, battle.getKills());
+        assertTrue(battle.getEnemies().isEmpty());
+    }
+
+    @Test
+    public void defeatStopsCombatAndDeadEnemiesDoNotAttack() {
+        Barricade barricade = new Barricade(2);
+        Battle battle = new Battle(barricade, 270, 210, 304);
+        Enemy dead = new Enemy(900, 304, 0, 0);
+        Enemy attacker = new Enemy(900, 304, 15, 0);
+        Enemy moving = new Enemy(900, 500, 15, 35);
+        battle.addEnemy(dead);
+        battle.addEnemy(attacker);
+        battle.addEnemy(moving);
+
+        battle.update(0.5f);
+        assertEquals(2, barricade.getHp());
+        assertFalse(battle.isGameOver());
+        battle.update(0.5f);
+        assertTrue(battle.isGameOver());
+        float position = moving.getY();
+        battle.update(10);
+        assertEquals(position, moving.getY(), 0);
+        assertEquals(0, barricade.getHp());
+    }
+}

@@ -1,0 +1,64 @@
+package org.l0vpre.shelter;
+
+import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertTrue;
+
+public class GameSessionTest {
+    @Test
+    public void pauseAndMenuFreezeWaveAndBattle() {
+        GameSession session = new GameSession();
+        session.start();
+        session.update(0.1f, 864);
+        Enemy enemy = session.getBattle().getEnemies().get(0);
+        float position = enemy.getY();
+        int remaining = session.getWave().getRemainingSpawns();
+
+        session.pause();
+        session.update(10, 864);
+        assertEquals(position, enemy.getY(), 0);
+        assertEquals(remaining, session.getWave().getRemainingSpawns());
+        session.resume();
+        session.update(0.1f, 864);
+        assertTrue(enemy.getY() < position);
+        session.menu();
+        position = enemy.getY();
+        session.update(10, 864);
+        assertEquals(position, enemy.getY(), 0);
+    }
+
+    @Test
+    public void retryCreatesFreshRun() {
+        GameSession session = new GameSession();
+        session.start();
+        Battle oldBattle = session.getBattle();
+        session.update(1, 864);
+        session.getBarricade().takeDamage(100);
+        session.update(0.1f, 864);
+        assertEquals(GameSession.State.GAME_OVER, session.getState());
+
+        session.start();
+        assertNotSame(oldBattle, session.getBattle());
+        assertEquals(100, session.getBarricade().getHp());
+        assertEquals(0, session.getBattle().getKills());
+        assertEquals(4, session.getWave().getRemainingSpawns());
+        assertTrue(session.getBattle().getEnemies().isEmpty());
+        assertEquals(GameSession.State.PLAYING, session.getState());
+    }
+
+    @Test
+    public void waveCompletionIsResultScreen() {
+        GameSession session = new GameSession();
+        session.start();
+        session.update(2.5f, 864);
+        for (Enemy enemy : session.getBattle().getEnemies()) {
+            enemy.takeDamage(15);
+        }
+        session.update(0.1f, 864);
+        assertEquals(GameSession.State.WAVE_COMPLETE, session.getState());
+        session.menu();
+        assertEquals(GameSession.State.MENU, session.getState());
+    }
+}

@@ -1,0 +1,52 @@
+package org.l0vpre.shelter;
+
+public class WaveController {
+    private static final int ENEMY_COUNT = 4;
+    private static final float SPAWN_INTERVAL = 0.8f;
+    private static final float[] SPAWN_X = {120, 220, 320, 420};
+
+    private final Battle battle;
+    private int spawned;
+    private float spawnTimer;
+    private boolean complete;
+
+    public WaveController(Battle battle) {
+        this.battle = battle;
+    }
+
+    public int getRemainingSpawns() {
+        return ENEMY_COUNT - spawned;
+    }
+
+    public boolean isComplete() {
+        return complete;
+    }
+
+    public void update(float delta, float spawnY) {
+        if (complete || battle.isGameOver() || delta <= 0) {
+            return;
+        }
+
+        float remaining = delta;
+        while (remaining > 0 && !complete && !battle.isGameOver()) {
+            if (spawned < ENEMY_COUNT && spawnTimer <= 0) {
+                battle.addEnemy(new Enemy(SPAWN_X[spawned], spawnY, 15, 35));
+                spawned++;
+                spawnTimer = SPAWN_INTERVAL;
+            }
+
+            float step = remaining;
+            if (spawned < ENEMY_COUNT) {
+                step = Math.min(step, spawnTimer);
+            }
+
+            battle.update(step);
+            remaining -= step;
+            spawnTimer -= step;
+
+            if (!battle.isGameOver() && spawned == ENEMY_COUNT && battle.getEnemies().isEmpty()) {
+                complete = true;
+            }
+        }
+    }
+}

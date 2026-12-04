@@ -1,0 +1,61 @@
+plugins {
+    id 'com.android.application' version '8.9.2' apply false
+}
+
+def artDir = file('art/aseprite')
+def assetsDir = file('assets/sprites')
+def png = new File(assetsDir, 'placeholder.png')
+def json = new File(assetsDir, 'placeholder.json')
+def asepriteCommand = System.getenv('ASEPRITE') ?: 'aseprite'
+def asepriteAvailable = new File(asepriteCommand).isAbsolute()
+        ? new File(asepriteCommand).canExecute()
+        : (System.getenv('PATH') ?: '').split(File.pathSeparator).any {
+            new File(it, asepriteCommand).canExecute()
+        }
+
+// Обычная сборка использует готовые ресурсы, а при наличии Aseprite обновляет их.
+tasks.register('exportArt') {
+    inputs.files(fileTree(artDir) {
+        include 'placeholder.aseprite', 'placeholder.ase'
+    })
+    inputs.property('asepriteCommand', asepriteCommand)
+    inputs.property('asepriteAvailable', asepriteAvailable)
+    outputs.files(png, json)
+
+    doLast {
+        def sources = ['placeholder.aseprite', 'placeholder.ase'].collect { new File(artDir, it) }
+                .findAll { it.isFile() }
+
+        if (sources.isEmpty() || !asepriteAvailable) {
+            if (!png.isFile() || !json.isFile()) {
+                throw new GradleException('No exported art is available')
+            }
+            logger.lifecycle('Using bundled art (Aseprite or editable file not available)')
+            return
+        }
+
+        def source = sources.max { it.lastModified() }
+        def stage = temporaryDir
+        def stagedPng = new File(stage, png.name)
+        def stagedJson = new File(stage, json.name)
+        stagedPng.delete()
+        stagedJson.delete()
+
+        project.exec {
+            commandLine asepriteCommand, '-b', source.absolutePath,
+                    '--sheet', stagedPng.absolutePath, '--data', stagedJson.absolutePath,
+                    '--format', 'json-array', '--sheet-type', 'horizontal',
+                    '--list-tags', '--list-layers', '--list-slices'
+        }
+
+        if (!stagedPng.isFile() || !stagedJson.isFile()
+                || stagedPng.length() == 0 || stagedJson.length() == 0) {
+            throw new GradleException('Aseprite export did not produce both files')
+        }
+
+        project.copy {
+            from stagedPng, stagedJson
+            into assetsDir
+        }
+    }
+}
