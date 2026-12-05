@@ -3,8 +3,10 @@ plugins {
 }
 
 def artDir = file('art/aseprite')
+def uiArtDir = file('art/ui-drafts')
 def assetsDir = file('assets/sprites')
-def names = ['hero', 'enemy-melee', 'enemy-ranged', 'weapon-pistol', 'weapon-grenade', 'weapon-bow', 'barricade']
+def names = ['hero', 'enemy-melee', 'enemy-ranged', 'weapon-pistol', 'weapon-grenade', 'weapon-bow', 'barricade',
+             'ui-panel', 'ui-button', 'ui-button-primary', 'ui-slot']
 def asepriteCommand = System.getenv('ASEPRITE') ?: 'aseprite'
 def asepriteAvailable = new File(asepriteCommand).isAbsolute()
         ? new File(asepriteCommand).canExecute()
@@ -14,6 +16,7 @@ def asepriteAvailable = new File(asepriteCommand).isAbsolute()
 
 tasks.register('exportArt') {
     inputs.files(fileTree(artDir) { include '*.aseprite', '*.ase' })
+    inputs.files(fileTree(uiArtDir) { include '*.aseprite', '*.ase' })
     inputs.property('asepriteCommand', asepriteCommand)
     inputs.property('asepriteAvailable', asepriteAvailable)
     outputs.files(names.collectMany { name ->
@@ -22,7 +25,8 @@ tasks.register('exportArt') {
 
     doLast {
         names.each { name ->
-            def sources = [name + '.aseprite', name + '.ase'].collect { new File(artDir, it) }
+            def sourceDir = name.startsWith('ui-') ? uiArtDir : artDir
+            def sources = [name + '.aseprite', name + '.ase'].collect { new File(sourceDir, it) }
                     .findAll { it.isFile() }
             def png = new File(assetsDir, name + '.png')
             def json = new File(assetsDir, name + '.json')

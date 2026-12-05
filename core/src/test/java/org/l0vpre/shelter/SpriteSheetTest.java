@@ -46,6 +46,22 @@ public class SpriteSheetTest {
         SpriteSheet.parse(new JsonReader().parse(invalid));
     }
 
+    @Test
+    public void namedTagsUseTheirOwnDirectionAndFallbackToIdle() {
+        String json = SHEET.formatted("forward").replace(
+                "{\"name\":\"idle\",\"from\":0,\"to\":2,\"direction\":\"forward\"}",
+                "{\"name\":\"idle\",\"from\":0,\"to\":0,\"direction\":\"forward\"},"
+                        + "{\"name\":\"shoot\",\"from\":1,\"to\":2,\"direction\":\"reverse\"}");
+        SpriteSheet.Metadata metadata = SpriteSheet.parse(new JsonReader().parse(json));
+        assertEquals(true, metadata.hasTag("shoot"));
+        assertEquals(false, metadata.hasTag("missing"));
+        assertEquals(2, metadata.frameIndexAt("shoot", 0));
+        assertEquals(1, metadata.frameIndexAt("shoot", 100));
+        assertEquals(2, metadata.frameIndexAt("shoot", 520));
+        assertEquals(520, metadata.duration("shoot"));
+        assertEquals(0, metadata.frameIndexAt("missing", 999));
+    }
+
     private SpriteSheet.Metadata parse(String direction) {
         return SpriteSheet.parse(new JsonReader().parse(SHEET.formatted(direction)));
     }

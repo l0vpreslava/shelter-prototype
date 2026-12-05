@@ -22,7 +22,8 @@ public class DesktopDevPrototype extends ShelterPrototype {
     private static final long POLL_MILLIS = 100;
     private static final long DEBOUNCE_MILLIS = 300;
     private static final String[] NAMES = {
-            "hero", "enemy-melee", "enemy-ranged", "weapon-pistol", "weapon-grenade", "weapon-bow", "barricade"
+            "hero", "enemy-melee", "enemy-ranged", "weapon-pistol", "weapon-grenade", "weapon-bow", "barricade",
+            "ui-panel", "ui-button", "ui-button-primary", "ui-slot"
     };
 
     private record Revision(File file, long modified, long size) { }
@@ -70,8 +71,10 @@ public class DesktopDevPrototype extends ShelterPrototype {
                 name = "placeholder";
             }
         }
-        File aseprite = new File(artDirectory, name + ".aseprite");
-        File ase = new File(artDirectory, name + ".ase");
+        File sourceDirectory = name.startsWith("ui-")
+                ? new File(artDirectory.getParentFile(), "ui-drafts") : artDirectory;
+        File aseprite = new File(sourceDirectory, name + ".aseprite");
+        File ase = new File(sourceDirectory, name + ".ase");
         File source = aseprite;
         if (ase.isFile() && (!aseprite.isFile() || ase.lastModified() > aseprite.lastModified())) {
             source = ase;

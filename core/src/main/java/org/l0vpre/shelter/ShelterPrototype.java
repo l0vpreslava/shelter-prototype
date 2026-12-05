@@ -13,6 +13,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.HdpiUtils;
@@ -64,6 +65,8 @@ public class ShelterPrototype extends ApplicationAdapter {
     private SpriteSheet sprite;
     private final Map<String, SpriteSheet> sprites = new LinkedHashMap<>();
     private double elapsedMillis;
+    private final HeroAnimation heroAnimation = new HeroAnimation();
+    private final Vector2 uiPointer = new Vector2();
 
     private final GameSession session = new GameSession();
     private RecordStore records;
@@ -128,6 +131,14 @@ public class ShelterPrototype extends ApplicationAdapter {
                 "weapon-grenade", "weapon-bow", "barricade"}) {
             sprites.put(name, new SpriteSheet(Gdx.files.internal("sprites/" + name + ".png"),
                     Gdx.files.internal("sprites/" + name + ".json")));
+        }
+
+        for (String name : new String[]{"ui-panel", "ui-button", "ui-button-primary", "ui-slot"}) {
+            FileHandle png = Gdx.files.internal("sprites/" + name + ".png");
+            FileHandle json = Gdx.files.internal("sprites/" + name + ".json");
+            if (png.exists() && json.exists()) {
+                sprites.put(name, new SpriteSheet(png, json));
+            }
         }
 
         Gdx.input.setInputProcessor(new InputAdapter() {
@@ -647,6 +658,7 @@ public class ShelterPrototype extends ApplicationAdapter {
         noWeapon = false;
         cancelSelection();
         elapsedMillis = 0;
+        heroAnimation.reset();
         skipNextDelta = true;
     }
 
@@ -672,6 +684,11 @@ public class ShelterPrototype extends ApplicationAdapter {
         session.update(delta, CombatLayout.spawnY(worldHeight));
         saveResult();
         elapsedMillis += session.getLastSimulatedDelta() * 1000.0;
+        Battle battle = session.getBattle();
+        if (battle != null) {
+            heroAnimation.update(battle.getShotSequence(), session.getLastSimulatedDelta(),
+                    sprite.hasTag("shoot"), sprite.duration("shoot"));
+        }
     }
 
     private void saveResult() {
@@ -752,13 +769,18 @@ public class ShelterPrototype extends ApplicationAdapter {
             shapes.end();
         }
 
-        TextureRegion frame = sprite.frameAt((long) elapsedMillis);
+        TextureRegion frame = sprite.frameAt(heroAnimation.tag(), heroAnimation.elapsedMillis((long) elapsedMillis));
         float scale = HERO_SIZE / (float) Math.max(frame.getRegionWidth(), frame.getRegionHeight());
         float width = frame.getRegionWidth() * scale;
         float height = frame.getRegionHeight() * scale;
 
         batch.setProjectionMatrix(viewport.getCamera().combined);
         batch.begin();
+        drawPanel(PANEL_X, PANEL_Y, PANEL_WIDTH, PANEL_HEIGHT);
+        if (battle != null && (session.getState() == GameSession.State.PLAYING
+                || session.getState() == GameSession.State.PAUSED)) {
+            drawBattleSlots(battle);
+        }
         batch.draw(frame, HERO_X - width / 2f, HERO_Y - height / 2f, width, height);
         drawBarricade();
         if (battle != null && session.getState() != GameSession.State.MENU) {
@@ -830,6 +852,7 @@ public class ShelterPrototype extends ApplicationAdapter {
         shapes.rect(310, worldHeight - 68, 88, 60);
         shapes.end();
         batch.begin();
+        drawUiButton(false, false, 310, worldHeight - 68, 88, 60);
         font.draw(batch, session.getSpeed() + "x", 335, worldHeight - 28);
         batch.end();
     }
@@ -981,6 +1004,9 @@ public class ShelterPrototype extends ApplicationAdapter {
         traitButton(150, worldHeight - 882, 240);
         shapes.end();
         batch.begin();
+        drawPanel(8, worldHeight - 900, 524, 820);
+        drawReadOnlyGridSlots(gridY);
+        drawUiButton(false, false, 150, worldHeight - 882, 240, 60);
         drawBackpackIcons(gridY);
         font.draw(batch, "Inventory", 18, worldHeight - 100);
         if (inspectedItem != null) {
@@ -1066,6 +1092,10 @@ public class ShelterPrototype extends ApplicationAdapter {
         shapes.end();
 
         batch.begin();
+        drawPanel(8, preparationLayout().buttonY - 8, 524,
+                preparationLayout().headerY - preparationLayout().buttonY + 36);
+        drawGridSlots(gridY, true);
+        drawPreparationButtons(true);
         drawBackpackIcons(gridY);
         font.getData().setScale(1.8f);
         font.draw(batch, "Expand Inventory - Wave " + session.getExpansionWave(), GRID_X, preparationLayout().headerY);
@@ -1073,7 +1103,7 @@ public class ShelterPrototype extends ApplicationAdapter {
                 GRID_X, preparationLayout().detailY);
         for (int row = 0; row < Backpack.SIZE; row++) {
             for (int column = 0; column < Backpack.SIZE; column++) {
-                if (!session.getBackpack().isOpen(row, column)
+                if (sprites.get("ui-slot") == null && !session.getBackpack().isOpen(row, column)
                         && !session.getExpansion().isSelected(row, column)) {
                     font.draw(batch, "+", GRID_X + column * CELL_SIZE + 20,
                             gridY + (Backpack.SIZE - 1 - row) * CELL_SIZE + 39);
@@ -1159,6 +1189,10 @@ public class ShelterPrototype extends ApplicationAdapter {
         shapes.end();
 
         batch.begin();
+        drawPanel(8, 16, 524, worldHeight - 94);
+        drawGridSlots(gridY, false);
+        drawFindSlots(positions);
+        drawPreparationButtons(false);
         drawBackpackIcons(gridY);
         for (int i = 0; i < positions.size(); i++) {
             ItemInstance item = session.getInventory().getFinds().get(i);
@@ -1190,6 +1224,160 @@ public class ShelterPrototype extends ApplicationAdapter {
         drawPreparationButtonText("Start battle", preparationLayout().rightButtonX);
         font.getData().setScale(1.5f);
         batch.end();
+        if (selectedItem != null && backpackPreview) {
+            shapes.begin(ShapeRenderer.ShapeType.Line);
+            if (invalidMove) {
+                shapes.setColor(0.9f, 0.2f, 0.2f, 1f);
+            } else {
+                shapes.setColor(0.25f, 0.85f, 0.45f, 1f);
+            }
+            for (Cell cell : selectedItem.getDefinition().getCells()) {
+                int row = previewRow + cell.row();
+                int column = previewColumn + cell.column();
+                if (row >= 0 && row < Backpack.SIZE && column >= 0 && column < Backpack.SIZE) {
+                    shapes.rect(GRID_X + column * CELL_SIZE + 2,
+                            gridY + (Backpack.SIZE - 1 - row) * CELL_SIZE + 2, CELL_SIZE - 4, CELL_SIZE - 4);
+                }
+            }
+            shapes.end();
+        }
+    }
+
+    private void drawPanel(float x, float y, float width, float height) {
+        SpriteSheet sheet = sprites.get("ui-panel");
+        if (sheet == null) {
+            return;
+        }
+        batch.setColor(1, 1, 1, 1);
+        TextureRegion region = sheet.frameAt("idle", 0);
+        new NinePatch(region, 16, 16, 16, 16).draw(batch, x, y, width, height);
+    }
+
+    private void drawUiSlot(String tag, float x, float y, float size) {
+        SpriteSheet sheet = sprites.get("ui-slot");
+        if (sheet == null) {
+            return;
+        }
+        batch.setColor(1, 1, 1, 1);
+        batch.draw(sheet.frameAt(tag, 0), x, y, size, size);
+    }
+
+    private String qualityTag(ItemInstance item) {
+        switch (item.getQuality()) {
+            case 2:
+                return "blue";
+            case 3:
+                return "purple";
+            case 4:
+                return "gold";
+            default:
+                return "gray";
+        }
+    }
+
+    private void drawBattleSlots(Battle battle) {
+        SpriteSheet sheet = sprites.get("ui-slot");
+        if (sheet == null) {
+            return;
+        }
+        for (int i = 0; i < Inventory.MAX_WEAPONS; i++) {
+            WeaponCardLayout.Position position = WeaponCardLayout.position(i);
+            String tag = i < battle.getActiveWeapons().size()
+                    ? qualityTag(battle.getActiveWeapons().get(i))
+                    : (sheet.hasTag("empty") ? "empty" : "open");
+            drawUiSlot(tag, position.x(), position.y(), WeaponCardLayout.SIZE);
+        }
+    }
+
+    private void drawGridSlots(float gridY, boolean expanding) {
+        for (int row = 0; row < Backpack.SIZE; row++) {
+            for (int column = 0; column < Backpack.SIZE; column++) {
+                ItemInstance item = session.getBackpack().itemAt(row, column);
+                String tag;
+                boolean preview = false;
+                if (!expanding && selectedItem != null && backpackPreview) {
+                    for (Cell cell : selectedItem.getDefinition().getCells()) {
+                        if (row == previewRow + cell.row() && column == previewColumn + cell.column()) {
+                            preview = true;
+                        }
+                    }
+                }
+                if (preview || (expanding && session.getExpansion().isSelected(row, column))) {
+                    tag = "selected";
+                } else if (!expanding && row == selectedRow && column == selectedColumn) {
+                    tag = "selected";
+                } else if (item != null) {
+                    tag = qualityTag(item);
+                } else {
+                    if (session.getBackpack().isOpen(row, column)) {
+                        tag = "open";
+                    } else {
+                        SpriteSheet slots = sprites.get("ui-slot");
+                        tag = expanding ? "closed" : (slots != null && slots.hasTag("empty") ? "empty" : "open");
+                    }
+                }
+                drawUiSlot(tag, GRID_X + column * CELL_SIZE + 2,
+                        gridY + (Backpack.SIZE - 1 - row) * CELL_SIZE + 2, CELL_SIZE - 4);
+            }
+        }
+    }
+
+    private void drawReadOnlyGridSlots(float gridY) {
+        for (int row = 0; row < Backpack.SIZE; row++) {
+            for (int column = 0; column < Backpack.SIZE; column++) {
+                ItemInstance item = session.getBackpack().itemAt(row, column);
+                String tag;
+                if (item != null) {
+                    tag = item == inspectedItem ? "selected" : qualityTag(item);
+                } else {
+                    tag = session.getBackpack().isOpen(row, column) ? "open" : "empty";
+                }
+                drawUiSlot(tag, GRID_X + column * CELL_SIZE + 2,
+                        gridY + (Backpack.SIZE - 1 - row) * CELL_SIZE + 2, CELL_SIZE - 4);
+            }
+        }
+    }
+
+    private void drawFindSlots(List<FindLayout.Position> positions) {
+        List<ItemInstance> finds = session.getInventory().getFinds();
+        for (int i = 0; i < finds.size(); i++) {
+            ItemInstance item = finds.get(i);
+            FindLayout.Position position = positions.get(i);
+            String tag = item == selectedItem || item == previewFind ? "selected" : qualityTag(item);
+            for (Cell cell : item.getDefinition().getCells()) {
+                float x = position.x() + (cell.column() - position.minColumn()) * position.cellSize();
+                float y = position.y() + position.height()
+                        - (cell.row() - position.minRow() + 1) * position.cellSize();
+                drawUiSlot(tag, x, y, position.cellSize() - 1);
+            }
+        }
+    }
+
+    private boolean buttonPressed(float x, float y, float width, float height) {
+        if (!Gdx.input.isTouched()) {
+            return false;
+        }
+        uiPointer.set(Gdx.input.getX(), Gdx.input.getY());
+        viewport.unproject(uiPointer);
+        return uiPointer.x >= x && uiPointer.x <= x + width && uiPointer.y >= y && uiPointer.y <= y + height;
+    }
+
+    private void drawUiButton(boolean primary, boolean disabled, float x, float y, float width, float height) {
+        SpriteSheet sheet = sprites.get(primary ? "ui-button-primary" : "ui-button");
+        if (sheet == null) {
+            return;
+        }
+        String tag = disabled ? "disabled" : buttonPressed(x, y, width, height) ? "pressed" : "normal";
+        batch.setColor(1, 1, 1, 1);
+        new NinePatch(sheet.frameAt(tag, 0), 12, 12, 8, 8).draw(batch, x, y, width, height);
+    }
+
+    private void drawPreparationButtons(boolean expanding) {
+        PreparationLayout layout = preparationLayout();
+        drawUiButton(false, !expanding && session.getRefreshesRemaining() == 0,
+                layout.leftButtonX, layout.buttonY, layout.buttonWidth, layout.buttonHeight);
+        drawUiButton(true, expanding && session.getExpansion().getRemaining() != 0,
+                layout.rightButtonX, layout.buttonY, layout.buttonWidth, layout.buttonHeight);
     }
 
     private void drawPreparationButtonText(String label, float x) {
@@ -1311,6 +1499,9 @@ public class ShelterPrototype extends ApplicationAdapter {
 
         batch.begin();
         if (state == GameSession.State.GAME_OVER || state == GameSession.State.VICTORY) {
+            drawPanel(36, middle - 260, 468, 520);
+            drawUiButton(false, false, 54, middle - 230, 196, 60);
+            drawUiButton(true, false, 290, middle - 230, 196, 60);
             RunResult result = session.getResult();
             font.draw(batch, result.victory() ? "VICTORY" : "RESULT", 215, middle + 225);
             font.draw(batch, "Wave: " + result.reachedWave(), 70, middle + 175);
@@ -1328,12 +1519,17 @@ public class ShelterPrototype extends ApplicationAdapter {
             font.draw(batch, "Return", 85, middle - 192);
             font.draw(batch, "Restart", 320, middle - 192);
         } else if (state == GameSession.State.PLAYING) {
+            drawUiButton(true, session.getAbilityCooldown() > 0, 340, 220, 184, 64);
             String ability = "Pulse ready";
             if (session.getAbilityCooldown() > 0) {
                 ability = "Pulse: " + (int) Math.ceil(session.getAbilityCooldown()) + "s";
             }
             font.draw(batch, ability, 354, 262);
         } else {
+            drawUiButton(true, false, 150, middle, 240, 64);
+            if (state != GameSession.State.MENU) {
+                drawUiButton(false, false, 150, middle - 84, 240, 64);
+            }
             String title = "Shelter Prototype";
             String action = "Play";
             if (state == GameSession.State.PAUSED) {
@@ -1377,12 +1573,14 @@ public class ShelterPrototype extends ApplicationAdapter {
             return;
         }
         SpriteSheet previous = sprites.get(name);
-        if (previous == null) {
+        if (previous == null && !name.startsWith("ui-")) {
             throw new IllegalArgumentException("Unknown sprite: " + name);
         }
         SpriteSheet replacement = new SpriteSheet(png, json);
         sprites.put(name, replacement);
-        previous.dispose();
+        if (previous != null) {
+            previous.dispose();
+        }
     }
 
     @Override

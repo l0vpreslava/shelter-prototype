@@ -23,6 +23,7 @@ public class Battle {
     private float shotY;
     private float shotRadius;
     private int kills;
+    private long shotSequence;
     private Float pistolRange;
 
     public Battle(Barricade barricade, float heroX, float heroY, float stopY) {
@@ -132,6 +133,10 @@ public class Battle {
         return barricade.getHp() == 0;
     }
 
+    public long getShotSequence() {
+        return shotSequence;
+    }
+
     public boolean isShotVisible() {
         return shotTime > 0;
     }
@@ -203,6 +208,7 @@ public class Battle {
                 }
                 shotRadius = definition.getAttack().getEffectRadius();
                 shotTime = SHOT_DURATION;
+                shotSequence++;
             }
         }
 
