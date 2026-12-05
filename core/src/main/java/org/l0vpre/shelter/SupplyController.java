@@ -15,7 +15,18 @@ public class SupplyController {
 
     public void addFinds(Inventory inventory) {
         for (int i = 0; i < 3; i++) {
-            ItemDefinition definition = random.nextBoolean() ? Weapons.pistol() : Weapons.grenade();
+            ItemDefinition definition;
+            switch (random.nextInt(3)) {
+                case 0:
+                    definition = Weapons.pistol();
+                    break;
+                case 1:
+                    definition = Weapons.grenade();
+                    break;
+                default:
+                    definition = Weapons.bow();
+                    break;
+            }
             int roll = random.nextInt(PrototypeBalance.FIND_WEIGHT_GRAY + PrototypeBalance.FIND_WEIGHT_BLUE
                     + PrototypeBalance.FIND_WEIGHT_PURPLE + PrototypeBalance.FIND_WEIGHT_GOLD);
             int quality;

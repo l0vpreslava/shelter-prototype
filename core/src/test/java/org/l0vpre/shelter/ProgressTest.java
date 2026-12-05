@@ -183,7 +183,9 @@ public class ProgressTest {
                 + session.getProgress().getTraitCount(TraitType.AREA_DAMAGE)
                 + session.getProgress().getTraitCount(TraitType.XP_GAIN)
                 + session.getProgress().getTraitCount(TraitType.RELOAD)
-                + session.getProgress().getTraitCount(TraitType.AREA_RELOAD));
+                + session.getProgress().getTraitCount(TraitType.AREA_RELOAD)
+                + session.getProgress().getTraitCount(TraitType.PIERCE_DAMAGE)
+                + session.getProgress().getTraitCount(TraitType.PIERCE_RELOAD));
         session.start();
         assertEquals(1, session.getProgress().getLevel());
         assertEquals(0, session.getProgress().getGold());

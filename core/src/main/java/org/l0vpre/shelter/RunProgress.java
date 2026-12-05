@@ -15,11 +15,15 @@ public class RunProgress {
     private int xpTraits;
     private int reloadTraits;
     private int areaReloadTraits;
+    private int pierceTraits;
+    private int pierceReloadTraits;
     private double normalBonus;
     private double areaBonus;
     private double xpBonus;
     private double reloadBonus;
     private double areaReloadBonus;
+    private double pierceBonus;
+    private double pierceReloadBonus;
     private final ArrayDeque<Integer> pendingLevels = new ArrayDeque<>();
     private final Map<TraitOffer, Integer> obtainedTraits = new LinkedHashMap<>();
 
@@ -55,6 +59,10 @@ public class RunProgress {
                 return reloadTraits;
             case AREA_RELOAD:
                 return areaReloadTraits;
+            case PIERCE_DAMAGE:
+                return pierceTraits;
+            case PIERCE_RELOAD:
+                return pierceReloadTraits;
             default:
                 return 0;
         }
@@ -107,6 +115,14 @@ public class RunProgress {
                 areaReloadTraits++;
                 areaReloadBonus += offer.bonus();
                 break;
+            case PIERCE_DAMAGE:
+                pierceTraits++;
+                pierceBonus += offer.bonus();
+                break;
+            case PIERCE_RELOAD:
+                pierceReloadTraits++;
+                pierceReloadBonus += offer.bonus();
+                break;
         }
     }
 
@@ -114,12 +130,19 @@ public class RunProgress {
         double reduction = reloadBonus;
         if (category == AttackCategory.AREA) {
             reduction += areaReloadBonus;
+        } else if (category == AttackCategory.PIERCE) {
+            reduction += pierceReloadBonus;
         }
         return (float) Math.max(PrototypeBalance.MIN_RELOAD_FRACTION, 1 - reduction);
     }
 
     public float damageMultiplier(AttackCategory category) {
-        double bonus = category == AttackCategory.AREA ? areaBonus : normalBonus;
-        return (float) (1 + bonus);
+        if (category == AttackCategory.AREA) {
+            return (float) (1 + areaBonus);
+        }
+        if (category == AttackCategory.PIERCE) {
+            return (float) (1 + pierceBonus);
+        }
+        return (float) (1 + normalBonus);
     }
 }

@@ -188,10 +188,19 @@ public class Battle {
                 }
             }
             if (target != null) {
-                definition.getAttack().attack(target, enemies, getDamage(weapon));
+                definition.getAttack().attack(target, enemies, getDamage(weapon), heroX, heroY, range);
                 cooldowns.put(weapon, getReloadInterval(weapon));
                 shotX = target.getX();
                 shotY = target.getY();
+                if (definition.getAttack().getCategory() == AttackCategory.PIERCE) {
+                    float dx = target.getX() - heroX;
+                    float dy = target.getY() - heroY;
+                    float distance = (float) Math.hypot(dx, dy);
+                    if (distance > 0) {
+                        shotX = heroX + dx * range / distance;
+                        shotY = heroY + dy * range / distance;
+                    }
+                }
                 shotRadius = definition.getAttack().getEffectRadius();
                 shotTime = SHOT_DURATION;
             }

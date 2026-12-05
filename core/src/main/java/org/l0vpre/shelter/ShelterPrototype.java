@@ -117,7 +117,7 @@ public class ShelterPrototype extends ApplicationAdapter {
         sprite = new SpriteSheet(Gdx.files.internal("sprites/hero.png"),
                 Gdx.files.internal("sprites/hero.json"));
         for (String name : new String[]{"enemy-melee", "enemy-ranged", "weapon-pistol",
-                "weapon-grenade", "barricade"}) {
+                "weapon-grenade", "weapon-bow", "barricade"}) {
             sprites.put(name, new SpriteSheet(Gdx.files.internal("sprites/" + name + ".png"),
                     Gdx.files.internal("sprites/" + name + ".json")));
         }
@@ -1143,8 +1143,14 @@ public class ShelterPrototype extends ApplicationAdapter {
             ItemDefinition definition = selectedItem.getDefinition();
             label = definition.getName() + "  Quality: " + selectedItem.getQuality();
             if (definition.isWeapon()) {
-                String category = definition.getAttack().getCategory() == AttackCategory.AREA ? "AoE" : "Normal";
-                label += "  " + category;
+                AttackCategory category = definition.getAttack().getCategory();
+                if (category == AttackCategory.AREA) {
+                    label += "  AoE";
+                } else if (category == AttackCategory.PIERCE) {
+                    label += "  Pierce";
+                } else {
+                    label += "  Normal";
+                }
             }
         }
         if (noWeapon && !session.getBackpack().hasWeapon()) {

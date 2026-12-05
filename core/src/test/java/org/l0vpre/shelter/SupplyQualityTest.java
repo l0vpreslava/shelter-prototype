@@ -10,13 +10,8 @@ public class SupplyQualityTest {
         private int index;
 
         @Override
-        public boolean nextBoolean() {
-            return true;
-        }
-
-        @Override
         public int nextInt(int bound) {
-            return rolls[index++ % rolls.length];
+            return bound == 3 ? 0 : rolls[index++ % rolls.length];
         }
     }
 

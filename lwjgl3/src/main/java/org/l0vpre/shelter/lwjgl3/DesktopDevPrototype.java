@@ -22,7 +22,7 @@ public class DesktopDevPrototype extends ShelterPrototype {
     private static final long POLL_MILLIS = 100;
     private static final long DEBOUNCE_MILLIS = 300;
     private static final String[] NAMES = {
-            "hero", "enemy-melee", "enemy-ranged", "weapon-pistol", "weapon-grenade", "barricade"
+            "hero", "enemy-melee", "enemy-ranged", "weapon-pistol", "weapon-grenade", "weapon-bow", "barricade"
     };
 
     private record Revision(File file, long modified, long size) { }

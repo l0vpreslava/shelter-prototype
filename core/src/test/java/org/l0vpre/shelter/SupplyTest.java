@@ -14,6 +14,7 @@ public class SupplyTest {
         assertTrue(session.getBattle().getEnemies().isEmpty());
         assertEquals(3, session.getInventory().getFinds().size());
         ItemInstance item = session.getInventory().getFinds().get(0);
+        session.getBackpack().openCell(6, 4);
         assertTrue(session.getInventory().toBackpack(item, 4, 3));
         assertTrue(session.startWave());
         assertTrue(session.getInventory().getFinds().isEmpty());

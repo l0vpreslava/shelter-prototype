@@ -22,6 +22,16 @@ public record TraitOffer(TraitType type, TraitRarity rarity) {
                     return PrototypeBalance.AREA_RELOAD_III;
             }
         }
+        if (type == TraitType.PIERCE_RELOAD) {
+            switch (rarity) {
+                case BLUE:
+                    return PrototypeBalance.PIERCE_RELOAD_I;
+                case PURPLE:
+                    return PrototypeBalance.PIERCE_RELOAD_II;
+                case GOLD:
+                    return PrototypeBalance.PIERCE_RELOAD_III;
+            }
+        }
         switch (rarity) {
             case BLUE:
                 return PrototypeBalance.TRAIT_BONUS_I;
@@ -42,6 +52,12 @@ public record TraitOffer(TraitType type, TraitRarity rarity) {
                 break;
             case AREA_DAMAGE:
                 name = "AoE Attack Damage";
+                break;
+            case PIERCE_DAMAGE:
+                name = "Pierce Attack Damage";
+                break;
+            case PIERCE_RELOAD:
+                name = "Pierce Reload Time Decrease";
                 break;
             case XP_GAIN:
                 name = "EXP Gain Increase";
@@ -64,11 +80,13 @@ public record TraitOffer(TraitType type, TraitRarity rarity) {
         switch (type) {
             case NORMAL_DAMAGE:
             case AREA_DAMAGE:
+            case PIERCE_DAMAGE:
                 return "Damage +" + percent + "%";
             case XP_GAIN:
                 return "EXP per kill +" + percent + "%";
             case RELOAD:
             case AREA_RELOAD:
+            case PIERCE_RELOAD:
                 return "Reload time -" + percent + "% (minimum 20% of base)";
             default:
                 throw new IllegalStateException("Unknown trait");
@@ -82,6 +100,9 @@ public record TraitOffer(TraitType type, TraitRarity rarity) {
             case AREA_DAMAGE:
             case AREA_RELOAD:
                 return "Grenade";
+            case PIERCE_DAMAGE:
+            case PIERCE_RELOAD:
+                return "Bow Gun";
             case RELOAD:
                 return "All weapons";
             case XP_GAIN:
@@ -92,7 +113,7 @@ public record TraitOffer(TraitType type, TraitRarity rarity) {
     }
 
     public String label() {
-        String sign = type == TraitType.RELOAD || type == TraitType.AREA_RELOAD ? " -" : " +";
+        String sign = type == TraitType.RELOAD || type == TraitType.AREA_RELOAD || type == TraitType.PIERCE_RELOAD ? " -" : " +";
         return title() + sign + Math.round(bonus() * 100) + "%";
     }
 }

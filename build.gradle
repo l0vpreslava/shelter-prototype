@@ -4,7 +4,7 @@ plugins {
 
 def artDir = file('art/aseprite')
 def assetsDir = file('assets/sprites')
-def names = ['hero', 'enemy-melee', 'enemy-ranged', 'weapon-pistol', 'weapon-grenade', 'barricade']
+def names = ['hero', 'enemy-melee', 'enemy-ranged', 'weapon-pistol', 'weapon-grenade', 'weapon-bow', 'barricade']
 def asepriteCommand = System.getenv('ASEPRITE') ?: 'aseprite'
 def asepriteAvailable = new File(asepriteCommand).isAbsolute()
         ? new File(asepriteCommand).canExecute()
