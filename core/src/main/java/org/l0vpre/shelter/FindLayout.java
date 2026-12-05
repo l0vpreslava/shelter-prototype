@@ -41,8 +41,9 @@ public class FindLayout {
                 totalWidth += widths[i];
                 maxHeight = Math.max(maxHeight, heights[i]);
             }
-            float cellSize = Math.min(112, Math.min((width - (rowCount - 1) * 12) / totalWidth,
-                    (height / rows - 12) / maxHeight)) * 0.85f;
+            float fit = Math.min((width - (rowCount - 1) * 12) / totalWidth,
+                    (height / rows - 12) / maxHeight) * 0.85f;
+            float cellSize = Math.min(56, fit);
             float rowWidth = totalWidth * cellSize + (rowCount - 1) * 12;
             float x = left + (width - rowWidth) / 2;
             float centerY = bottom + height * (rows - row - 0.5f) / rows;

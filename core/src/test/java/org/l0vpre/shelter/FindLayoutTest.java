@@ -33,7 +33,7 @@ public class FindLayoutTest {
     }
 
     @Test
-    public void layoutsFitAndSmallCollectionsAreLarger() {
+    public void layoutsFitWithoutOverlapAndPreserveOffsets() {
         ItemDefinition shape = new ItemDefinition("offset", Arrays.asList(
                 new Cell(1, 2), new Cell(2, 2), new Cell(2, 3)));
         for (float height : new float[] {960, 1200}) {
@@ -70,8 +70,23 @@ public class FindLayoutTest {
                                 || b.y() >= a.y() + a.height() - 0.01f);
                     }
                 }
-                if (count == 2) {
-                    assertTrue(positions.get(0).cellSize() > 20);
+            }
+        }
+    }
+
+    @Test
+    public void smallCollectionsUseSameBaseScaleWithRoom() {
+        PreparationLayout shop = PreparationLayout.shop(960);
+        for (ItemDefinition definition : Arrays.asList(Weapons.pistol(), Weapons.grenade())) {
+            for (int count = 1; count <= 3; count++) {
+                List<ItemInstance> items = new ArrayList<>();
+                for (int i = 0; i < count; i++) {
+                    items.add(new ItemInstance(definition, 1));
+                }
+                List<FindLayout.Position> positions = FindLayout.arrange(items,
+                        shop.findsX, shop.findsY, shop.findsWidth, shop.findsHeight);
+                for (FindLayout.Position position : positions) {
+                    assertEquals(56, position.cellSize(), 0.001f);
                 }
             }
         }

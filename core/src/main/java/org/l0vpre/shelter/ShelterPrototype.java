@@ -772,7 +772,7 @@ public class ShelterPrototype extends ApplicationAdapter {
                 || session.getState() == GameSession.State.PAUSED)) {
             for (int i = 0; i < battle.getActiveWeapons().size(); i++) {
                 ItemInstance item = battle.getActiveWeapons().get(i);
-                WeaponCardLayout.Position position = WeaponCardLayout.position(i, battle.getActiveWeapons().size());
+                WeaponCardLayout.Position position = WeaponCardLayout.position(i);
                 drawItemIcon(item, position.x() + 4, position.y() + 4,
                         WeaponCardLayout.SIZE - 8, WeaponCardLayout.SIZE - 8);
             }
@@ -852,13 +852,21 @@ public class ShelterPrototype extends ApplicationAdapter {
 
     private void drawWeapons(Battle battle) {
         List<ItemInstance> weapons = battle.getActiveWeapons();
-        for (int i = 0; i < weapons.size(); i++) {
-            WeaponCardLayout.Position position = WeaponCardLayout.position(i, weapons.size());
-            setItemColor(weapons.get(i));
+        for (int i = 0; i < Inventory.MAX_WEAPONS; i++) {
+            WeaponCardLayout.Position position = WeaponCardLayout.position(i);
+            if (i < weapons.size()) {
+                setItemColor(weapons.get(i));
+            } else {
+                shapes.setColor(0.20f, 0.23f, 0.25f, 1f);
+            }
             shapes.rect(position.x(), position.y(), WeaponCardLayout.SIZE, WeaponCardLayout.SIZE);
             shapes.setColor(0.13f, 0.17f, 0.19f, 1f);
             shapes.rect(position.x() + 3, position.y() + 3,
                     WeaponCardLayout.SIZE - 6, WeaponCardLayout.SIZE - 6);
+            if (i >= weapons.size()) {
+                shapes.setColor(0.26f, 0.29f, 0.30f, 1f);
+                shapes.rect(position.x() + 19, position.y() + 26, 19, 4);
+            }
         }
     }
 
@@ -870,7 +878,7 @@ public class ShelterPrototype extends ApplicationAdapter {
         shapes.setColor(0, 0, 0, 0.65f);
         for (int i = 0; i < weapons.size(); i++) {
             ItemInstance item = weapons.get(i);
-            WeaponCardLayout.Position position = WeaponCardLayout.position(i, weapons.size());
+            WeaponCardLayout.Position position = WeaponCardLayout.position(i);
             float remaining = battle.getCooldown(item) / battle.getReloadInterval(item);
             for (float[] triangle : SquareCooldown.triangles(position.x() + 3, position.y() + 3,
                     WeaponCardLayout.SIZE - 6, remaining)) {

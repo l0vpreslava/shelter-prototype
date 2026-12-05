@@ -7,15 +7,17 @@ import static org.junit.Assert.*;
 public class WeaponCardLayoutTest {
     @Test
     public void cardsFitInTwoRowsWithoutOverlap() {
-        for (int count = 1; count <= 16; count++) {
+        for (int count : new int[] {1, 2, 7, 8, 9, 16}) {
+            assertEquals(21, WeaponCardLayout.position(0).x(), 0);
+            assertEquals(102, WeaponCardLayout.position(0).y(), 0);
             for (int i = 0; i < count; i++) {
-                WeaponCardLayout.Position a = WeaponCardLayout.position(i, count);
+                WeaponCardLayout.Position a = WeaponCardLayout.position(i);
                 assertTrue(a.x() >= 16);
                 assertTrue(a.x() + WeaponCardLayout.SIZE <= 524);
                 assertTrue(a.y() >= CombatLayout.PANEL_Y);
                 assertTrue(a.y() + WeaponCardLayout.SIZE <= CombatLayout.PANEL_Y + CombatLayout.PANEL_HEIGHT);
                 for (int j = 0; j < i; j++) {
-                    WeaponCardLayout.Position b = WeaponCardLayout.position(j, count);
+                    WeaponCardLayout.Position b = WeaponCardLayout.position(j);
                     assertTrue(a.x() >= b.x() + WeaponCardLayout.SIZE
                             || b.x() >= a.x() + WeaponCardLayout.SIZE
                             || a.y() >= b.y() + WeaponCardLayout.SIZE
@@ -23,6 +25,9 @@ public class WeaponCardLayoutTest {
                 }
             }
         }
+        assertEquals(21, WeaponCardLayout.position(8).x(), 0);
+        assertEquals(39, WeaponCardLayout.position(8).y(), 0);
+        assertEquals(462, WeaponCardLayout.position(7).x(), 0);
     }
 
     @Test
