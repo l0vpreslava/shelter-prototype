@@ -1,21 +1,25 @@
 package org.l0vpre.shelter;
 
 public class WaveController {
-    private static final int ENEMY_COUNT = 4;
-    private static final float SPAWN_INTERVAL = 0.8f;
     private static final float[] SPAWN_X = {120, 220, 320, 420};
 
     private final Battle battle;
+    private final WaveDefinition definition;
     private int spawned;
     private float spawnTimer;
     private boolean complete;
 
     public WaveController(Battle battle) {
+        this(battle, 1);
+    }
+
+    public WaveController(Battle battle, int waveNumber) {
         this.battle = battle;
+        this.definition = PrototypeWaves.forWave(waveNumber);
     }
 
     public int getRemainingSpawns() {
-        return ENEMY_COUNT - spawned;
+        return definition.enemyCount() - spawned;
     }
 
     public boolean isComplete() {
@@ -23,7 +27,7 @@ public class WaveController {
     }
 
     public void checkComplete() {
-        if (!battle.isGameOver() && spawned == ENEMY_COUNT && battle.getEnemies().isEmpty()) {
+        if (!battle.isGameOver() && spawned == definition.enemyCount() && battle.getEnemies().isEmpty()) {
             complete = true;
         }
     }
@@ -35,14 +39,18 @@ public class WaveController {
 
         float remaining = delta;
         while (remaining > 0 && !complete && !battle.isGameOver()) {
-            if (spawned < ENEMY_COUNT && spawnTimer <= 0) {
-                battle.addEnemy(new MeleeEnemy(SPAWN_X[spawned], spawnY));
+            if (spawned < definition.enemyCount() && spawnTimer <= 0) {
+                float x = SPAWN_X[spawned % SPAWN_X.length];
+                boolean ranged = definition.rangedEnabled() && (spawned + 1) % 4 == 0;
+                battle.addEnemy(ranged
+                        ? new RangedEnemy(x, spawnY, definition.rangedHp(), 30)
+                        : new MeleeEnemy(x, spawnY, definition.meleeHp(), 35));
                 spawned++;
-                spawnTimer = SPAWN_INTERVAL;
+                spawnTimer = definition.spawnInterval();
             }
 
             float step = remaining;
-            if (spawned < ENEMY_COUNT) {
+            if (spawned < definition.enemyCount()) {
                 step = Math.min(step, spawnTimer);
             }
 

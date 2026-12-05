@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Random;
 
 public class GameSession {
-    public enum State { MENU, PLAYING, PAUSED, EXPANDING, CHOOSING_TRAIT, PREPARING, GAME_OVER }
+    public enum State { MENU, PLAYING, PAUSED, EXPANDING, CHOOSING_TRAIT, PREPARING, GAME_OVER, VICTORY }
 
     private State state = State.MENU;
     private State pausedFromState;
@@ -26,6 +26,7 @@ public class GameSession {
     private float lastSimulatedDelta;
     private static final double SIMULATION_STEP = 1.0 / 60;
     private RunProgress progress;
+    private RunResult result;
     private State afterChoices;
     private int traitLevel;
     private int selectedTrait = -1;
@@ -42,13 +43,17 @@ public class GameSession {
     }
 
     public void cycleSpeed() {
-        if (state != State.MENU && state != State.GAME_OVER) {
+        if (state != State.MENU && state != State.GAME_OVER && state != State.VICTORY) {
             speed = speed % 3 + 1;
         }
     }
 
     public float getLastSimulatedDelta() {
         return lastSimulatedDelta;
+    }
+
+    public RunResult getResult() {
+        return result;
     }
 
     public RunProgress getProgress() {
@@ -190,6 +195,7 @@ public class GameSession {
     }
 
     public void start() {
+        result = null;
         inventory = new Inventory();
         barricade = new Barricade(100);
         progress = new RunProgress();
@@ -238,8 +244,8 @@ public class GameSession {
             return false;
         }
         inventory.discardFinds();
-        wave = new WaveController(battle);
         currentWave++;
+        wave = new WaveController(battle, currentWave);
         state = State.PLAYING;
         return true;
     }
@@ -254,19 +260,21 @@ public class GameSession {
         }
 
         if (battle.isGameOver()) {
-            state = State.GAME_OVER;
+            finishRun(false);
             return false;
         }
         battle.pulse();
         abilityCooldown = 15;
         wave.checkComplete();
         if (battle.isGameOver()) {
-            state = State.GAME_OVER;
+            finishRun(false);
         } else {
             if (wave.isComplete()) {
                 completeWave();
             }
-            showPendingChoices();
+            if (state != State.VICTORY) {
+                showPendingChoices();
+            }
         }
         if (state != State.PLAYING) {
             accumulatedTime = 0;
@@ -276,6 +284,10 @@ public class GameSession {
 
     private void completeWave() {
         completedWaves++;
+        if (completedWaves == PrototypeBalance.MAX_WAVE) {
+            finishRun(true);
+            return;
+        }
         supplyPending = true;
         expansionDue = ExpansionController.isExpansionWave(currentWave + 1);
     }
@@ -296,6 +308,13 @@ public class GameSession {
         state = pausedFromState;
         pausedFromState = null;
         return true;
+    }
+
+    private void finishRun(boolean victory) {
+        if (result == null) {
+            result = new RunResult(victory, currentWave, completedWaves, battle.getKills(), progress.getGold());
+        }
+        state = victory ? State.VICTORY : State.GAME_OVER;
     }
 
     public void menu() {
@@ -320,12 +339,14 @@ public class GameSession {
             wave.update(step, spawnY);
             lastSimulatedDelta += step;
             if (battle.isGameOver()) {
-                state = State.GAME_OVER;
+                finishRun(false);
             } else {
                 if (wave.isComplete()) {
                     completeWave();
                 }
-                showPendingChoices();
+                if (state != State.VICTORY) {
+                    showPendingChoices();
+                }
             }
         }
         if (state != State.PLAYING) {

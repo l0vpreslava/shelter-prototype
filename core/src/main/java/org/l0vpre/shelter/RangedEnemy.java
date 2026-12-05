@@ -2,7 +2,11 @@ package org.l0vpre.shelter;
 
 public class RangedEnemy extends Enemy {
     public RangedEnemy(float x, float y) {
-        super(x, y, 12, 30);
+        this(x, y, 12, 30);
+    }
+
+    public RangedEnemy(float x, float y, int hp, float speed) {
+        super(x, y, hp, speed);
     }
 
     @Override

@@ -65,9 +65,10 @@ public class WaveExpansionTest {
         completed.setInt(session, 3);
         assertTrue(session.startWave());
         assertEquals(4, session.getCurrentWave());
-        session.update(2.5f, 864);
+        session.update(5, 864);
+        assertEquals(0, session.getWave().getRemainingSpawns());
         for (Enemy enemy : session.getBattle().getEnemies()) {
-            enemy.takeDamage(15);
+            enemy.takeDamage(1000);
         }
         session.update(0.1f, 864);
         assertEquals(4, session.getCompletedWaves());

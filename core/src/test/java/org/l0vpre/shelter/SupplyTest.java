@@ -53,6 +53,6 @@ public class SupplyTest {
         assertEquals(4, session.getBattle().getKills());
         assertEquals(15, session.getAbilityCooldown(), 0);
         assertTrue(session.startWave());
-        assertEquals(4, session.getWave().getRemainingSpawns());
+        assertEquals(5, session.getWave().getRemainingSpawns());
     }
 }
