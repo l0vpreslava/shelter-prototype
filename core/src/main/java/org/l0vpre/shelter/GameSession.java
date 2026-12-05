@@ -31,8 +31,18 @@ public class GameSession {
     private int traitLevel;
     private int selectedTrait = -1;
     private boolean initialExpansion;
-    private final TraitGenerator traitGenerator = new TraitGenerator(new Random());
+    private final TraitGenerator traitGenerator;
+    private final Random supplyRandom;
     private List<TraitOffer> traitOffers = Collections.emptyList();
+
+    public GameSession() {
+        this(new Random(), new Random());
+    }
+
+    public GameSession(Random traitRandom, Random supplyRandom) {
+        this.traitGenerator = new TraitGenerator(traitRandom);
+        this.supplyRandom = supplyRandom;
+    }
 
     public State getState() {
         return state;
@@ -138,7 +148,7 @@ public class GameSession {
     }
 
     private void enterSupply() {
-        supply = new SupplyController();
+        supply = new SupplyController(supplyRandom);
         supply.addFinds(inventory);
         supplyPending = false;
         state = State.PREPARING;
@@ -181,7 +191,7 @@ public class GameSession {
             return false;
         }
         if (initialExpansion) {
-            supply = new SupplyController();
+            supply = new SupplyController(supplyRandom);
             supply.addFinds(inventory);
             state = State.PREPARING;
         } else {
