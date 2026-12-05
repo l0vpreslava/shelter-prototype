@@ -20,6 +20,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 
 public class ShelterPrototype extends ApplicationAdapter {
@@ -88,6 +89,13 @@ public class ShelterPrototype extends ApplicationAdapter {
     private boolean spaceHeld;
     private boolean paused;
     private boolean skipNextDelta;
+    private enum TraitView { CHOICES, INVENTORY, OBTAINED }
+    private TraitView traitView = TraitView.CHOICES;
+    private ItemInstance inspectedItem;
+    private int traitScroll;
+    private int traitScrollPointer = -1;
+    private float traitScrollY;
+
 
     public ShelterPrototype() {
         this(true);
@@ -117,7 +125,7 @@ public class ShelterPrototype extends ApplicationAdapter {
         Gdx.input.setInputProcessor(new InputAdapter() {
             @Override
             public boolean touchDown(int screenX, int screenY, int pointer, int button) {
-                if (strokePointer >= 0) {
+                if (strokePointer >= 0 || traitScrollPointer >= 0) {
                     return true;
                 }
                 if (button == Input.Buttons.RIGHT && session.getState() == GameSession.State.PREPARING) {
@@ -129,6 +137,16 @@ public class ShelterPrototype extends ApplicationAdapter {
                 }
                 if (handleTopMenu(screenX, screenY)) {
                     return true;
+                }
+                if (session.getState() == GameSession.State.CHOOSING_TRAIT
+                        && traitView == TraitView.OBTAINED) {
+                    touch.set(screenX, screenY);
+                    viewport.unproject(touch);
+                    if (touch.y > worldHeight - 750 && touch.y < worldHeight - 150) {
+                        traitScrollPointer = pointer;
+                        traitScrollY = touch.y;
+                        return true;
+                    }
                 }
                 if (session.getState() == GameSession.State.EXPANDING
                         && beginExpansionStroke(screenX, screenY, pointer)) {
@@ -142,6 +160,17 @@ public class ShelterPrototype extends ApplicationAdapter {
 
             @Override
             public boolean touchDragged(int screenX, int screenY, int pointer) {
+                if (pointer == traitScrollPointer) {
+                    touch.set(screenX, screenY);
+                    viewport.unproject(touch);
+                    float delta = touch.y - traitScrollY;
+                    int rows = (int) (delta / 90);
+                    if (rows != 0) {
+                        scrollTraits(rows);
+                        traitScrollY += rows * 90;
+                    }
+                    return true;
+                }
                 if (strokePointer >= 0) {
                     if (pointer == strokePointer) {
                         moveExpansionStroke(screenX, screenY);
@@ -167,6 +196,10 @@ public class ShelterPrototype extends ApplicationAdapter {
 
             @Override
             public boolean touchUp(int screenX, int screenY, int pointer, int button) {
+                if (pointer == traitScrollPointer) {
+                    traitScrollPointer = -1;
+                    return true;
+                }
                 if (strokePointer >= 0) {
                     if (pointer == strokePointer) {
                         moveExpansionStroke(screenX, screenY);
@@ -193,7 +226,12 @@ public class ShelterPrototype extends ApplicationAdapter {
                             && touch.y >= gridY && touch.y < gridY + CELL_SIZE * Backpack.SIZE) {
                         Cell anchor = centeredAnchor(selectedItem, touch.x, touch.y, gridY);
                         if (!session.getInventory().drop(selectedItem, anchor.row(), anchor.column())) {
-                            inventoryMessage = "Cannot place here";
+                            if (gestureFromFinds && weaponLimitReached(selectedItem)
+                                    && session.getBackpack().canPlace(selectedItem, anchor.row(), anchor.column())) {
+                                inventoryMessage = "Weapon limit: " + Inventory.MAX_WEAPONS;
+                            } else {
+                                inventoryMessage = "No room in backpack";
+                            }
                         }
                     } else if (touch.x >= GRID_X && touch.x <= GRID_X + preparationLayout().findsWidth
                             && touch.y >= preparationLayout().findsY
@@ -211,7 +249,8 @@ public class ShelterPrototype extends ApplicationAdapter {
                 } else if (gestureFromFinds && !moved
                         && System.currentTimeMillis() - gestureStarted < 300) {
                     if (!session.getInventory().takeFind(selectedItem)) {
-                        inventoryMessage = "No space in backpack";
+                        inventoryMessage = weaponLimitReached(selectedItem)
+                                ? "Weapon limit: " + Inventory.MAX_WEAPONS : "No room in backpack";
                     }
                 }
                 cancelSelection();
@@ -220,6 +259,10 @@ public class ShelterPrototype extends ApplicationAdapter {
 
             @Override
             public boolean touchCancelled(int screenX, int screenY, int pointer, int button) {
+                if (pointer == traitScrollPointer) {
+                    traitScrollPointer = -1;
+                    return true;
+                }
                 if (pointer == strokePointer) {
                     endExpansionStroke();
                     return true;
@@ -241,6 +284,12 @@ public class ShelterPrototype extends ApplicationAdapter {
                     return true;
                 }
                 if (keycode == Input.Keys.ESCAPE) {
+                    if (session.getState() == GameSession.State.CHOOSING_TRAIT
+                            && traitView != TraitView.CHOICES) {
+                        traitView = TraitView.CHOICES;
+                        traitScrollPointer = -1;
+                        return true;
+                    }
                     if (session.getState() == GameSession.State.PREPARING) {
                         if (selectedItem != null) {
                             cancelSelection();
@@ -249,6 +298,18 @@ public class ShelterPrototype extends ApplicationAdapter {
                         session.pause();
                     } else if (session.getState() == GameSession.State.PAUSED) {
                         continueRun();
+                    }
+                    return true;
+                }
+                return false;
+            }
+
+            @Override
+            public boolean scrolled(float amountX, float amountY) {
+                if (session.getState() == GameSession.State.CHOOSING_TRAIT
+                        && traitView == TraitView.OBTAINED) {
+                    if (amountY != 0) {
+                        scrollTraits(amountY > 0 ? 1 : -1);
                     }
                     return true;
                 }
@@ -350,21 +411,49 @@ public class ShelterPrototype extends ApplicationAdapter {
         float middle = worldHeight / 2f;
 
         if (state == GameSession.State.CHOOSING_TRAIT) {
-            if (touch.x >= 54 && touch.x <= 486) {
+            if (traitView != TraitView.CHOICES) {
+                if (touch.y >= worldHeight - 882 && touch.y <= worldHeight - 822
+                        && touch.x >= 150 && touch.x <= 390) {
+                    traitView = TraitView.CHOICES;
+                    traitScrollPointer = -1;
+                    return true;
+                }
+                if (traitView == TraitView.INVENTORY) {
+                    float gridY = worldHeight - 684;
+                    if (touch.x >= GRID_X && touch.x < GRID_X + CELL_SIZE * Backpack.SIZE
+                            && touch.y >= gridY && touch.y < gridY + CELL_SIZE * Backpack.SIZE) {
+                        int column = (int) ((touch.x - GRID_X) / CELL_SIZE);
+                        int row = Backpack.SIZE - 1 - (int) ((touch.y - gridY) / CELL_SIZE);
+                        inspectedItem = session.getBackpack().itemAt(row, column);
+                    }
+                }
+                return true;
+            }
+            if (touch.x >= 18 && touch.x <= 522) {
                 for (int i = 0; i < session.getTraitOffers().size(); i++) {
-                    float bottom = middle + 110 - i * 76;
-                    if (touch.y >= bottom && touch.y <= bottom + 64) {
+                    float bottom = worldHeight - 278 - i * 132;
+                    if (touch.y >= bottom && touch.y <= bottom + 120) {
                         session.selectTrait(i);
                         return true;
                     }
                 }
             }
+            if (touch.y >= worldHeight - 810 && touch.y <= worldHeight - 750) {
+                if (touch.x >= 18 && touch.x <= 260) {
+                    inspectedItem = null;
+                    traitView = TraitView.INVENTORY;
+                } else if (touch.x >= 280 && touch.x <= 522) {
+                    traitScroll = 0;
+                    traitView = TraitView.OBTAINED;
+                }
+                return true;
+            }
             if (touch.x >= 150 && touch.x <= 390
-                    && touch.y >= middle - 205 && touch.y <= middle - 145) {
+                    && touch.y >= worldHeight - 882 && touch.y <= worldHeight - 822) {
                 session.confirmTrait();
                 return true;
             }
-            return false;
+            return true;
         }
 
         if (state == GameSession.State.EXPANDING || state == GameSession.State.PREPARING) {
@@ -458,7 +547,7 @@ public class ShelterPrototype extends ApplicationAdapter {
         } else {
             List<FindLayout.Position> positions = FindLayout.arrange(
                     session.getInventory().getFinds(), GRID_X, preparationLayout().findsY,
-                preparationLayout().findsWidth, preparationLayout().findsHeight);
+                    preparationLayout().findsWidth, preparationLayout().findsHeight);
             for (int i = 0; i < positions.size(); i++) {
                 FindLayout.Position position = positions.get(i);
                 if (touch.x >= position.x() && touch.x <= position.x() + position.width()
@@ -482,6 +571,11 @@ public class ShelterPrototype extends ApplicationAdapter {
         moved = false;
         inventoryMessage = "";
         return true;
+    }
+
+    private boolean weaponLimitReached(ItemInstance item) {
+        return item.getDefinition().isWeapon()
+                && session.getBackpack().getWeaponCount() >= Inventory.MAX_WEAPONS;
     }
 
     private void cancelSelection() {
@@ -534,6 +628,8 @@ public class ShelterPrototype extends ApplicationAdapter {
     }
 
     private void startRun() {
+        traitView = TraitView.CHOICES;
+        traitScrollPointer = -1;
         endExpansionStroke();
         session.start();
         inventoryMessage = "";
@@ -764,52 +860,147 @@ public class ShelterPrototype extends ApplicationAdapter {
         Gdx.gl.glDisable(GL20.GL_BLEND);
     }
 
+    private void scrollTraits(int amount) {
+        int maximum = Math.max(0, session.getProgress().getObtainedTraits().size() - 6);
+        traitScroll = Math.max(0, Math.min(maximum, traitScroll + amount));
+    }
+
+    private void traitButton(float x, float y, float width) {
+        shapes.setColor(0.20f, 0.26f, 0.30f, 1f);
+        shapes.rect(x, y, width, 60);
+    }
+
+    private void traitButtonLabel(String text, float x, float y, float width) {
+        labelLayout.setText(font, text);
+        font.draw(batch, labelLayout, x + (width - labelLayout.width) / 2, y + 40);
+    }
+
+    private void setTraitColor(TraitRarity rarity) {
+        if (rarity == TraitRarity.BLUE) {
+            shapes.setColor(0.30f, 0.55f, 0.85f, 1f);
+        } else if (rarity == TraitRarity.PURPLE) {
+            shapes.setColor(0.65f, 0.32f, 0.78f, 1f);
+        } else {
+            shapes.setColor(0.95f, 0.72f, 0.18f, 1f);
+        }
+    }
+
     private void drawTraitChoice() {
-        float middle = worldHeight / 2f;
+        if (traitView == TraitView.INVENTORY) {
+            drawTraitInventory();
+            return;
+        }
+        if (traitView == TraitView.OBTAINED) {
+            drawObtainedTraits();
+            return;
+        }
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         shapes.setColor(0.09f, 0.12f, 0.15f, 1f);
-        shapes.rect(24, middle - 230, 492, 490);
+        shapes.rect(8, worldHeight - 900, 524, 820);
         for (int i = 0; i < session.getTraitOffers().size(); i++) {
-            TraitRarity rarity = session.getTraitOffers().get(i).rarity();
-            if (rarity == TraitRarity.BLUE) {
-                shapes.setColor(0.30f, 0.55f, 0.85f, 1f);
-            } else if (rarity == TraitRarity.PURPLE) {
-                shapes.setColor(0.65f, 0.32f, 0.78f, 1f);
-            } else {
-                shapes.setColor(0.95f, 0.72f, 0.18f, 1f);
-            }
-            float bottom = middle + 110 - i * 76;
-            shapes.rect(54, bottom, 432, 64);
+            float bottom = worldHeight - 278 - i * 132;
+            setTraitColor(session.getTraitOffers().get(i).rarity());
+            shapes.rect(18, bottom, 504, 120);
             if (session.getSelectedTrait() == i) {
                 shapes.setColor(0.30f, 0.50f, 0.39f, 1f);
             } else {
                 shapes.setColor(0.17f, 0.21f, 0.24f, 1f);
             }
-            shapes.rect(58, bottom + 4, 424, 56);
+            shapes.rect(22, bottom + 4, 496, 112);
+            setTraitColor(session.getTraitOffers().get(i).rarity());
+            shapes.rect(30, bottom + 30, 52, 60);
         }
-        if (session.getSelectedTrait() < 0) {
-            shapes.setColor(0.13f, 0.15f, 0.16f, 1f);
-        } else {
-            shapes.setColor(0.20f, 0.26f, 0.30f, 1f);
-        }
-        shapes.rect(150, middle - 205, 240, 60);
+        traitButton(18, worldHeight - 810, 242);
+        traitButton(280, worldHeight - 810, 242);
+        traitButton(150, worldHeight - 882, 240);
         shapes.end();
-
         batch.begin();
-        font.draw(batch, "Select Trait - Level " + session.getTraitLevel(), 54, middle + 235);
+        font.draw(batch, "Select Trait - Level " + session.getTraitLevel(), 18, worldHeight - 100);
         for (int i = 0; i < session.getTraitOffers().size(); i++) {
             TraitOffer offer = session.getTraitOffers().get(i);
-            String name = offer.label();
-            labelLayout.setText(font, name);
-            float scale = Math.min(1.5f, 1.5f * 404 / labelLayout.width);
-            font.getData().setScale(scale);
-            float bottom = middle + 110 - i * 76;
-            font.draw(batch, name, 68, bottom + 52);
-            font.getData().setScale(1.5f);
-            font.draw(batch, "Taken: " + session.getProgress().getTraitCount(offer.type()),
-                    68, bottom + 27);
+            float bottom = worldHeight - 278 - i * 132;
+            String description = offer.description().replace(" (minimum 20% of base)", "");
+            font.draw(batch, offer.title(), 94, bottom + 98, 414, Align.left, true);
+            font.draw(batch, description, 94, bottom + 51);
+            font.draw(batch, "Applies: " + offer.appliesTo(), 94, bottom + 26);
         }
-        font.draw(batch, "Select", 195, middle - 163);
+        traitButtonLabel("Inventory", 18, worldHeight - 810, 242);
+        traitButtonLabel("Trait Obtained", 280, worldHeight - 810, 242);
+        traitButtonLabel("Select", 150, worldHeight - 882, 240);
+        batch.end();
+    }
+
+    private void drawTraitInventory() {
+        float gridY = worldHeight - 684;
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        shapes.setColor(0.09f, 0.12f, 0.15f, 1f);
+        shapes.rect(8, worldHeight - 900, 524, 820);
+        for (int row = 0; row < Backpack.SIZE; row++) {
+            for (int column = 0; column < Backpack.SIZE; column++) {
+                ItemInstance item = session.getBackpack().itemAt(row, column);
+                if (item != null) {
+                    setItemColor(item);
+                } else if (session.getBackpack().isOpen(row, column)) {
+                    shapes.setColor(0.38f, 0.55f, 0.45f, 1f);
+                } else {
+                    shapes.setColor(0.22f, 0.25f, 0.27f, 1f);
+                }
+                shapes.rect(GRID_X + column * CELL_SIZE + 2,
+                        gridY + (Backpack.SIZE - 1 - row) * CELL_SIZE + 2, CELL_SIZE - 4, CELL_SIZE - 4);
+            }
+        }
+        traitButton(150, worldHeight - 882, 240);
+        shapes.end();
+        batch.begin();
+        drawBackpackIcons(gridY);
+        font.draw(batch, "Inventory", 18, worldHeight - 100);
+        if (inspectedItem != null) {
+            ItemDefinition definition = inspectedItem.getDefinition();
+            font.draw(batch, definition.getName() + "  Quality " + inspectedItem.getQuality(),
+                    18, worldHeight - 130);
+            if (definition.isWeapon()) {
+                String category = definition.getAttack().getCategory().toString();
+                float damage = session.getBattle().getDamage(inspectedItem);
+                float reload = session.getBattle().getReloadInterval(inspectedItem);
+                font.draw(batch, String.format(java.util.Locale.ROOT, "%s  Damage %.1f  Reload %.2fs",
+                        category, damage, reload), 18, worldHeight - 155);
+            }
+        }
+        traitButtonLabel("Back", 150, worldHeight - 882, 240);
+        batch.end();
+    }
+
+    private void drawObtainedTraits() {
+        List<ObtainedTrait> obtained = session.getProgress().getObtainedTraits();
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        shapes.setColor(0.09f, 0.12f, 0.15f, 1f);
+        shapes.rect(8, worldHeight - 900, 524, 820);
+        for (int i = 0; i < 6 && traitScroll + i < obtained.size(); i++) {
+            setTraitColor(obtained.get(traitScroll + i).offer().rarity());
+            shapes.rect(18, worldHeight - 240 - i * 90, 504, 80);
+            shapes.setColor(0.17f, 0.21f, 0.24f, 1f);
+            shapes.rect(22, worldHeight - 236 - i * 90, 496, 72);
+        }
+        traitButton(150, worldHeight - 882, 240);
+        shapes.end();
+        batch.begin();
+        font.draw(batch, "Trait Obtained", 18, worldHeight - 100);
+        if (!obtained.isEmpty()) {
+            int lastVisible = Math.min(obtained.size(), traitScroll + 6);
+            font.draw(batch, (traitScroll + 1) + "-" + lastVisible + " of " + obtained.size(),
+                    18, worldHeight - 130);
+        }
+        if (obtained.isEmpty()) {
+            font.draw(batch, "No traits yet", 30, worldHeight - 190);
+        }
+        for (int i = 0; i < 6 && traitScroll + i < obtained.size(); i++) {
+            ObtainedTrait trait = obtained.get(traitScroll + i);
+            float y = worldHeight - 174 - i * 90;
+            font.draw(batch, trait.offer().title(), 30, y, 390, Align.left, true);
+            font.draw(batch, "x" + trait.count(), 455, y);
+            font.draw(batch, trait.offer().description().replace(" (minimum 20% of base)", ""), 30, y - 39);
+        }
+        traitButtonLabel("Back", 150, worldHeight - 882, 240);
         batch.end();
     }
 
@@ -949,7 +1140,12 @@ public class ShelterPrototype extends ApplicationAdapter {
         font.draw(batch, "Shop", GRID_X, preparationLayout().headerY);
         String label = inventoryMessage;
         if (selectedItem != null) {
-            label = selectedItem.getDefinition().getName() + "  Quality: " + selectedItem.getQuality();
+            ItemDefinition definition = selectedItem.getDefinition();
+            label = definition.getName() + "  Quality: " + selectedItem.getQuality();
+            if (definition.isWeapon()) {
+                String category = definition.getAttack().getCategory() == AttackCategory.AREA ? "AoE" : "Normal";
+                label += "  " + category;
+            }
         }
         if (noWeapon && !session.getBackpack().hasWeapon()) {
             label = "Put a weapon in backpack";
@@ -1105,6 +1301,12 @@ public class ShelterPrototype extends ApplicationAdapter {
                 font.draw(batch, "Put a weapon in backpack", 95, middle + 90);
             }
             font.draw(batch, action, 195, middle + 43);
+            if (state == GameSession.State.MENU) {
+                font.draw(batch, "Tap finds to take or merge", 65, middle - 30);
+                font.draw(batch, "Drag items to move them", 65, middle - 60);
+                font.draw(batch, "Weapons fire automatically", 65, middle - 90);
+                font.draw(batch, "Pulse: button or Space", 65, middle - 120);
+            }
             if (state != GameSession.State.MENU) {
                 font.draw(batch, "Menu", 195, middle - 41);
             }
@@ -1137,6 +1339,7 @@ public class ShelterPrototype extends ApplicationAdapter {
 
     @Override
     public void resize(int width, int height) {
+        traitScrollPointer = -1;
         endExpansionStroke();
         cancelSelection();
         worldHeight = WORLD_HEIGHT;
@@ -1153,6 +1356,7 @@ public class ShelterPrototype extends ApplicationAdapter {
 
     @Override
     public void pause() {
+        traitScrollPointer = -1;
         endExpansionStroke();
         paused = true;
         cancelSelection();

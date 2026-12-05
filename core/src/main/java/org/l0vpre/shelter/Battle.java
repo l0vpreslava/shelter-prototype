@@ -70,6 +70,22 @@ public class Battle {
         return definition.getRange();
     }
 
+    public float getDamage(ItemInstance item) {
+        ItemDefinition definition = item.getDefinition();
+        if (!definition.isWeapon()) {
+            return 0;
+        }
+        float qualityMultiplier = 1;
+        if (item.getQuality() == 2) {
+            qualityMultiplier = 1.5f;
+        } else if (item.getQuality() >= 3) {
+            // Gold temporarily uses purple damage until the original value is known.
+            qualityMultiplier = 2.2f;
+        }
+        return definition.getDamage() * qualityMultiplier
+                * (progress == null ? 1 : progress.damageMultiplier(definition.getAttack().getCategory()));
+    }
+
     public float getReloadInterval(ItemInstance item) {
         ItemDefinition definition = item.getDefinition();
         float multiplier = progress == null ? 1 : progress.reloadMultiplier(definition.getAttack().getCategory());
@@ -172,15 +188,7 @@ public class Battle {
                 }
             }
             if (target != null) {
-                float multiplier = 1;
-                if (weapon.getQuality() == 2) {
-                    multiplier = 1.5f;
-                } else if (weapon.getQuality() >= 3) {
-                    // Gold temporarily uses purple damage until the original value is known.
-                    multiplier = 2.2f;
-                }
-                definition.getAttack().attack(target, enemies, definition.getDamage() * multiplier
-                        * (progress == null ? 1 : progress.damageMultiplier(definition.getAttack().getCategory())));
+                definition.getAttack().attack(target, enemies, getDamage(weapon));
                 cooldowns.put(weapon, getReloadInterval(weapon));
                 shotX = target.getX();
                 shotY = target.getY();

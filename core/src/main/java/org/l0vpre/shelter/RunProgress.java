@@ -1,6 +1,10 @@
 package org.l0vpre.shelter;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 public class RunProgress {
     private int level = 1;
@@ -17,6 +21,7 @@ public class RunProgress {
     private double reloadBonus;
     private double areaReloadBonus;
     private final ArrayDeque<Integer> pendingLevels = new ArrayDeque<>();
+    private final Map<TraitOffer, Integer> obtainedTraits = new LinkedHashMap<>();
 
     public int getLevel() {
         return level;
@@ -28,6 +33,14 @@ public class RunProgress {
 
     public int getGold() {
         return gold;
+    }
+
+    public List<ObtainedTrait> getObtainedTraits() {
+        List<ObtainedTrait> snapshot = new ArrayList<>();
+        for (Map.Entry<TraitOffer, Integer> entry : obtainedTraits.entrySet()) {
+            snapshot.add(new ObtainedTrait(entry.getKey(), entry.getValue()));
+        }
+        return List.copyOf(snapshot);
     }
 
     public int getTraitCount(TraitType type) {
@@ -72,6 +85,7 @@ public class RunProgress {
     }
 
     public void applyTrait(TraitOffer offer) {
+        obtainedTraits.merge(offer, 1, Integer::sum);
         switch (offer.type()) {
             case NORMAL_DAMAGE:
                 normalTraits++;

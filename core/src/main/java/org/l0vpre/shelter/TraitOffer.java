@@ -34,7 +34,7 @@ public record TraitOffer(TraitType type, TraitRarity rarity) {
         }
     }
 
-    public String label() {
+    public String title() {
         String name;
         switch (type) {
             case NORMAL_DAMAGE:
@@ -56,7 +56,43 @@ public record TraitOffer(TraitType type, TraitRarity rarity) {
                 throw new IllegalStateException("Unknown trait");
         }
         String rank = rarity == TraitRarity.BLUE ? "I" : rarity == TraitRarity.PURPLE ? "II" : "III";
+        return name + " " + rank;
+    }
+
+    public String description() {
+        long percent = Math.round(bonus() * 100);
+        switch (type) {
+            case NORMAL_DAMAGE:
+            case AREA_DAMAGE:
+                return "Damage +" + percent + "%";
+            case XP_GAIN:
+                return "EXP per kill +" + percent + "%";
+            case RELOAD:
+            case AREA_RELOAD:
+                return "Reload time -" + percent + "% (minimum 20% of base)";
+            default:
+                throw new IllegalStateException("Unknown trait");
+        }
+    }
+
+    public String appliesTo() {
+        switch (type) {
+            case NORMAL_DAMAGE:
+                return "Pistol";
+            case AREA_DAMAGE:
+            case AREA_RELOAD:
+                return "Grenade";
+            case RELOAD:
+                return "All weapons";
+            case XP_GAIN:
+                return "All kills";
+            default:
+                throw new IllegalStateException("Unknown trait");
+        }
+    }
+
+    public String label() {
         String sign = type == TraitType.RELOAD || type == TraitType.AREA_RELOAD ? " -" : " +";
-        return name + " " + rank + sign + Math.round(bonus() * 100) + "%";
+        return title() + sign + Math.round(bonus() * 100) + "%";
     }
 }
