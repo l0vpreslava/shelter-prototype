@@ -21,7 +21,7 @@ public class WeaponLimitTest {
         ItemDefinition weapon = new ItemDefinition("test", "Test",
                 Collections.singletonList(new Cell(0, 0)), true);
         ItemInstance first = null;
-        for (int i = 0; i < 18; i++) {
+        for (int i = 0; i < 16; i++) {
             ItemInstance item = new ItemInstance(weapon, 1);
             if (i == 0) {
                 first = item;
@@ -29,7 +29,7 @@ public class WeaponLimitTest {
             assertTrue(inventory.addFind(item));
             assertTrue(inventory.toBackpack(item, i / 9, i % 9));
         }
-        assertEquals(18, backpack.getWeaponCount());
+        assertEquals(16, backpack.getWeaponCount());
         ItemInstance extra = new ItemInstance(weapon, 1);
         assertTrue(inventory.addFind(extra));
         assertFalse(inventory.toBackpack(extra, 2, 0));
@@ -41,9 +41,9 @@ public class WeaponLimitTest {
         ItemInstance other = new ItemInstance(nonWeapon, 1);
         assertTrue(inventory.addFind(other));
         assertTrue(inventory.toBackpack(other, 2, 1));
-        assertEquals(18, backpack.getWeaponCount());
+        assertEquals(16, backpack.getWeaponCount());
         assertTrue(inventory.merge(extra, first));
-        assertEquals(18, backpack.getWeaponCount());
+        assertEquals(16, backpack.getWeaponCount());
         assertEquals(2, backpack.itemAt(2, 0).getQuality());
     }
 

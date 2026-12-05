@@ -5,7 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 public class Inventory {
-    public static final int MAX_WEAPONS = 18;
+    public static final int MAX_WEAPONS = 16;
     private final Backpack backpack = new Backpack();
     private final ArrayList<ItemInstance> finds = new ArrayList<>();
 

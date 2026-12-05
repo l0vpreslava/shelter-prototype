@@ -86,7 +86,7 @@ public class TakeFindTest {
         backpack.remove(backpack.itemAt(3, 3));
         ItemDefinition weapon = new ItemDefinition("tiny", "Tiny",
                 Collections.singletonList(new Cell(0, 0)), true);
-        for (int i = 0; i < 18; i++) {
+        for (int i = 0; i < 16; i++) {
             ItemInstance item = new ItemInstance(weapon, 1);
             assertTrue(inventory.addFind(item));
             assertTrue(inventory.toBackpack(item, i / 9, i % 9));
@@ -94,7 +94,7 @@ public class TakeFindTest {
         ItemInstance find = new ItemInstance(weapon, 1);
         assertTrue(inventory.addFind(find));
         assertTrue(inventory.takeFind(find));
-        assertEquals(18, backpack.getWeaponCount());
+        assertEquals(16, backpack.getWeaponCount());
         assertEquals(2, backpack.itemAt(0, 0).getQuality());
     }
 }

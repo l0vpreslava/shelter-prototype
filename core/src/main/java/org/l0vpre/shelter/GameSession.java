@@ -193,7 +193,8 @@ public class GameSession {
         inventory = new Inventory();
         barricade = new Barricade(100);
         progress = new RunProgress();
-        battle = new Battle(barricade, 270, 210, 304, progress);
+        battle = new Battle(barricade, CombatLayout.HERO_X, CombatLayout.HERO_Y,
+                CombatLayout.STOP_Y, progress);
         supply = null;
         expansion = new ExpansionController(inventory.getBackpack(), 12);
         initialExpansion = true;
@@ -303,6 +304,9 @@ public class GameSession {
 
     public void update(float delta, float spawnY) {
         lastSimulatedDelta = 0;
+        if (battle != null) {
+            battle.setSpawnY(spawnY);
+        }
         if (state != State.PLAYING || delta <= 0) {
             accumulatedTime = 0;
             return;

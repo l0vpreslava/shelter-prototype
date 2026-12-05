@@ -10,6 +10,7 @@ import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -26,32 +27,34 @@ public class ShelterPrototype extends ApplicationAdapter {
     private static final int WORLD_WIDTH = 540;
     private static final int WORLD_HEIGHT = 960;
     private static final int FIELD_X = 16;
-    private static final int FIELD_Y = 168;
+    private static final int FIELD_Y = 200;
     private static final int FIELD_WIDTH = 508;
-    private static final int FIELD_HEIGHT = 720;
+    private static final int FIELD_HEIGHT = 688;
     private static final int PANEL_X = 16;
-    private static final int PANEL_Y = 16;
+    private static final float PANEL_Y = CombatLayout.PANEL_Y;
     private static final int PANEL_WIDTH = 508;
-    private static final int PANEL_HEIGHT = 112;
+    private static final float PANEL_HEIGHT = CombatLayout.PANEL_HEIGHT;
     private static final int STATUS_X = 16;
-    private static final int STATUS_Y = 144;
+    private static final int STATUS_Y = 184;
     private static final int STATUS_WIDTH = 508;
     private static final int STATUS_HEIGHT = 12;
-    private static final int BARRICADE_X = 32;
-    private static final int BARRICADE_Y = 260;
-    private static final int BARRICADE_WIDTH = 476;
-    private static final int BARRICADE_HEIGHT = 20;
-    private static final int HERO_X = 270;
-    private static final int HERO_Y = 210;
-    private static final int HERO_SIZE = 64;
-    private static final int ENEMY_SIZE = 48;
+    private static final float BARRICADE_X = CombatLayout.BARRICADE_X;
+    private static final float BARRICADE_Y = CombatLayout.BARRICADE_Y;
+    private static final float BARRICADE_WIDTH = CombatLayout.BARRICADE_WIDTH;
+    private static final float BARRICADE_HEIGHT = CombatLayout.BARRICADE_HEIGHT;
+    private static final float HERO_X = CombatLayout.HERO_X;
+    private static final float HERO_Y = CombatLayout.HERO_Y;
+    private static final float HERO_SIZE = CombatLayout.HERO_SIZE;
+    private static final float ENEMY_SIZE = CombatLayout.ENEMY_SIZE;
     private static final float MAX_DELTA = 0.1f;
-    private static final int GRID_X = 54;
-    private static final int CELL_SIZE = 48;
+    private static final int GRID_X = PreparationLayout.GRID_X;
+    private static final int CELL_SIZE = PreparationLayout.CELL_SIZE;
 
     private final boolean adaptivePortrait;
     private float worldHeight = WORLD_HEIGHT;
     private FitViewport viewport;
+    private PreparationLayout shopLayout;
+    private PreparationLayout expansionLayout;
     private final Matrix4 screenProjection = new Matrix4();
     private ShapeRenderer shapes;
     private SpriteBatch batch;
@@ -176,7 +179,7 @@ public class ShelterPrototype extends ApplicationAdapter {
                 }
                 touch.set(screenX, screenY);
                 viewport.unproject(touch);
-                float gridY = worldHeight / 2f - 216;
+                float gridY = preparationLayout().gridY;
                 float dx = touch.x - gestureX;
                 float dy = touch.y - gestureY;
                 if (dx * dx + dy * dy > 64) {
@@ -192,9 +195,10 @@ public class ShelterPrototype extends ApplicationAdapter {
                         if (!session.getInventory().drop(selectedItem, anchor.row(), anchor.column())) {
                             inventoryMessage = "Cannot place here";
                         }
-                    } else if (touch.x >= GRID_X && touch.x <= GRID_X + 432
-                            && touch.y >= gridY - 150 && touch.y <= gridY - 10) {
-                        ItemInstance target = findAt(touch.x, touch.y, gridY);
+                    } else if (touch.x >= GRID_X && touch.x <= GRID_X + preparationLayout().findsWidth
+                            && touch.y >= preparationLayout().findsY
+                            && touch.y <= preparationLayout().findsY + preparationLayout().findsHeight) {
+                        ItemInstance target = findAt(touch.x, touch.y);
                         if (target != null && target != selectedItem) {
                             if (!session.getInventory().merge(selectedItem, target)) {
                                 inventoryMessage = "Cannot merge";
@@ -264,10 +268,17 @@ public class ShelterPrototype extends ApplicationAdapter {
         Gdx.app.log(TAG, "create");
     }
 
+    private PreparationLayout preparationLayout() {
+        if (session.getState() == GameSession.State.EXPANDING) {
+            return expansionLayout;
+        }
+        return shopLayout;
+    }
+
     private boolean beginExpansionStroke(int screenX, int screenY, int pointer) {
         touch.set(screenX, screenY);
         viewport.unproject(touch);
-        float gridY = worldHeight / 2f - 216;
+        float gridY = preparationLayout().gridY;
         if (touch.x < GRID_X || touch.x >= GRID_X + CELL_SIZE * Backpack.SIZE
                 || touch.y < gridY || touch.y >= gridY + CELL_SIZE * Backpack.SIZE) {
             return false;
@@ -282,7 +293,7 @@ public class ShelterPrototype extends ApplicationAdapter {
     private void moveExpansionStroke(int screenX, int screenY) {
         touch.set(screenX, screenY);
         viewport.unproject(touch);
-        float gridY = worldHeight / 2f - 216;
+        float gridY = preparationLayout().gridY;
         float row = (gridY + CELL_SIZE * Backpack.SIZE - touch.y) / CELL_SIZE;
         float column = (touch.x - GRID_X) / CELL_SIZE;
         expansionStroke.move(row, column);
@@ -356,31 +367,24 @@ public class ShelterPrototype extends ApplicationAdapter {
             return false;
         }
 
-        if (state == GameSession.State.EXPANDING) {
-            float gridY = middle - 216;
-            if (touch.y >= gridY - 80 && touch.y <= gridY - 20) {
-                if (touch.x >= 54 && touch.x <= 250) {
-                    session.getExpansion().reset();
-                } else if (touch.x >= 270 && touch.x <= 486) {
-                    session.confirmExpansion();
-                }
-                return true;
-            }
-            return false;
-        }
-
-        if (state == GameSession.State.PREPARING) {
-            float gridY = middle - 216;
-            if (touch.y >= gridY - 220 && touch.y <= gridY - 170) {
-                if (touch.x >= 54 && touch.x <= 260) {
-                    if (session.refreshFinds()) {
+        if (state == GameSession.State.EXPANDING || state == GameSession.State.PREPARING) {
+            PreparationLayout layout = preparationLayout();
+            if (touch.y >= layout.buttonY && touch.y <= layout.buttonY + layout.buttonHeight) {
+                if (touch.x >= layout.leftButtonX && touch.x <= layout.leftButtonX + layout.buttonWidth) {
+                    if (state == GameSession.State.EXPANDING) {
+                        session.getExpansion().reset();
+                    } else if (session.refreshFinds()) {
                         cancelSelection();
                         inventoryMessage = "";
                     }
                     return true;
                 }
-                if (touch.x >= 280 && touch.x <= 486) {
-                    startWave();
+                if (touch.x >= layout.rightButtonX && touch.x <= layout.rightButtonX + layout.buttonWidth) {
+                    if (state == GameSession.State.EXPANDING) {
+                        session.confirmExpansion();
+                    } else {
+                        startWave();
+                    }
                     return true;
                 }
             }
@@ -400,7 +404,7 @@ public class ShelterPrototype extends ApplicationAdapter {
         }
 
         if (state == GameSession.State.PLAYING && touch.x >= 340 && touch.x <= 524
-                && touch.y >= 184 && touch.y <= 248) {
+                && touch.y >= 220 && touch.y <= 284) {
             session.useAbility();
             return true;
         }
@@ -423,9 +427,10 @@ public class ShelterPrototype extends ApplicationAdapter {
         return false;
     }
 
-    private ItemInstance findAt(float x, float y, float gridY) {
+    private ItemInstance findAt(float x, float y) {
         List<ItemInstance> finds = session.getInventory().getFinds();
-        List<FindLayout.Position> positions = FindLayout.arrange(finds, GRID_X, gridY - 150, 432);
+        List<FindLayout.Position> positions = FindLayout.arrange(finds, GRID_X, preparationLayout().findsY,
+                preparationLayout().findsWidth, preparationLayout().findsHeight);
         for (int i = 0; i < positions.size(); i++) {
             FindLayout.Position position = positions.get(i);
             if (x >= position.x() && x <= position.x() + position.width()
@@ -442,7 +447,7 @@ public class ShelterPrototype extends ApplicationAdapter {
         }
         touch.set(screenX, screenY);
         viewport.unproject(touch);
-        float gridY = worldHeight / 2f - 216;
+        float gridY = preparationLayout().gridY;
         ItemInstance item = null;
         boolean fromFinds = false;
         if (touch.x >= GRID_X && touch.x < GRID_X + CELL_SIZE * Backpack.SIZE
@@ -452,7 +457,8 @@ public class ShelterPrototype extends ApplicationAdapter {
             item = session.getBackpack().itemAt(row, column);
         } else {
             List<FindLayout.Position> positions = FindLayout.arrange(
-                    session.getInventory().getFinds(), GRID_X, gridY - 150, 432);
+                    session.getInventory().getFinds(), GRID_X, preparationLayout().findsY,
+                preparationLayout().findsWidth, preparationLayout().findsHeight);
             for (int i = 0; i < positions.size(); i++) {
                 FindLayout.Position position = positions.get(i);
                 if (touch.x >= position.x() && touch.x <= position.x() + position.width()
@@ -504,7 +510,7 @@ public class ShelterPrototype extends ApplicationAdapter {
         }
         touch.set(screenX, screenY);
         viewport.unproject(touch);
-        float gridY = worldHeight / 2f - 216;
+        float gridY = preparationLayout().gridY;
         if (touch.x >= GRID_X && touch.x < GRID_X + CELL_SIZE * Backpack.SIZE
                 && touch.y >= gridY && touch.y < gridY + CELL_SIZE * Backpack.SIZE) {
             Cell anchor = centeredAnchor(selectedItem, touch.x, touch.y, gridY);
@@ -517,7 +523,7 @@ public class ShelterPrototype extends ApplicationAdapter {
             previewRow = -1;
             previewColumn = -1;
             backpackPreview = false;
-            previewFind = findAt(touch.x, touch.y, gridY);
+            previewFind = findAt(touch.x, touch.y);
             if (previewFind == selectedItem) {
                 previewFind = null;
             }
@@ -556,7 +562,7 @@ public class ShelterPrototype extends ApplicationAdapter {
     }
 
     private void update(float delta) {
-        session.update(delta, FIELD_Y + FIELD_HEIGHT + worldHeight - WORLD_HEIGHT - ENEMY_SIZE / 2f);
+        session.update(delta, CombatLayout.spawnY(worldHeight));
         elapsedMillis += session.getLastSimulatedDelta() * 1000.0;
     }
 
@@ -650,9 +656,9 @@ public class ShelterPrototype extends ApplicationAdapter {
                 || session.getState() == GameSession.State.PAUSED)) {
             for (int i = 0; i < battle.getActiveWeapons().size(); i++) {
                 ItemInstance item = battle.getActiveWeapons().get(i);
-                float x = PANEL_X + 5 + (i % 9) * 55;
-                float y = PANEL_Y + 58 - (i / 9) * 50;
-                drawItemIcon(item, x, y, 44, 27);
+                WeaponCardLayout.Position position = WeaponCardLayout.position(i, battle.getActiveWeapons().size());
+                drawItemIcon(item, position.x() + 4, position.y() + 4,
+                        WeaponCardLayout.SIZE - 8, WeaponCardLayout.SIZE - 8);
             }
         }
         if (battle != null && session.getState() != GameSession.State.MENU) {
@@ -678,6 +684,11 @@ public class ShelterPrototype extends ApplicationAdapter {
             font.draw(batch, "Inventory", PANEL_X + 20, PANEL_Y + PANEL_HEIGHT - 24);
         }
         batch.end();
+
+        if (battle != null && (session.getState() == GameSession.State.PLAYING
+                || session.getState() == GameSession.State.PAUSED)) {
+            drawWeaponCooldowns(battle);
+        }
 
         if (session.getState() == GameSession.State.CHOOSING_TRAIT) {
             drawTraitChoice();
@@ -724,29 +735,33 @@ public class ShelterPrototype extends ApplicationAdapter {
 
     private void drawWeapons(Battle battle) {
         List<ItemInstance> weapons = battle.getActiveWeapons();
-        for (int i = 0; i < weapons.size() && i < Inventory.MAX_WEAPONS; i++) {
-            ItemInstance item = weapons.get(i);
-            float x = PANEL_X + 5 + (i % 9) * 55;
-            float y = PANEL_Y + 58 - (i / 9) * 50;
-            int maxRow = 0;
-            int maxColumn = 0;
-            for (Cell cell : item.getDefinition().getCells()) {
-                maxRow = Math.max(maxRow, cell.row());
-                maxColumn = Math.max(maxColumn, cell.column());
-            }
-            float size = Math.min(16f, Math.min(44f / (maxColumn + 1), 28f / (maxRow + 1)));
-            setItemColor(item);
-            for (Cell cell : item.getDefinition().getCells()) {
-                shapes.rect(x + cell.column() * size,
-                        y + 27 - (cell.row() + 1) * size, size - 1, size - 1);
-            }
-            shapes.setColor(0.18f, 0.21f, 0.23f, 1f);
-            shapes.rect(x, y - 5, 44, 4);
-            float interval = battle.getReloadInterval(item);
-            float ready = 1 - Math.min(1, battle.getCooldown(item) / interval);
-            shapes.setColor(0.4f, 0.8f, 0.5f, 1f);
-            shapes.rect(x, y - 5, 44 * ready, 4);
+        for (int i = 0; i < weapons.size(); i++) {
+            WeaponCardLayout.Position position = WeaponCardLayout.position(i, weapons.size());
+            setItemColor(weapons.get(i));
+            shapes.rect(position.x(), position.y(), WeaponCardLayout.SIZE, WeaponCardLayout.SIZE);
+            shapes.setColor(0.13f, 0.17f, 0.19f, 1f);
+            shapes.rect(position.x() + 3, position.y() + 3,
+                    WeaponCardLayout.SIZE - 6, WeaponCardLayout.SIZE - 6);
         }
+    }
+
+    private void drawWeaponCooldowns(Battle battle) {
+        List<ItemInstance> weapons = battle.getActiveWeapons();
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        shapes.setColor(0, 0, 0, 0.65f);
+        for (int i = 0; i < weapons.size(); i++) {
+            ItemInstance item = weapons.get(i);
+            WeaponCardLayout.Position position = WeaponCardLayout.position(i, weapons.size());
+            float remaining = battle.getCooldown(item) / battle.getReloadInterval(item);
+            for (float[] triangle : SquareCooldown.triangles(position.x() + 3, position.y() + 3,
+                    WeaponCardLayout.SIZE - 6, remaining)) {
+                shapes.triangle(triangle[0], triangle[1], triangle[2], triangle[3], triangle[4], triangle[5]);
+            }
+        }
+        shapes.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
     }
 
     private void drawTraitChoice() {
@@ -799,10 +814,11 @@ public class ShelterPrototype extends ApplicationAdapter {
     }
 
     private void drawExpansion() {
-        float gridY = worldHeight / 2f - 216;
+        float gridY = preparationLayout().gridY;
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         shapes.setColor(0.09f, 0.12f, 0.15f, 1f);
-        shapes.rect(24, gridY - 100, 492, 630);
+        shapes.rect(8, preparationLayout().buttonY - 8, 524,
+                preparationLayout().headerY - preparationLayout().buttonY + 36);
         for (int row = 0; row < Backpack.SIZE; row++) {
             for (int column = 0; column < Backpack.SIZE; column++) {
                 if (session.getExpansion().isSelected(row, column)) {
@@ -820,43 +836,41 @@ public class ShelterPrototype extends ApplicationAdapter {
             }
         }
         shapes.setColor(0.20f, 0.26f, 0.30f, 1f);
-        shapes.rect(54, gridY - 80, 196, 60);
+        shapes.rect(preparationLayout().leftButtonX, preparationLayout().buttonY,
+                preparationLayout().buttonWidth, preparationLayout().buttonHeight);
         if (session.getExpansion().getRemaining() != 0) {
             shapes.setColor(0.13f, 0.15f, 0.16f, 1f);
         }
-        shapes.rect(270, gridY - 80, 216, 60);
+        shapes.rect(preparationLayout().rightButtonX, preparationLayout().buttonY,
+                preparationLayout().buttonWidth, preparationLayout().buttonHeight);
         shapes.end();
 
         batch.begin();
         drawBackpackIcons(gridY);
-        font.draw(batch, "Expand Inventory - Wave " + session.getExpansionWave(), GRID_X, gridY + 515);
+        font.getData().setScale(1.8f);
+        font.draw(batch, "Expand Inventory - Wave " + session.getExpansionWave(), GRID_X, preparationLayout().headerY);
         font.draw(batch, "Expansion points: " + session.getExpansion().getRemaining(),
-                GRID_X, gridY + 475);
+                GRID_X, preparationLayout().detailY);
         for (int row = 0; row < Backpack.SIZE; row++) {
             for (int column = 0; column < Backpack.SIZE; column++) {
                 if (!session.getBackpack().isOpen(row, column)
                         && !session.getExpansion().isSelected(row, column)) {
-                    font.draw(batch, "+", GRID_X + column * CELL_SIZE + 15,
-                            gridY + (Backpack.SIZE - 1 - row) * CELL_SIZE + 34);
+                    font.draw(batch, "+", GRID_X + column * CELL_SIZE + 20,
+                            gridY + (Backpack.SIZE - 1 - row) * CELL_SIZE + 39);
                 }
             }
         }
-        font.draw(batch, "Reset", 85, gridY - 42);
-        String confirmLabel = "Expansion completed.";
-        labelLayout.setText(font, confirmLabel);
-        float labelScale = Math.min(1.5f, 1.5f * 200 / labelLayout.width);
-        font.getData().setScale(labelScale);
-        labelLayout.setText(font, confirmLabel);
-        font.draw(batch, labelLayout, 270 + (216 - labelLayout.width) / 2, gridY - 42);
+        drawPreparationButtonText("Reset", preparationLayout().leftButtonX);
+        drawPreparationButtonText("Confirm", preparationLayout().rightButtonX);
         font.getData().setScale(1.5f);
         batch.end();
     }
 
     private void drawBackpack() {
-        float gridY = worldHeight / 2f - 216;
+        float gridY = preparationLayout().gridY;
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         shapes.setColor(0.09f, 0.12f, 0.15f, 1f);
-        shapes.rect(24, gridY - 235, 492, 760);
+        shapes.rect(8, 16, 524, worldHeight - 94);
         for (int row = 0; row < Backpack.SIZE; row++) {
             for (int column = 0; column < Backpack.SIZE; column++) {
                 if (session.getBackpack().isOpen(row, column)) {
@@ -887,9 +901,11 @@ public class ShelterPrototype extends ApplicationAdapter {
             }
         }
         shapes.setColor(0.13f, 0.17f, 0.19f, 1f);
-        shapes.rect(GRID_X, gridY - 150, 432, 140);
+        shapes.rect(GRID_X, preparationLayout().findsY, preparationLayout().findsWidth,
+                preparationLayout().findsHeight);
         List<FindLayout.Position> positions = FindLayout.arrange(
-                session.getInventory().getFinds(), GRID_X, gridY - 150, 432);
+                session.getInventory().getFinds(), GRID_X, preparationLayout().findsY,
+                preparationLayout().findsWidth, preparationLayout().findsHeight);
         for (int i = 0; i < positions.size(); i++) {
             ItemInstance item = session.getInventory().getFinds().get(i);
             FindLayout.Position position = positions.get(i);
@@ -915,9 +931,11 @@ public class ShelterPrototype extends ApplicationAdapter {
         if (session.getRefreshesRemaining() == 0) {
             shapes.setColor(0.13f, 0.15f, 0.16f, 1f);
         }
-        shapes.rect(54, gridY - 220, 206, 50);
+        shapes.rect(preparationLayout().leftButtonX, preparationLayout().buttonY,
+                preparationLayout().buttonWidth, preparationLayout().buttonHeight);
         shapes.setColor(0.20f, 0.26f, 0.30f, 1f);
-        shapes.rect(280, gridY - 220, 206, 50);
+        shapes.rect(preparationLayout().rightButtonX, preparationLayout().buttonY,
+                preparationLayout().buttonWidth, preparationLayout().buttonHeight);
         shapes.end();
 
         batch.begin();
@@ -927,7 +945,8 @@ public class ShelterPrototype extends ApplicationAdapter {
             FindLayout.Position position = positions.get(i);
             drawItemIcon(item, position.x(), position.y(), position.width(), position.height());
         }
-        font.draw(batch, "Shop", GRID_X, gridY + 505);
+        font.getData().setScale(1.8f);
+        font.draw(batch, "Shop", GRID_X, preparationLayout().headerY);
         String label = inventoryMessage;
         if (selectedItem != null) {
             label = selectedItem.getDefinition().getName() + "  Quality: " + selectedItem.getQuality();
@@ -935,10 +954,17 @@ public class ShelterPrototype extends ApplicationAdapter {
         if (noWeapon && !session.getBackpack().hasWeapon()) {
             label = "Put a weapon in backpack";
         }
-        font.draw(batch, label, GRID_X, gridY + 470);
-        font.draw(batch, "Refresh " + session.getRefreshesRemaining(), 65, gridY - 186);
-        font.draw(batch, "Start battle", 285, gridY - 186);
+        font.draw(batch, label, GRID_X, preparationLayout().detailY);
+        drawPreparationButtonText("Refresh " + session.getRefreshesRemaining(), preparationLayout().leftButtonX);
+        drawPreparationButtonText("Start battle", preparationLayout().rightButtonX);
+        font.getData().setScale(1.5f);
         batch.end();
+    }
+
+    private void drawPreparationButtonText(String label, float x) {
+        labelLayout.setText(font, label);
+        font.draw(batch, labelLayout, x + (preparationLayout().buttonWidth - labelLayout.width) / 2,
+                preparationLayout().buttonY + (preparationLayout().buttonHeight + labelLayout.height) / 2);
     }
 
     private void drawBackpackIcons(float gridY) {
@@ -1042,7 +1068,7 @@ public class ShelterPrototype extends ApplicationAdapter {
             shapes.rect(54, middle - 150, 196, 60);
             shapes.rect(290, middle - 150, 196, 60);
         } else if (state == GameSession.State.PLAYING) {
-            shapes.rect(340, 184, 184, 64);
+            shapes.rect(340, 220, 184, 64);
         } else {
             shapes.rect(150, middle, 240, 64);
             if (state != GameSession.State.MENU) {
@@ -1066,7 +1092,7 @@ public class ShelterPrototype extends ApplicationAdapter {
             if (session.getAbilityCooldown() > 0) {
                 ability = "Pulse: " + (int) Math.ceil(session.getAbilityCooldown()) + "s";
             }
-            font.draw(batch, ability, 354, 226);
+            font.draw(batch, ability, 354, 262);
         } else {
             String title = "Shelter Prototype";
             String action = "Play";
@@ -1119,6 +1145,8 @@ public class ShelterPrototype extends ApplicationAdapter {
             worldHeight = Math.max(WORLD_HEIGHT, WORLD_WIDTH * (float) height / width);
         }
 
+        shopLayout = PreparationLayout.shop(worldHeight);
+        expansionLayout = PreparationLayout.expansion(worldHeight);
         viewport.setWorldSize(WORLD_WIDTH, worldHeight);
         viewport.update(width, height, true);
     }

@@ -23,6 +23,7 @@ public class Battle {
     private float shotY;
     private float shotRadius;
     private int kills;
+    private Float pistolRange;
 
     public Battle(Barricade barricade, float heroX, float heroY, float stopY) {
         this(barricade, heroX, heroY, stopY, null);
@@ -55,6 +56,18 @@ public class Battle {
 
     public List<ItemInstance> getActiveWeapons() {
         return Collections.unmodifiableList(weapons);
+    }
+
+    public void setSpawnY(float spawnY) {
+        pistolRange = CombatLayout.pistolRange(spawnY);
+    }
+
+    public float getRange(ItemInstance item) {
+        ItemDefinition definition = item.getDefinition();
+        if (pistolRange != null && "pistol".equals(definition.getId())) {
+            return pistolRange;
+        }
+        return definition.getRange();
     }
 
     public float getReloadInterval(ItemInstance item) {
@@ -148,7 +161,7 @@ public class Battle {
                 continue;
             }
             ItemDefinition definition = weapon.getDefinition();
-            float range = definition.getRange();
+            float range = getRange(weapon);
             Enemy target = null;
             for (Enemy enemy : enemies) {
                 float dx = enemy.getX() - heroX;

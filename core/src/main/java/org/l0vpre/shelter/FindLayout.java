@@ -7,9 +7,12 @@ public class FindLayout {
     public record Position(float x, float y, float width, float height, float cellSize,
                            int minRow, int minColumn) { }
 
-    public static List<Position> arrange(List<ItemInstance> items, float left, float bottom, float width) {
+    public static List<Position> arrange(List<ItemInstance> items, float left, float bottom, float width, float height) {
         List<Position> result = new ArrayList<>();
         int count = items.size();
+        if (count == 0) {
+            return result;
+        }
         int rows = count > 5 ? 2 : 1;
         int offset = 0;
         for (int row = 0; row < rows; row++) {
@@ -38,11 +41,11 @@ public class FindLayout {
                 totalWidth += widths[i];
                 maxHeight = Math.max(maxHeight, heights[i]);
             }
-            float cellSize = Math.min(20, Math.min((width - (rowCount - 1) * 12) / totalWidth,
-                    52f / maxHeight));
+            float cellSize = Math.min(112, Math.min((width - (rowCount - 1) * 12) / totalWidth,
+                    (height / rows - 12) / maxHeight));
             float rowWidth = totalWidth * cellSize + (rowCount - 1) * 12;
             float x = left + (width - rowWidth) / 2;
-            float centerY = rows == 1 ? bottom + 65 : bottom + (row == 0 ? 98 : 33);
+            float centerY = bottom + height * (rows - row - 0.5f) / rows;
             for (int i = 0; i < rowCount; i++) {
                 float itemWidth = widths[i] * cellSize;
                 float itemHeight = heights[i] * cellSize;

@@ -16,7 +16,7 @@ public class FindLayoutTest {
             for (int i = 0; i < count; i++) {
                 items.add(new ItemInstance(shape, 1));
             }
-            List<FindLayout.Position> positions = FindLayout.arrange(items, 54, 100, 432);
+            List<FindLayout.Position> positions = FindLayout.arrange(items, 54, 100, 432, 130);
             assertEquals(count, positions.size());
             int firstRow = Math.min(5, count);
             assertEquals(270, (positions.get(0).x()
@@ -28,6 +28,51 @@ public class FindLayoutTest {
             for (FindLayout.Position position : positions) {
                 assertTrue(position.x() >= 54 && position.x() + position.width() <= 486);
                 assertTrue(position.y() >= 100 && position.y() + position.height() <= 230);
+            }
+        }
+    }
+
+    @Test
+    public void layoutsFitAndSmallCollectionsAreLarger() {
+        ItemDefinition shape = new ItemDefinition("offset", Arrays.asList(
+                new Cell(1, 2), new Cell(2, 2), new Cell(2, 3)));
+        for (float height : new float[] {960, 1200}) {
+            PreparationLayout shop = PreparationLayout.shop(height);
+            PreparationLayout expansion = PreparationLayout.expansion(height);
+            assertTrue(shop.gridY + shop.gridSize < shop.detailY);
+            assertTrue(shop.findsY + shop.findsHeight < shop.gridY);
+            assertTrue(shop.buttonY + shop.buttonHeight < shop.findsY);
+            assertTrue(shop.rightButtonX + shop.buttonWidth <= 540);
+            assertTrue(expansion.buttonY + expansion.buttonHeight < expansion.gridY);
+            assertTrue(expansion.gridY + expansion.gridSize < expansion.detailY);
+            assertTrue(expansion.headerY < height - 76);
+            for (int count = 0; count <= 10; count++) {
+                List<ItemInstance> items = new ArrayList<>();
+                for (int i = 0; i < count; i++) {
+                    items.add(new ItemInstance(shape, 1));
+                }
+                List<FindLayout.Position> positions = FindLayout.arrange(items,
+                        shop.findsX, shop.findsY, shop.findsWidth, shop.findsHeight);
+                assertEquals(count, positions.size());
+                for (int i = 0; i < count; i++) {
+                    FindLayout.Position a = positions.get(i);
+                    assertTrue(a.x() >= shop.findsX - 0.01f);
+                    assertTrue(a.x() + a.width() <= shop.findsX + shop.findsWidth + 0.01f);
+                    assertTrue(a.y() >= shop.findsY - 0.01f);
+                    assertTrue(a.y() + a.height() <= shop.findsY + shop.findsHeight + 0.01f);
+                    assertEquals(1, a.minRow());
+                    assertEquals(2, a.minColumn());
+                    for (int j = 0; j < i; j++) {
+                        FindLayout.Position b = positions.get(j);
+                        assertTrue(a.x() >= b.x() + b.width() - 0.01f
+                                || b.x() >= a.x() + a.width() - 0.01f
+                                || a.y() >= b.y() + b.height() - 0.01f
+                                || b.y() >= a.y() + a.height() - 0.01f);
+                    }
+                }
+                if (count == 2) {
+                    assertTrue(positions.get(0).cellSize() > 20);
+                }
             }
         }
     }
