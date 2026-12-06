@@ -122,15 +122,28 @@ public class Inventory {
         if (source == null || (!containsInBackpack(source) && !finds.contains(source))) {
             return false;
         }
+        for (Cell cell : source.getDefinition().getCells()) {
+            if (!backpack.isOpen(row + cell.row(), column + cell.column())) {
+                return false;
+            }
+        }
+
         List<ItemInstance> targets = targetsAt(source, row, column);
-        if (targets.size() > 1) {
-            return false;
+        if (targets.size() == 1 && canMerge(source, targets.get(0))) {
+            return true;
         }
-        if (targets.size() == 1) {
-            return canMerge(source, targets.get(0));
+
+        int findsAfterDrop = finds.size() - (finds.contains(source) ? 1 : 0) + targets.size();
+        int weaponsAfterDrop = backpack.getWeaponCount();
+        if (finds.contains(source) && source.getDefinition().isWeapon()) {
+            weaponsAfterDrop++;
         }
-        return (containsInBackpack(source) || canAdd(source))
-                && backpack.canPlace(source, row, column);
+        for (ItemInstance target : targets) {
+            if (target.getDefinition().isWeapon()) {
+                weaponsAfterDrop--;
+            }
+        }
+        return findsAfterDrop <= 10 && weaponsAfterDrop <= MAX_WEAPONS;
     }
 
     private boolean canAdd(ItemInstance item) {
@@ -142,10 +155,17 @@ public class Inventory {
             return false;
         }
         List<ItemInstance> targets = targetsAt(source, row, column);
-        if (targets.size() == 1) {
+        if (targets.size() == 1 && canMerge(source, targets.get(0))) {
             return merge(source, targets.get(0));
         }
-        return toBackpack(source, row, column);
+        for (ItemInstance target : targets) {
+            backpack.remove(target);
+            finds.add(target);
+        }
+        if (finds.remove(source)) {
+            return backpack.place(source, row, column);
+        }
+        return backpack.move(source, row, column);
     }
 
     public boolean takeFind(ItemInstance item) {

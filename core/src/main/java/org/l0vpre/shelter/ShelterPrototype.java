@@ -250,7 +250,7 @@ public class ShelterPrototype extends ApplicationAdapter {
                                     && session.getBackpack().canPlace(selectedItem, anchor.row(), anchor.column())) {
                                 inventoryMessage = "Weapon limit: " + Inventory.MAX_WEAPONS;
                             } else {
-                                inventoryMessage = "No room in backpack";
+                                inventoryMessage = "No room or shop is full";
                             }
                         }
                     } else if (touch.x >= GRID_X && touch.x <= GRID_X + preparationLayout().findsWidth
@@ -1284,34 +1284,32 @@ public class ShelterPrototype extends ApplicationAdapter {
             if (!session.getInventory().canMerge(selectedItem, target)) {
                 continue;
             }
-            int minColumn = Integer.MAX_VALUE;
-            int maxColumn = Integer.MIN_VALUE;
+            float minimum = Float.POSITIVE_INFINITY;
+            float maximum = Float.NEGATIVE_INFINITY;
             for (Cell cell : target.getDefinition().getCells()) {
-                minColumn = Math.min(minColumn, cell.column());
-                maxColumn = Math.max(maxColumn, cell.column());
+                float x = GRID_X + (placement.column() + cell.column()) * CELL_SIZE + 2;
+                float y = gridY + (Backpack.SIZE - 1 - placement.row() - cell.row()) * CELL_SIZE + 2;
+                minimum = Math.min(minimum, x - y - (CELL_SIZE - 4));
+                maximum = Math.max(maximum, x - y + (CELL_SIZE - 4));
             }
-            float left = GRID_X + (placement.column() + minColumn) * CELL_SIZE;
-            float width = (maxColumn - minColumn + 1) * CELL_SIZE;
-            float center = left - 12 + (shimmerTime % 1.5f) / 1.5f * (width + 24);
+            float center = minimum - 12 + ShimmerGeometry.progress(shimmerTime) * (maximum - minimum + 24);
             for (Cell cell : target.getDefinition().getCells()) {
-                float cellLeft = GRID_X + (placement.column() + cell.column()) * CELL_SIZE + 2;
-                float cellRight = cellLeft + CELL_SIZE - 4;
-                float cellY = gridY + (Backpack.SIZE - 1 - placement.row() - cell.row()) * CELL_SIZE + 2;
-                drawShimmerBand(center - 12, center + 12, cellLeft, cellRight, cellY, 0.06f);
-                drawShimmerBand(center - 7, center + 7, cellLeft, cellRight, cellY, 0.12f);
-                drawShimmerBand(center - 3, center + 3, cellLeft, cellRight, cellY, 0.18f);
+                float x = GRID_X + (placement.column() + cell.column()) * CELL_SIZE + 2;
+                float y = gridY + (Backpack.SIZE - 1 - placement.row() - cell.row()) * CELL_SIZE + 2;
+                drawShimmerBand(x, y, center, 12, 0.06f);
+                drawShimmerBand(x, y, center, 7, 0.12f);
+                drawShimmerBand(x, y, center, 3, 0.18f);
             }
         }
         shapes.end();
         Gdx.gl.glDisable(GL20.GL_BLEND);
     }
 
-    private void drawShimmerBand(float left, float right, float cellLeft, float cellRight, float y, float alpha) {
-        float clippedLeft = Math.max(left, cellLeft);
-        float clippedRight = Math.min(right, cellRight);
-        if (clippedRight > clippedLeft) {
-            shapes.setColor(1, 1, 1, alpha);
-            shapes.rect(clippedLeft, y, clippedRight - clippedLeft, CELL_SIZE - 4);
+    private void drawShimmerBand(float x, float y, float center, float halfWidth, float alpha) {
+        float[] polygon = ShimmerGeometry.clip(x, y, CELL_SIZE - 4, center, halfWidth);
+        shapes.setColor(1, 1, 1, alpha);
+        for (int i = 2; i + 3 < polygon.length; i += 2) {
+            shapes.triangle(polygon[0], polygon[1], polygon[i], polygon[i + 1], polygon[i + 2], polygon[i + 3]);
         }
     }
 
