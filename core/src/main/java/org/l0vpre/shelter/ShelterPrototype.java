@@ -89,6 +89,7 @@ public class ShelterPrototype extends ApplicationAdapter {
     private float gestureX;
     private float gestureY;
     private boolean gestureFromFinds;
+    private float shimmerTime;
     private boolean dragged;
     private boolean moved;
     private String inventoryMessage = "";
@@ -450,29 +451,21 @@ public class ShelterPrototype extends ApplicationAdapter {
                 }
                 return true;
             }
-            if (touch.x >= 18 && touch.x <= 522) {
-                for (int i = 0; i < session.getTraitOffers().size(); i++) {
-                    float bottom = worldHeight - 278 - i * 132;
-                    if (touch.y >= bottom && touch.y <= bottom + 120) {
-                        session.selectTrait(i);
-                        return true;
-                    }
+            TraitChoiceLayout layout = new TraitChoiceLayout(worldHeight, session.getTraitOffers().size());
+            for (int i = 0; i < session.getTraitOffers().size(); i++) {
+                if (layout.offer(i).contains(touch.x, touch.y)) {
+                    session.selectTrait(i);
+                    return true;
                 }
             }
-            if (touch.y >= worldHeight - 810 && touch.y <= worldHeight - 750) {
-                if (touch.x >= 18 && touch.x <= 260) {
-                    inspectedItem = null;
-                    traitView = TraitView.INVENTORY;
-                } else if (touch.x >= 280 && touch.x <= 522) {
-                    traitScroll = 0;
-                    traitView = TraitView.OBTAINED;
-                }
-                return true;
-            }
-            if (touch.x >= 150 && touch.x <= 390
-                    && touch.y >= worldHeight - 882 && touch.y <= worldHeight - 822) {
+            if (layout.inventory.contains(touch.x, touch.y)) {
+                inspectedItem = null;
+                traitView = TraitView.INVENTORY;
+            } else if (layout.obtained.contains(touch.x, touch.y)) {
+                traitScroll = 0;
+                traitView = TraitView.OBTAINED;
+            } else if (layout.select.contains(touch.x, touch.y)) {
                 session.confirmTrait();
-                return true;
             }
             return true;
         }
@@ -589,6 +582,7 @@ public class ShelterPrototype extends ApplicationAdapter {
         gestureX = touch.x;
         gestureY = touch.y;
         gestureFromFinds = fromFinds;
+        shimmerTime = 0;
         dragged = false;
         moved = false;
         inventoryMessage = "";
@@ -676,6 +670,9 @@ public class ShelterPrototype extends ApplicationAdapter {
             skipNextDelta = false;
         }
 
+        if (isHoldingFind()) {
+            shimmerTime += delta;
+        }
         update(delta);
         draw();
     }
@@ -829,6 +826,7 @@ public class ShelterPrototype extends ApplicationAdapter {
         }
 
         if (session.getState() == GameSession.State.CHOOSING_TRAIT) {
+            drawTraitBackdrop();
             drawTraitChoice();
         } else if (session.getState() == GameSession.State.EXPANDING) {
             drawExpansion();
@@ -839,6 +837,22 @@ public class ShelterPrototype extends ApplicationAdapter {
         }
         drawTopMenu();
         drawSpeedButton();
+    }
+
+    private void drawTraitBackdrop() {
+        int screenWidth = Gdx.graphics.getWidth();
+        int screenHeight = Gdx.graphics.getHeight();
+        HdpiUtils.glViewport(0, 0, screenWidth, screenHeight);
+        shapes.setProjectionMatrix(screenProjection);
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        shapes.setColor(0, 0, 0, 0.18f);
+        shapes.rect(0, 0, screenWidth, screenHeight);
+        shapes.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
+        viewport.apply();
+        shapes.setProjectionMatrix(viewport.getCamera().combined);
     }
 
     private void drawSpeedButton() {
@@ -946,40 +960,49 @@ public class ShelterPrototype extends ApplicationAdapter {
             drawObtainedTraits();
             return;
         }
+        TraitChoiceLayout layout = new TraitChoiceLayout(worldHeight, session.getTraitOffers().size());
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         shapes.setColor(0.09f, 0.12f, 0.15f, 1f);
-        shapes.rect(8, worldHeight - 900, 524, 820);
+        shapes.rect(layout.panel.x(), layout.panel.y(), layout.panel.width(), layout.panel.height());
         for (int i = 0; i < session.getTraitOffers().size(); i++) {
-            float bottom = worldHeight - 278 - i * 132;
+            TraitChoiceLayout.Rect rect = layout.offer(i);
             setTraitColor(session.getTraitOffers().get(i).rarity());
-            shapes.rect(18, bottom, 504, 120);
+            shapes.rect(rect.x(), rect.y(), rect.width(), rect.height());
             if (session.getSelectedTrait() == i) {
                 shapes.setColor(0.30f, 0.50f, 0.39f, 1f);
             } else {
                 shapes.setColor(0.17f, 0.21f, 0.24f, 1f);
             }
-            shapes.rect(22, bottom + 4, 496, 112);
+            shapes.rect(rect.x() + 4, rect.y() + 4, rect.width() - 8, rect.height() - 8);
             setTraitColor(session.getTraitOffers().get(i).rarity());
-            shapes.rect(30, bottom + 30, 52, 60);
+            shapes.rect(rect.x() + 10, rect.y() + 22, 52, 60);
         }
-        traitButton(18, worldHeight - 810, 242);
-        traitButton(280, worldHeight - 810, 242);
-        traitButton(150, worldHeight - 882, 240);
+        for (TraitChoiceLayout.Rect button : new TraitChoiceLayout.Rect[]{layout.inventory, layout.obtained, layout.select}) {
+            shapes.setColor(0.20f, 0.26f, 0.30f, 1f);
+            shapes.rect(button.x(), button.y(), button.width(), button.height());
+        }
         shapes.end();
         batch.begin();
-        font.draw(batch, "Select Trait - Level " + session.getTraitLevel(), 18, worldHeight - 100);
+        font.draw(batch, "Select Trait - Level " + session.getTraitLevel(),
+                layout.panel.x() + 12, layout.panel.y() + layout.panel.height() - 18);
         for (int i = 0; i < session.getTraitOffers().size(); i++) {
             TraitOffer offer = session.getTraitOffers().get(i);
-            float bottom = worldHeight - 278 - i * 132;
+            TraitChoiceLayout.Rect rect = layout.offer(i);
             String description = offer.description().replace(" (minimum 20% of base)", "");
-            font.draw(batch, offer.title(), 94, bottom + 98, 414, Align.left, true);
-            font.draw(batch, description, 94, bottom + 51);
-            font.draw(batch, "Applies: " + offer.appliesTo(), 94, bottom + 26);
+            font.draw(batch, offer.title(), rect.x() + 76, rect.y() + 92, rect.width() - 86, Align.left, true);
+            font.draw(batch, description, rect.x() + 76, rect.y() + 54);
+            font.draw(batch, "Applies: " + offer.appliesTo(), rect.x() + 76, rect.y() + 32);
         }
-        traitButtonLabel("Inventory", 18, worldHeight - 810, 242);
-        traitButtonLabel("Trait Obtained", 280, worldHeight - 810, 242);
-        traitButtonLabel("Select", 150, worldHeight - 882, 240);
+        traitChoiceButtonLabel("Inventory", layout.inventory);
+        traitChoiceButtonLabel("Trait Obtained", layout.obtained);
+        traitChoiceButtonLabel("Select", layout.select);
         batch.end();
+    }
+
+    private void traitChoiceButtonLabel(String text, TraitChoiceLayout.Rect button) {
+        labelLayout.setText(font, text);
+        font.draw(batch, labelLayout, button.x() + (button.width() - labelLayout.width) / 2,
+                button.y() + (button.height() + labelLayout.height) / 2);
     }
 
     private void drawTraitInventory() {
@@ -1224,6 +1247,7 @@ public class ShelterPrototype extends ApplicationAdapter {
         drawPreparationButtonText("Start battle", preparationLayout().rightButtonX);
         font.getData().setScale(1.5f);
         batch.end();
+        drawMergeShimmer(gridY);
         if (selectedItem != null && backpackPreview) {
             shapes.begin(ShapeRenderer.ShapeType.Line);
             if (invalidMove) {
@@ -1240,6 +1264,54 @@ public class ShelterPrototype extends ApplicationAdapter {
                 }
             }
             shapes.end();
+        }
+    }
+
+    private boolean isHoldingFind() {
+        return session.getState() == GameSession.State.PREPARING && gesturePointer >= 0
+                && gestureFromFinds && selectedItem != null;
+    }
+
+    private void drawMergeShimmer(float gridY) {
+        if (!isHoldingFind()) {
+            return;
+        }
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        for (Placement placement : session.getBackpack().getPlacements()) {
+            ItemInstance target = placement.item();
+            if (!session.getInventory().canMerge(selectedItem, target)) {
+                continue;
+            }
+            int minColumn = Integer.MAX_VALUE;
+            int maxColumn = Integer.MIN_VALUE;
+            for (Cell cell : target.getDefinition().getCells()) {
+                minColumn = Math.min(minColumn, cell.column());
+                maxColumn = Math.max(maxColumn, cell.column());
+            }
+            float left = GRID_X + (placement.column() + minColumn) * CELL_SIZE;
+            float width = (maxColumn - minColumn + 1) * CELL_SIZE;
+            float center = left - 12 + (shimmerTime % 1.5f) / 1.5f * (width + 24);
+            for (Cell cell : target.getDefinition().getCells()) {
+                float cellLeft = GRID_X + (placement.column() + cell.column()) * CELL_SIZE + 2;
+                float cellRight = cellLeft + CELL_SIZE - 4;
+                float cellY = gridY + (Backpack.SIZE - 1 - placement.row() - cell.row()) * CELL_SIZE + 2;
+                drawShimmerBand(center - 12, center + 12, cellLeft, cellRight, cellY, 0.06f);
+                drawShimmerBand(center - 7, center + 7, cellLeft, cellRight, cellY, 0.12f);
+                drawShimmerBand(center - 3, center + 3, cellLeft, cellRight, cellY, 0.18f);
+            }
+        }
+        shapes.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
+    }
+
+    private void drawShimmerBand(float left, float right, float cellLeft, float cellRight, float y, float alpha) {
+        float clippedLeft = Math.max(left, cellLeft);
+        float clippedRight = Math.min(right, cellRight);
+        if (clippedRight > clippedLeft) {
+            shapes.setColor(1, 1, 1, alpha);
+            shapes.rect(clippedLeft, y, clippedRight - clippedLeft, CELL_SIZE - 4);
         }
     }
 
