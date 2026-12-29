@@ -1,0 +1,46 @@
+@startuml
+' Снимок исходного кода: 07.12.2026, пакет org.l0vpre.shelter
+' Роли control/entity аналитические, не Java-аннотации.
+' Показан фрагмент подсистемы инвентаря; контекстные классы вынесены в отдельные схемы.
+skinparam backgroundColor white
+skinparam classBackgroundColor white
+skinparam classBorderColor #333333
+skinparam classFontName DejaVu Sans
+skinparam classFontSize 18
+skinparam linetype ortho
+hide empty members
+class GameSession <<control>> {
+    - state: State
+    + startWave(): boolean
+}
+class Inventory <<control>> {
+    - backpack: Backpack
+    + getFinds(): List<ItemInstance>
+}
+class Backpack <<entity>> {
+    - open: boolean[][]
+    + getWeaponCount(): int
+}
+class Placement <<record>> {
+    + item(): ItemInstance
+    + row(): int
+    + column(): int
+}
+class ItemInstance <<entity>> {
+    - quality: int
+    - definition: ItemDefinition
+}
+class ItemDefinition <<entity>> {
+    - attack: AttackBehavior
+}
+interface AttackBehavior {
+    + attack(target: Enemy, enemies: List<Enemy>, damage: float, originX: float, originY: float, range: float): void
+}
+GameSession "1" --> "0..1" Inventory : inventory
+Inventory "1" *-- "1" Backpack : backpack
+Backpack "1" *-- "0..*" Placement : placements
+Placement "1" --> "1" ItemInstance : item
+Inventory "1" --> "0..10" ItemInstance : finds
+ItemInstance "0..*" --> "1" ItemDefinition : definition
+ItemDefinition "0..*" --> "0..1" AttackBehavior : attack
+@enduml

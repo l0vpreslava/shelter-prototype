@@ -8,15 +8,15 @@ public class PrototypeWavesTest {
     @Test
     public void planPreservesFirstWaveAndGrowsToBoundedFinalWave() {
         WaveDefinition first = PrototypeWaves.forWave(1);
-        assertEquals(new WaveDefinition(4, 15, 12, 0.8f, false), first);
+        assertEquals(new WaveDefinition(4, 120, 96, 0.8f, false), first);
         assertEquals(5, PrototypeWaves.forWave(2).enemyCount());
         WaveDefinition third = PrototypeWaves.forWave(3);
         assertEquals(6, third.enemyCount());
         assertTrue(third.rangedEnabled());
         WaveDefinition last = PrototypeWaves.forWave(99);
         assertEquals(24, last.enemyCount());
-        assertEquals(47, last.meleeHp());
-        assertEquals(44, last.rangedHp());
+        assertEquals(4961, last.meleeHp());
+        assertEquals(3969, last.rangedHp());
         assertEquals(0.31f, last.spawnInterval(), 0.0001f);
         assertThrows(IllegalArgumentException.class, () -> PrototypeWaves.forWave(0));
         assertThrows(IllegalArgumentException.class, () -> PrototypeWaves.forWave(100));
@@ -42,7 +42,7 @@ public class PrototypeWavesTest {
         assertEquals(1, battle.getEnemies().stream().filter(e -> e instanceof RangedEnemy).count());
         assertFalse(wave.isComplete());
         for (Enemy enemy : battle.getEnemies()) {
-            enemy.takeDamage(1000);
+            enemy.takeDamage(100000);
         }
         wave.update(0.1f, 864);
         assertTrue(wave.isComplete());
@@ -64,7 +64,7 @@ public class PrototypeWavesTest {
         session.update(8, 864);
         assertEquals(0, session.getWave().getRemainingSpawns());
         for (Enemy enemy : session.getBattle().getEnemies()) {
-            enemy.takeDamage(1000);
+            enemy.takeDamage(100000);
         }
         session.update(0.1f, 864);
         assertEquals(GameSession.State.VICTORY, session.getState());

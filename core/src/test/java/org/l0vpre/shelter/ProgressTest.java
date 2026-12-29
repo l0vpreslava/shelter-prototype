@@ -11,21 +11,21 @@ public class ProgressTest {
         ItemInstance grenade = new ItemInstance(Weapons.grenade(), 1);
         assertTrue(inventory.addFind(grenade));
         assertTrue(inventory.toBackpack(grenade, 4, 3));
-        Battle battle = new Battle(new Barricade(100), 270, 210, 304, progress);
+        Battle battle = new Battle(new Barricade(100), 270, 210, 304, progress, TestFixtures.noCrit());
         battle.setWeapons(inventory.getBackpack());
         battle.addEnemy(new MeleeEnemy(270, 400, 6, 0));
         battle.addEnemy(new MeleeEnemy(290, 420, 9, 0));
         battle.update(0.1f);
         assertEquals(2, battle.getKills());
-        assertEquals(2, progress.getLevel());
-        assertEquals(10, progress.getGold());
+        assertEquals(1, progress.getLevel());
+        assertEquals(100, progress.getGold());
         battle.addEnemy(new MeleeEnemy(900, 600, 15, 0));
         battle.pulse();
         battle.pulse();
         battle.update(0.1f);
         assertEquals(3, battle.getKills());
-        assertEquals(15, progress.getGold());
-        assertEquals(10, progress.getXp(), 0.0001);
+        assertEquals(150, progress.getGold());
+        assertEquals(30, progress.getXp(), 0.0001);
     }
 
     @Test
@@ -34,16 +34,18 @@ public class ProgressTest {
         progress.applyTrait(new TraitOffer(TraitType.XP_GAIN, TraitRarity.PURPLE));
         progress.rewardKill();
         assertEquals(10.7, progress.getXp(), 0.0001);
-        progress.rewardKill();
+        for (int i = 0; i < 5; i++) {
+            progress.rewardKill();
+        }
         assertEquals(2, progress.getLevel());
-        assertEquals(1.4, progress.getXp(), 0.0001);
-        for (int i = 0; i < 100; i++) {
+        assertEquals(4.2, progress.getXp(), 0.0001);
+        for (int i = 0; i < 800; i++) {
             progress.rewardKill();
         }
         assertEquals(30, progress.getLevel());
         int gold = progress.getGold();
         progress.rewardKill();
-        assertEquals(gold + 5, progress.getGold());
+        assertEquals(gold + 50, progress.getGold());
         assertEquals(30, progress.getLevel());
     }
 
@@ -55,8 +57,8 @@ public class ProgressTest {
         progress.applyTrait(new TraitOffer(TraitType.AREA_DAMAGE, TraitRarity.BLUE));
         assertEquals(1.1f, progress.damageMultiplier(AttackCategory.NORMAL), 0.0001f);
         assertEquals(1.05f, progress.damageMultiplier(AttackCategory.AREA), 0.0001f);
-        assertEquals(6, Weapons.pistol().getDamage(), 0);
-        assertEquals(9, Weapons.grenade().getDamage(), 0);
+        assertEquals(160, Weapons.pistol().getDamage(), 0);
+        assertEquals(150, Weapons.grenade().getDamage(), 0);
     }
 
     @Test
@@ -68,27 +70,27 @@ public class ProgressTest {
         progress.applyTrait(new TraitOffer(TraitType.AREA_DAMAGE, TraitRarity.BLUE));
 
         Inventory pistolInventory = TestFixtures.inventory();
-        Battle pistolBattle = new Battle(new Barricade(100), 270, 210, 304, progress);
+        Battle pistolBattle = new Battle(new Barricade(100), 270, 210, 304, progress, TestFixtures.noCrit());
         pistolBattle.setWeapons(pistolInventory.getBackpack());
-        Enemy pistolTarget = new MeleeEnemy(270, 400, 100, 0);
+        Enemy pistolTarget = new MeleeEnemy(270, 400, 2000, 0);
         pistolBattle.addEnemy(pistolTarget);
         pistolBattle.update(0.1f);
-        pistolBattle.update(1);
-        pistolBattle.update(1);
-        assertEquals(81, pistolTarget.getHp());
+        pistolBattle.update(3.5f);
+        pistolBattle.update(3.5f);
+        assertEquals(1472, pistolTarget.getHp());
 
         Inventory grenadeInventory = TestFixtures.inventory();
         assertTrue(grenadeInventory.leaveHere(grenadeInventory.getBackpack().itemAt(3, 3)));
         ItemInstance grenade = new ItemInstance(Weapons.grenade(), 1);
         assertTrue(grenadeInventory.addFind(grenade));
         assertTrue(grenadeInventory.toBackpack(grenade, 3, 3));
-        Battle grenadeBattle = new Battle(new Barricade(100), 270, 210, 304, progress);
+        Battle grenadeBattle = new Battle(new Barricade(100), 270, 210, 304, progress, TestFixtures.noCrit());
         grenadeBattle.setWeapons(grenadeInventory.getBackpack());
-        Enemy grenadeTarget = new MeleeEnemy(270, 400, 100, 0);
+        Enemy grenadeTarget = new MeleeEnemy(270, 400, 2000, 0);
         grenadeBattle.addEnemy(grenadeTarget);
         grenadeBattle.update(0.1f);
-        grenadeBattle.update(3);
-        assertEquals(81, grenadeTarget.getHp());
+        grenadeBattle.update(4);
+        assertEquals(1670, grenadeTarget.getHp());
     }
 
     @Test
@@ -105,14 +107,14 @@ public class ProgressTest {
             ItemInstance item = new ItemInstance(definition, 2);
             assertTrue(inventory.addFind(item));
             assertTrue(inventory.toBackpack(item, 3, 3));
-            Battle battle = new Battle(new Barricade(100), 270, 210, 304, progress);
+            Battle battle = new Battle(new Barricade(100), 270, 210, 304, progress, TestFixtures.noCrit());
             battle.setWeapons(inventory.getBackpack());
-            Enemy enemy = new MeleeEnemy(270, 400, 100, 0);
+            Enemy enemy = new MeleeEnemy(270, 400, 2000, 0);
             battle.addEnemy(enemy);
             battle.update(0.1f);
             battle.update(definition.getInterval());
-            assertEquals(type == 0 ? 81 : 71, enemy.getHp());
-            assertEquals(type == 0 ? 6 : 9, definition.getDamage(), 0);
+            assertEquals(type == 0 ? 1538 : 1615, enemy.getHp());
+            assertEquals(type == 0 ? 160 : 150, definition.getDamage(), 0);
         }
     }
 
@@ -125,6 +127,9 @@ public class ProgressTest {
         session.update(0.1f, 864);
         session.getBattle().addEnemy(new MeleeEnemy(900, 600, 15, 0));
         session.getBattle().addEnemy(new MeleeEnemy(901, 600, 15, 0));
+        for (int i = 0; i < 4; i++) {
+            session.getProgress().rewardKill();
+        }
         assertTrue(session.useAbility());
         assertEquals(GameSession.State.CHOOSING_TRAIT, session.getState());
         int remaining = session.getWave().getRemainingSpawns();
@@ -144,7 +149,7 @@ public class ProgressTest {
         TestFixtures.confirmExpansion(session);
         assertTrue(session.startWave());
         session.getBattle().addEnemy(new MeleeEnemy(900, 600, 15, 0));
-        session.getBarricade().takeDamage(100);
+        session.getBarricade().takeDamage(1000);
         assertFalse(session.useAbility());
         assertEquals(GameSession.State.GAME_OVER, session.getState());
         assertEquals(0, session.getBattle().getKills());
@@ -162,11 +167,14 @@ public class ProgressTest {
         for (int i = 0; i < 4; i++) {
             session.getBattle().addEnemy(new MeleeEnemy(900 + i, 700, 15, 0));
         }
+        for (int i = 0; i < 20; i++) {
+            session.getProgress().rewardKill();
+        }
         assertTrue(session.useAbility());
         assertEquals(8, session.getBattle().getKills());
-        assertEquals(5, session.getProgress().getLevel());
+        assertEquals(4, session.getProgress().getLevel());
         assertEquals(1, session.getCompletedWaves());
-        for (int level = 2; level <= 5; level++) {
+        for (int level = 2; level <= 4; level++) {
             assertEquals(GameSession.State.CHOOSING_TRAIT, session.getState());
             assertEquals(level, session.getTraitLevel());
             assertFalse(session.confirmTrait());
@@ -179,7 +187,7 @@ public class ProgressTest {
         }
         assertEquals(GameSession.State.PREPARING, session.getState());
         assertEquals(1, session.getCompletedWaves());
-        assertEquals(4, session.getProgress().getTraitCount(TraitType.NORMAL_DAMAGE)
+        assertEquals(3, session.getProgress().getTraitCount(TraitType.NORMAL_DAMAGE)
                 + session.getProgress().getTraitCount(TraitType.AREA_DAMAGE)
                 + session.getProgress().getTraitCount(TraitType.XP_GAIN)
                 + session.getProgress().getTraitCount(TraitType.RELOAD)

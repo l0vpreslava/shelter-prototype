@@ -10,6 +10,7 @@ public class RunProgress {
     private int level = 1;
     private double xp;
     private int gold;
+    private int goldSpent;
     private int normalTraits;
     private int areaTraits;
     private int xpTraits;
@@ -26,6 +27,11 @@ public class RunProgress {
     private double pierceReloadBonus;
     private final ArrayDeque<Integer> pendingLevels = new ArrayDeque<>();
     private final Map<TraitOffer, Integer> obtainedTraits = new LinkedHashMap<>();
+    private GameEventSink eventSink = GameEventSink.NONE;
+
+    public void setEventSink(GameEventSink sink) {
+        eventSink = GameEventSink.safe(sink);
+    }
 
     public int getLevel() {
         return level;
@@ -37,6 +43,23 @@ public class RunProgress {
 
     public int getGold() {
         return gold;
+    }
+
+    public int getGoldSpent() {
+        return goldSpent;
+    }
+
+    public int getGoldEarned() {
+        return gold + goldSpent;
+    }
+
+    public boolean spendGold(int amount) {
+        if (amount < 0 || amount > gold) {
+            return false;
+        }
+        gold -= amount;
+        goldSpent += amount;
+        return true;
     }
 
     public List<ObtainedTrait> getObtainedTraits() {
@@ -77,15 +100,20 @@ public class RunProgress {
     }
 
     public void rewardKill() {
-        gold += PrototypeBalance.GOLD_PER_KILL;
+        rewardKill(0, 0);
+    }
+
+    public void rewardKill(float goldBonus, float xpGainBonus) {
+        gold += Math.round(PrototypeBalance.GOLD_PER_KILL * (1 + goldBonus));
         if (level >= PrototypeBalance.MAX_LEVEL) {
             return;
         }
-        xp += PrototypeBalance.XP_PER_KILL * (1 + xpBonus);
-        while (xp >= PrototypeBalance.XP_PER_LEVEL && level < PrototypeBalance.MAX_LEVEL) {
-            xp -= PrototypeBalance.XP_PER_LEVEL;
+        xp += PrototypeBalance.XP_PER_KILL * (1 + xpBonus + xpGainBonus);
+        while (level < PrototypeBalance.MAX_LEVEL && xp >= PrototypeBalance.requiredXp(level)) {
+            xp -= PrototypeBalance.requiredXp(level);
             level++;
             pendingLevels.addLast(level);
+            eventSink.emit(GameEvent.of(GameEvent.Type.LEVEL_UP, "", level));
         }
         if (level == PrototypeBalance.MAX_LEVEL) {
             xp = 0;

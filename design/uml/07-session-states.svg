@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1550" viewBox="0 0 2000 1550">
+<rect width="100%" height="100%" fill="white"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#26333d"/></marker></defs>
+<g font-family="Arial, sans-serif" fill="#192630" stroke="#26333d" stroke-width="2">
+<text x="1000.0" y="42" font-size="24" text-anchor="middle" stroke="none" font-weight="bold">07 · Состояния игрового сеанса GameSession</text>
+<circle cx="110" cy="200" r="12" fill="#26333d"/>
+<rect x="165" y="155" width="250" height="90" rx="5" fill="#f4f7f8"/>
+<text x="290.0" y="206.0" font-size="18" text-anchor="middle" stroke="none">MENU</text>
+<path d="M 122 200 L 165 200" fill="none" marker-end="url(#arrow)"/>
+<rect x="540" y="100" width="1380" height="920" rx="18" fill="#ffffff"/>
+<text x="565" y="135" font-size="18" text-anchor="start" stroke="none" font-weight="bold">Активные фазы</text>
+<rect x="610" y="190" width="280" height="90" rx="5" fill="#f4f7f8"/>
+<text x="750.0" y="241.0" font-size="18" text-anchor="middle" stroke="none">EXPANDING</text>
+<rect x="1070" y="190" width="280" height="90" rx="5" fill="#f4f7f8"/>
+<text x="1210.0" y="241.0" font-size="18" text-anchor="middle" stroke="none">PREPARING</text>
+<rect x="1530" y="190" width="280" height="90" rx="5" fill="#f4f7f8"/>
+<text x="1670.0" y="241.0" font-size="18" text-anchor="middle" stroke="none">PLAYING</text>
+<path d="M 415 200 L 610 235" fill="none" marker-end="url(#arrow)"/>
+<text x="455" y="190" font-size="16" text-anchor="start" stroke="none">start()</text>
+<path d="M 890 235 L 1070 235" fill="none" marker-end="url(#arrow)"/>
+<text x="902" y="220" font-size="16" text-anchor="start" stroke="none">confirmExpansion()</text>
+<path d="M 1350 235 L 1530 235" fill="none" marker-end="url(#arrow)"/>
+<text x="1380" y="220" font-size="16" text-anchor="start" stroke="none">startWave()</text>
+<path d="M 1600 280 L 1600 340 L 1320 340 L 1320 280" fill="none" marker-end="url(#arrow)"/>
+<text x="1350" y="335" font-size="16" text-anchor="start" stroke="none">волна завершена; снабжение</text>
+<path d="M 1550 280 L 1550 380 L 820 380 L 820 280" fill="none" marker-end="url(#arrow)"/>
+<text x="850" y="375" font-size="16" text-anchor="start" stroke="none">волна завершена; расширение</text>
+<rect x="1500" y="470" width="340" height="90" rx="5" fill="#f4f7f8"/>
+<text x="1670.0" y="521.0" font-size="18" text-anchor="middle" stroke="none">CHOOSING_TRAIT</text>
+<path d="M 1670 280 L 1670 470" fill="none" marker-end="url(#arrow)"/>
+<text x="1690" y="375" font-size="16" text-anchor="start" stroke="none">уровень получен</text>
+<path d="M 1500 495 L 1210 495 L 1210 280" fill="none" marker-end="url(#arrow)"/>
+<text x="1240" y="480" font-size="16" text-anchor="start" stroke="none">confirmTrait(): снабжение</text>
+<path d="M 1500 530 L 750 530 L 750 280" fill="none" marker-end="url(#arrow)"/>
+<text x="800" y="515" font-size="16" text-anchor="start" stroke="none">confirmTrait(): расширение</text>
+<path d="M 1840 500 L 1880 500 L 1880 320 L 1740 320 L 1740 280" fill="none" marker-end="url(#arrow)"/>
+<text x="1660" y="315" font-size="16" text-anchor="start" stroke="none">бой продолжается</text>
+<path d="M 1620 560 L 1620 620 L 1510 620 L 1510 560" fill="none" marker-end="url(#arrow)"/>
+<text x="1520" y="650" font-size="16" text-anchor="start" stroke="none">ещё уровень</text>
+<circle cx="680" cy="800" r="27" fill="white"/>
+<text x="680" y="807" font-size="18" text-anchor="middle" stroke="none" font-weight="bold">H*</text>
+<text x="725" y="807" font-size="17" text-anchor="start" stroke="none">сохранённая фаза</text>
+<rect x="220" y="650" width="260" height="100" rx="5" fill="#f4f7f8"/>
+<text x="350.0" y="694.0" font-size="18" text-anchor="middle" stroke="none">PAUSED</text>
+<text x="350.0" y="718.0" font-size="18" text-anchor="middle" stroke="none">pausedFromState</text>
+<path d="M 540 700 L 480 700" fill="none" marker-end="url(#arrow)"/>
+<text x="345" y="630" font-size="16" text-anchor="start" stroke="none">pause()</text>
+<path d="M 480 810 L 600 810 L 600 800 L 650 800" fill="none" marker-end="url(#arrow)"/>
+<text x="495" y="795" font-size="16" text-anchor="start" stroke="none">resume()</text>
+<path d="M 220 700 L 130 700 L 130 245 L 165 220" fill="none" marker-end="url(#arrow)"/>
+<text x="140" y="470" font-size="16" text-anchor="start" stroke="none">menu()</text>
+<rect x="690" y="1180" width="260" height="90" rx="5" fill="#f4f7f8"/>
+<text x="820.0" y="1231.0" font-size="18" text-anchor="middle" stroke="none">GAME_OVER</text>
+<rect x="1430" y="1180" width="260" height="90" rx="5" fill="#f4f7f8"/>
+<text x="1560.0" y="1231.0" font-size="18" text-anchor="middle" stroke="none">VICTORY</text>
+<path d="M 1570 1020 L 1570 1180" fill="none" marker-end="url(#arrow)"/>
+<text x="1460" y="1115" font-size="16" text-anchor="start" stroke="none">[PLAYING и последняя волна]</text>
+<path d="M 850 1020 L 820 1180" fill="none" marker-end="url(#arrow)"/>
+<text x="550" y="1115" font-size="16" text-anchor="start" stroke="none">[PLAYING и battle.isGameOver()]</text>
+<path d="M 690 1225 L 650 1225 L 650 1295 L 95 1295 L 95 245 L 165 210" fill="none" marker-end="url(#arrow)"/>
+<path d="M 1430 1250 L 1380 1250 L 1380 1320 L 70 1320 L 70 230 L 165 210" fill="none" marker-end="url(#arrow)"/>
+<text x="105" y="1180" font-size="16" text-anchor="start" stroke="none">menu()</text>
+<path d="M 950 1220 L 1030 1220 L 1030 1060 L 570 1060 L 570 250 L 610 250" fill="none" marker-end="url(#arrow)"/>
+<path d="M 1430 1200 L 1320 1200 L 1320 1090 L 590 1090 L 590 265 L 610 265" fill="none" marker-end="url(#arrow)"/>
+<text x="1040" y="1200" font-size="16" text-anchor="start" stroke="none">start() / Retry</text>
+<rect x="350" y="1340" width="1320" height="130" rx="5" fill="#fff"/>
+<text x="1010.0" y="1387.0" font-size="18" text-anchor="middle" stroke="none">При завершении волны: сначала ожидающие Select Trait;</text>
+<text x="1010.0" y="1411.0" font-size="18" text-anchor="middle" stroke="none">затем расширение перед следующей волной или сразу снабжение.</text>
+<text x="1010.0" y="1435.0" font-size="18" text-anchor="middle" stroke="none">Поражение проверяется раньше победы и очереди улучшений.</text>
+</g></svg>

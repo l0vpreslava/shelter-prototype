@@ -13,6 +13,10 @@ public class TraitGenerator {
     }
 
     public List<TraitOffer> generate(int count) {
+        return generate(count, 1);
+    }
+
+    public List<TraitOffer> generate(int count, int wave) {
         List<TraitOffer> pool = new ArrayList<>();
         for (TraitType type : TraitType.values()) {
             for (TraitRarity rarity : TraitRarity.values()) {
@@ -26,11 +30,11 @@ public class TraitGenerator {
         while (offers.size() < count) {
             int totalWeight = 0;
             for (TraitOffer offer : pool) {
-                totalWeight += weight(offer.rarity());
+                totalWeight += PrototypeBalance.traitRarityWeight(offer.rarity(), wave);
             }
             int choice = random.nextInt(totalWeight);
             for (int i = 0; i < pool.size(); i++) {
-                choice -= weight(pool.get(i).rarity());
+                choice -= PrototypeBalance.traitRarityWeight(pool.get(i).rarity(), wave);
                 if (choice < 0) {
                     offers.add(pool.remove(i));
                     break;
@@ -40,16 +44,4 @@ public class TraitGenerator {
         return Collections.unmodifiableList(offers);
     }
 
-    private int weight(TraitRarity rarity) {
-        switch (rarity) {
-            case BLUE:
-                return PrototypeBalance.TRAIT_WEIGHT_BLUE;
-            case PURPLE:
-                return PrototypeBalance.TRAIT_WEIGHT_PURPLE;
-            case GOLD:
-                return PrototypeBalance.TRAIT_WEIGHT_GOLD;
-            default:
-                throw new IllegalStateException("Unknown rarity");
-        }
-    }
 }

@@ -14,11 +14,15 @@ public class SupplyTest {
         assertTrue(session.getBattle().getEnemies().isEmpty());
         assertEquals(3, session.getInventory().getFinds().size());
         ItemInstance item = session.getInventory().getFinds().get(0);
-        session.getBackpack().openCell(6, 4);
-        assertTrue(session.getInventory().toBackpack(item, 4, 3));
+        for (int row = 0; row < Backpack.SIZE; row++) {
+            for (int column = 0; column < Backpack.SIZE; column++) {
+                session.getBackpack().openCell(row, column);
+            }
+        }
+        assertTrue(session.getInventory().autoPlace(item));
         assertTrue(session.startWave());
         assertTrue(session.getInventory().getFinds().isEmpty());
-        assertSame(item, session.getBackpack().itemAt(4, 3));
+        assertTrue(session.getBackpack().getPlacements().stream().anyMatch(placement -> placement.item() == item));
     }
 
     @Test
@@ -49,7 +53,7 @@ public class SupplyTest {
         assertEquals(GameSession.State.PREPARING, session.getState());
         assertSame(oldBattle, session.getBattle());
         assertSame(oldInventory, session.getInventory());
-        assertEquals(90, session.getBarricade().getHp());
+        assertEquals(990, session.getBarricade().getHp());
         assertEquals(4, session.getBattle().getKills());
         assertEquals(15, session.getAbilityCooldown(), 0);
         assertTrue(session.startWave());

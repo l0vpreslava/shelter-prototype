@@ -1,0 +1,30 @@
+@startuml
+left to right direction
+skinparam backgroundColor white
+skinparam defaultFontName SansSerif
+node "Рабочий компьютер" as pc {
+ node "JVM 17 + LWJGL3" {
+  artifact "Lwjgl3Launcher\nShelterPrototype + core" as desktopApp
+  artifact "PNG + JSON" as desktopAssets
+ }
+ artifact "Preferences\nRecordStore" <<local storage>> as desktopPrefs
+ node "Только desktop dev (--dev)" {
+  artifact "DesktopDevPrototype" as watcher
+  artifact "Aseprite + исходники" as ase
+ }
+}
+node "Устройство Android" as phone {
+ node "Android + libGDX backend" {
+  artifact "AndroidLauncher\nShelterPrototype + core" as androidApp
+  artifact "PNG + JSON в приложении" as androidAssets
+ }
+ artifact "Preferences\nRecordStore" <<local storage>> as androidPrefs
+}
+desktopApp --> desktopAssets
+desktopApp --> desktopPrefs
+watcher --> ase
+androidApp --> androidAssets
+androidApp --> androidPrefs
+note bottom of androidPrefs : Локальное хранение, не СУБД
+note bottom of desktopPrefs : Локальное хранение, не СУБД
+@enduml

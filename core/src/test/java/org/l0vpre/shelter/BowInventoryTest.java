@@ -63,7 +63,7 @@ public class BowInventoryTest {
             private int weapon;
             @Override
             public int nextInt(int bound) {
-                if (bound == 3) {
+                if (bound == 17) {
                     return weapon++;
                 }
                 return 0;
@@ -71,7 +71,7 @@ public class BowInventoryTest {
         };
         Inventory inventory = new Inventory();
         new SupplyController(random).addFinds(inventory);
-        assertEquals(Arrays.asList("pistol", "grenade", "bow"), Arrays.asList(
+        assertEquals(Arrays.asList("pistol", "machinegun", "bow"), Arrays.asList(
                 inventory.getFinds().get(0).getDefinition().getId(),
                 inventory.getFinds().get(1).getDefinition().getId(),
                 inventory.getFinds().get(2).getDefinition().getId()));

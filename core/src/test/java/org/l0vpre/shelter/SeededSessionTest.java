@@ -31,6 +31,10 @@ public class SeededSessionTest {
         assertTrue(b.startWave());
         a.update(2.5f, CombatLayout.spawnY(960));
         b.update(2.5f, CombatLayout.spawnY(960));
+        for (int i = 0; i < 2; i++) {
+            a.getProgress().rewardKill();
+            b.getProgress().rewardKill();
+        }
         assertTrue(a.useAbility());
         assertTrue(b.useAbility());
         assertEquals(GameSession.State.CHOOSING_TRAIT, a.getState());

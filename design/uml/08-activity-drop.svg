@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1660" height="1490" viewBox="0 0 1660 1490">
+<rect width="100%" height="100%" fill="white"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#26333d"/></marker></defs>
+<g font-family="Arial, sans-serif" fill="#192630" stroke="#26333d" stroke-width="2">
+<text x="830.0" y="42" font-size="24" text-anchor="middle" stroke="none" font-weight="bold">08 · Перетаскивание предмета в рюкзак</text>
+<circle cx="780" cy="90" r="12" fill="#26333d"/>
+<path d="M 780 102 L 780 135" fill="none" marker-end="url(#arrow)"/>
+<rect x="570" y="135" width="420" height="60" rx="5" fill="#f4f7f8"/>
+<text x="780.0" y="171.0" font-size="18" text-anchor="middle" stroke="none">Inventory.drop(source, row, column)</text>
+<path d="M 780 195 L 780 230" fill="none" marker-end="url(#arrow)"/>
+<path d="M 780.0 230 L 1010 280.0 L 780.0 330 L 550 280.0 Z" fill="#f4f7f8"/>
+<text x="780.0" y="286.0" font-size="17" text-anchor="middle" stroke="none">source принадлежит Inventory?</text>
+<text x="795" y="352" font-size="16" text-anchor="start" stroke="none">да</text>
+<path d="M 1010 280 L 1370 280 L 1370 1210" fill="none" marker-end="url(#arrow)"/>
+<text x="1050" y="270" font-size="16" text-anchor="start" stroke="none">нет</text>
+<path d="M 780 330 L 780 375" fill="none" marker-end="url(#arrow)"/>
+<rect x="480" y="375" width="600" height="80" rx="5" fill="#f4f7f8"/>
+<text x="780.0" y="409.0" font-size="18" text-anchor="middle" stroke="none">Для каждой занятой клетки формы:</text>
+<text x="780.0" y="433.0" font-size="18" text-anchor="middle" stroke="none">Backpack.isOpen() проверяет границы и открытость</text>
+<path d="M 780 455 L 780 490" fill="none" marker-end="url(#arrow)"/>
+<path d="M 780.0 490 L 995 540.0 L 780.0 590 L 565 540.0 Z" fill="#f4f7f8"/>
+<text x="780.0" y="546.0" font-size="17" text-anchor="middle" stroke="none">Все клетки доступны?</text>
+<path d="M 995 540 L 1370 540" fill="none"/>
+<text x="1025" y="530" font-size="16" text-anchor="start" stroke="none">нет</text>
+<text x="795" y="612" font-size="16" text-anchor="start" stroke="none">да</text>
+<path d="M 780 590 L 780 635" fill="none" marker-end="url(#arrow)"/>
+<rect x="480" y="635" width="600" height="70" rx="5" fill="#f4f7f8"/>
+<text x="780.0" y="676.0" font-size="18" text-anchor="middle" stroke="none">targetsAt(): уникальные пересекаемые предметы</text>
+<path d="M 780 705 L 780 740" fill="none" marker-end="url(#arrow)"/>
+<path d="M 780.0 740 L 1030 795.0 L 780.0 850 L 530 795.0 Z" fill="#f4f7f8"/>
+<text x="780.0" y="801.0" font-size="17" text-anchor="middle" stroke="none">Одна цель и canMerge(source, target)?</text>
+<path d="M 530 795 L 250 795 L 250 900" fill="none" marker-end="url(#arrow)"/>
+<text x="390" y="783" font-size="16" text-anchor="start" stroke="none">да</text>
+<rect x="35" y="900" width="430" height="95" rx="5" fill="#f4f7f8"/>
+<text x="250.0" y="941.5" font-size="18" text-anchor="middle" stroke="none">merge(): новый предмет на месте цели</text>
+<text x="250.0" y="965.5" font-size="18" text-anchor="middle" stroke="none">return true</text>
+<path d="M 250 995 L 250 1350 L 780 1350" fill="none"/>
+<text x="795" y="872" font-size="16" text-anchor="start" stroke="none">нет</text>
+<path d="M 780 850 L 780 900" fill="none" marker-end="url(#arrow)"/>
+<rect x="500" y="900" width="560" height="70" rx="5" fill="#f4f7f8"/>
+<text x="780.0" y="941.0" font-size="18" text-anchor="middle" stroke="none">Рассчитать finds и оружие после вытеснения</text>
+<path d="M 780 970 L 780 1005" fill="none" marker-end="url(#arrow)"/>
+<path d="M 780.0 1005 L 1020 1055.0 L 780.0 1105 L 540 1055.0 Z" fill="#f4f7f8"/>
+<text x="780.0" y="1061.0" font-size="17" text-anchor="middle" stroke="none">finds ≤ 10 и weapons ≤ 16?</text>
+<path d="M 1020 1055 L 1370 1055" fill="none"/>
+<text x="1045" y="1045" font-size="16" text-anchor="start" stroke="none">нет</text>
+<path d="M 780 1105 L 780 1150" fill="none" marker-end="url(#arrow)"/>
+<text x="795" y="1130" font-size="16" text-anchor="start" stroke="none">да</text>
+<rect x="500" y="1150" width="560" height="100" rx="5" fill="#f4f7f8"/>
+<text x="780.0" y="1194.0" font-size="18" text-anchor="middle" stroke="none">Цели целиком переходят в finds;</text>
+<text x="780.0" y="1218.0" font-size="18" text-anchor="middle" stroke="none">place() или move() входящего предмета</text>
+<path d="M 780 1250 L 780 1350" fill="none"/>
+<rect x="1170" y="1210" width="400" height="85" rx="5" fill="#f4f7f8"/>
+<text x="1370.0" y="1246.5" font-size="18" text-anchor="middle" stroke="none">return false</text>
+<text x="1370.0" y="1270.5" font-size="18" text-anchor="middle" stroke="none">Состояние не изменяется</text>
+<path d="M 1370 1295 L 1370 1350 L 780 1350" fill="none"/>
+<path d="M 780 1350 L 780 1390" fill="none" marker-end="url(#arrow)"/>
+<circle cx="780" cy="1410" r="16" fill="white"/><circle cx="780" cy="1410" r="10" fill="#26333d"/>
+</g></svg>

@@ -1,0 +1,88 @@
+[W][10:36:37.281249] pw.conf      | [          conf.c: 1209 pw_conf_load_conf_for_context()] setting config.name to client-rt.conf is deprecated, using client.conf
+[ShelterPrototype] audio initialized
+[ShelterPrototype] create
+[2026-12-07T10:36:38.168796793] SCREEN 540x960 backbuffer=540x960
+[2026-12-07T10:36:38.174262584] BACKEND gdxAudio=com.badlogic.gdx.backends.lwjgl3.audio.OpenALLwjgl3Audio
+[2026-12-07T10:36:38.174769187] BACKEND manager=org.l0vpre.shelter.audio.AudioManager
+[2026-12-07T10:36:38.174953815] QA_PREFS /tmp/opencode/audio-standalone-uifix-20261207103554/qa-prefs
+[2026-12-07T10:36:38.175384167] QA_BASELINE bestScore=140
+[2026-12-07T10:36:38.175748878] PREFERENCES {musicVolume=0.25, muted=false, sfxVolume=0.25}
+[2026-12-07T10:36:38.176943719] DEVICE noDevice=false
+[2026-12-07T10:36:38.184171035] DEVICE probeVoiceId=0
+[2026-12-07T10:36:38.184555788] FIXTURE menu state=MENU
+[2026-12-07T10:36:38.391353155] STEP menu-capture at=0.20
+[2026-12-07T10:36:38.497549327] SCREENSHOT tools/audio-qa/results/desktop-menu.png
+[2026-12-07T10:36:38.510426852] RECORD fixture=menu state=MENU wave=0 hp=-1 gold=-1 cue=MENU voices=0
+[2026-12-07T10:36:38.652338610] STEP menu-input at=0.46
+[2026-12-07T10:36:38.661216289] TOUCH world=86.0,918.0 screen=97,74
+[2026-12-07T10:36:38.664339820] TOUCH world=86.0,918.0 screen=97,74
+[2026-12-07T10:36:38.665197987] TOUCH world=86.0,918.0 screen=97,74
+[2026-12-07T10:36:38.665845960] TOUCH world=86.0,918.0 screen=97,74
+[2026-12-07T10:36:38.667240116] TOUCH world=86.0,918.0 screen=97,74
+[2026-12-07T10:36:38.668130282] TOUCH world=234.0,918.0 screen=263,74
+[2026-12-07T10:36:38.668673932] TOUCH world=234.0,918.0 screen=263,74
+[2026-12-07T10:36:38.669280683] TOUCH world=234.0,918.0 screen=263,74
+[2026-12-07T10:36:38.669832657] TOUCH world=234.0,918.0 screen=263,74
+[2026-12-07T10:36:38.670420765] TOUCH world=234.0,918.0 screen=263,74
+[2026-12-07T10:36:38.680715350] INPUT music 0.25->0.25 sfx 0.25->0.25
+[2026-12-07T10:36:38.681026921] TOUCH world=270.0,512.0 screen=304,530
+[2026-12-07T10:36:38.849810118] STEP expand-select at=0.66
+[2026-12-07T10:36:39.047911015] STEP expand-capture at=0.86
+[2026-12-07T10:36:39.133783281] SCREENSHOT tools/audio-qa/results/desktop-expand.png
+[2026-12-07T10:36:39.134179916] RECORD fixture=expand state=EXPANDING wave=0 hp=1000 gold=0 cue=PREPARATION voices=0
+[2026-12-07T10:36:39.138893815] STEP expand-confirm at=0.95
+[2026-12-07T10:36:39.309931526] STEP shop-capture at=1.12
+[2026-12-07T10:36:39.369645441] SCREENSHOT tools/audio-qa/results/desktop-shop.png
+[2026-12-07T10:36:39.370163349] RECORD fixture=shop state=PREPARING wave=0 hp=1000 gold=0 cue=PREPARATION voices=1
+[2026-12-07T10:36:39.489242955] STEP combat-start at=1.30
+[2026-12-07T10:36:39.948406553] STEP combat-capture at=1.76
+[2026-12-07T10:36:40.012750754] SCREENSHOT tools/audio-qa/results/desktop-combat.png
+[2026-12-07T10:36:40.013158959] RECORD fixture=combat state=PLAYING wave=1 hp=1000 gold=0 cue=BATTLE voices=1
+[2026-12-07T10:36:40.148313355] STEP pause-input at=1.96
+[2026-12-07T10:36:40.148935587] TOUCH world=86.0,918.0 screen=97,74
+[2026-12-07T10:36:40.150506266] TOUCH world=86.0,918.0 screen=97,74
+[2026-12-07T10:36:40.151220577] TOUCH world=86.0,918.0 screen=97,74
+[2026-12-07T10:36:40.151790496] TOUCH world=86.0,918.0 screen=97,74
+[2026-12-07T10:36:40.152270561] TOUCH world=86.0,918.0 screen=97,74
+[2026-12-07T10:36:40.155889096] TOUCH world=234.0,918.0 screen=263,74
+[2026-12-07T10:36:40.156550335] TOUCH world=234.0,918.0 screen=263,74
+[2026-12-07T10:36:40.156945352] TOUCH world=234.0,918.0 screen=263,74
+[2026-12-07T10:36:40.157738843] TOUCH world=234.0,918.0 screen=263,74
+[2026-12-07T10:36:40.158377856] TOUCH world=234.0,918.0 screen=263,74
+[2026-12-07T10:36:40.160749697] FIXTURE paused audioCue=BATTLE voices=2
+[2026-12-07T10:36:40.248091611] STEP pause-capture at=2.06
+[2026-12-07T10:36:40.311288736] SCREENSHOT tools/audio-qa/results/desktop-paused.png
+[2026-12-07T10:36:40.311856956] RECORD fixture=paused state=PAUSED wave=1 hp=1000 gold=0 cue=BATTLE voices=2
+[2026-12-07T10:36:40.347070205] STEP resume-input at=2.16
+[2026-12-07T10:36:40.496773459] STEP trait-setup at=2.31
+[2026-12-07T10:36:41.147365729] STEP trait-capture at=2.96
+[2026-12-07T10:36:41.219426552] SCREENSHOT tools/audio-qa/results/desktop-trait.png
+[2026-12-07T10:36:41.219776212] RECORD fixture=trait state=CHOOSING_TRAIT wave=1 hp=1000 gold=350 cue=BATTLE voices=0
+[2026-12-07T10:36:41.239618022] STEP trait-confirm at=3.05
+[2026-12-07T10:36:41.438510305] STEP result-setup at=3.25
+[2026-12-07T10:36:42.437652189] STEP result-capture at=4.25
+[2026-12-07T10:36:42.502908245] SCREENSHOT tools/audio-qa/results/desktop-result.png
+[2026-12-07T10:36:42.503481326] RECORD fixture=result state=GAME_OVER wave=2 hp=0 gold=500 cue=DEFEAT voices=1
+[2026-12-07T10:36:42.588424255] STEP restart-input at=4.40
+[2026-12-07T10:36:42.588754790] TOUCH world=388.0,280.0 screen=436,791
+[2026-12-07T10:36:42.838932567] STEP restart-capture at=4.65
+[2026-12-07T10:36:42.897053731] SCREENSHOT tools/audio-qa/results/desktop-Restart.png
+[2026-12-07T10:36:42.898287610] RECORD fixture=Restart state=EXPANDING wave=0 hp=1000 gold=0 cue=PREPARATION voices=0
+[2026-12-07T10:36:43.049966187] STEP 16weapons-setup at=4.86
+[2026-12-07T10:36:44.151201699] STEP 16weapons-capture at=5.96
+[2026-12-07T10:36:44.223370211] SCREENSHOT tools/audio-qa/results/desktop-16weapons3x.png
+[2026-12-07T10:36:44.223734509] RECORD fixture=16weapons3x state=PLAYING wave=1 hp=760 gold=0 cue=BATTLE voices=2
+[2026-12-07T10:36:44.292149527] STEP lifecycle-pause at=6.11
+[ShelterPrototype] pause
+[2026-12-07T10:36:44.292912793] FIXTURE lifecycle phase=paused cue=BATTLE
+[2026-12-07T10:36:44.541558921] STEP lifecycle-capture at=6.36
+[2026-12-07T10:36:44.609339955] SCREENSHOT tools/audio-qa/results/desktop-lifecycle.png
+[2026-12-07T10:36:44.609756791] RECORD fixture=lifecycle state=PAUSED wave=1 hp=760 gold=0 cue=BATTLE voices=0
+[2026-12-07T10:36:44.695130172] STEP lifecycle-resume at=6.51
+[ShelterPrototype] resume
+[2026-12-07T10:36:44.695807115] FIXTURE lifecycle phase=resumed cue=BATTLE
+[2026-12-07T10:36:45.094305365] STEP finish at=6.91
+[2026-12-07T10:36:45.099840093] QA_FINAL bestScore=140 baseline=140 prefs=/tmp/opencode/audio-standalone-uifix-20261207103554/qa-prefs
+[2026-12-07T10:36:45.106211893] RESULT audioAvailable=true backend=OpenALLwjgl3Audio cue=BATTLE elapsed=6.91
+[ShelterPrototype] pause
+[ShelterPrototype] dispose

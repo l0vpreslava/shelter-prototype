@@ -23,6 +23,13 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import org.l0vpre.shelter.audio.AudioBackend;
+import org.l0vpre.shelter.audio.AudioCatalog;
+import org.l0vpre.shelter.audio.AudioManager;
+import org.l0vpre.shelter.audio.AudioSettings;
+import org.l0vpre.shelter.audio.AudioSettingsStore;
+import org.l0vpre.shelter.audio.GdxAudioBackend;
+import org.l0vpre.shelter.audio.NoAudioBackend;
 
 public class ShelterPrototype extends ApplicationAdapter {
     private static final String TAG = "ShelterPrototype";
@@ -49,6 +56,7 @@ public class ShelterPrototype extends ApplicationAdapter {
     private static final float HERO_SIZE = CombatLayout.HERO_SIZE;
     private static final float ENEMY_SIZE = CombatLayout.ENEMY_SIZE;
     private static final float MAX_DELTA = 0.1f;
+    private static final long PICKUP_HOLD_MILLIS = 300;
     private static final int GRID_X = PreparationLayout.GRID_X;
     private static final int CELL_SIZE = PreparationLayout.CELL_SIZE;
 
@@ -70,6 +78,9 @@ public class ShelterPrototype extends ApplicationAdapter {
 
     private final GameSession session = new GameSession();
     private RecordStore records;
+    private AudioManager audio;
+    private AudioSettings audioSettings;
+    private AudioSettingsStore audioSettingsStore;
     private RunResult recordedResult;
     private boolean newRecord;
     private final Vector2 touch = new Vector2();
@@ -92,6 +103,7 @@ public class ShelterPrototype extends ApplicationAdapter {
     private float shimmerTime;
     private boolean dragged;
     private boolean moved;
+    private boolean pickupPlayed;
     private String inventoryMessage = "";
     private boolean spaceHeld;
     private boolean paused;
@@ -128,19 +140,33 @@ public class ShelterPrototype extends ApplicationAdapter {
         font.getData().setScale(1.5f);
         sprite = new SpriteSheet(Gdx.files.internal("sprites/hero.png"),
                 Gdx.files.internal("sprites/hero.json"));
-        for (String name : new String[]{"enemy-melee", "enemy-ranged", "weapon-pistol",
-                "weapon-grenade", "weapon-bow", "barricade"}) {
-            sprites.put(name, new SpriteSheet(Gdx.files.internal("sprites/" + name + ".png"),
-                    Gdx.files.internal("sprites/" + name + ".json")));
-        }
-
-        for (String name : new String[]{"ui-panel", "ui-button", "ui-button-primary", "ui-slot"}) {
+        for (String name : SpriteCatalog.NAMES) {
+            if (name.equals("hero")) {
+                continue;
+            }
             FileHandle png = Gdx.files.internal("sprites/" + name + ".png");
             FileHandle json = Gdx.files.internal("sprites/" + name + ".json");
             if (png.exists() && json.exists()) {
                 sprites.put(name, new SpriteSheet(png, json));
             }
         }
+
+        try {
+            audioSettingsStore = new AudioSettingsStore(Gdx.app.getPreferences(AudioSettingsStore.PREFERENCES_NAME));
+        } catch (RuntimeException exception) {
+            audioSettingsStore = new AudioSettingsStore(null);
+        }
+        audioSettings = audioSettingsStore.load();
+        try {
+            AudioBackend backend = Boolean.getBoolean("shelter.audio.disabled")
+                    ? new NoAudioBackend() : new GdxAudioBackend();
+            audio = new AudioManager(backend, AudioCatalog.bundled(), audioSettings);
+            session.setEventSink(audio);
+        } catch (RuntimeException exception) {
+            audio = null;
+            Gdx.app.log(TAG, "audio init failed: " + exception.getMessage());
+        }
+        Gdx.app.log(TAG, audio != null && audio.isAvailable() ? "audio initialized" : "audio unavailable");
 
         Gdx.input.setInputProcessor(new InputAdapter() {
             @Override
@@ -149,7 +175,13 @@ public class ShelterPrototype extends ApplicationAdapter {
                     return true;
                 }
                 if (button == Input.Buttons.RIGHT && session.getState() == GameSession.State.PREPARING) {
+                    if (selectedItem != null) {
+                        playUi(GameEvent.Type.UI_BACK);
+                    }
                     cancelSelection();
+                    return true;
+                }
+                if (handleAudioControls(screenX, screenY)) {
                     return true;
                 }
                 if (handleSpeedButton(screenX, screenY)) {
@@ -209,6 +241,7 @@ public class ShelterPrototype extends ApplicationAdapter {
                 }
                 if (moved) {
                     dragged = true;
+                    playPickupOnce();
                     updatePreview(screenX, screenY);
                 }
                 return true;
@@ -240,6 +273,7 @@ public class ShelterPrototype extends ApplicationAdapter {
                 }
                 if (moved) {
                     dragged = true;
+                    playPickupOnce();
                 }
                 if (dragged) {
                     if (touch.x >= GRID_X && touch.x < GRID_X + CELL_SIZE * Backpack.SIZE
@@ -249,8 +283,10 @@ public class ShelterPrototype extends ApplicationAdapter {
                             if (gestureFromFinds && weaponLimitReached(selectedItem)
                                     && session.getBackpack().canPlace(selectedItem, anchor.row(), anchor.column())) {
                                 inventoryMessage = "Weapon limit: " + Inventory.MAX_WEAPONS;
+                                playDenied("weapon-limit");
                             } else {
                                 inventoryMessage = "No room or shop is full";
+                                playDenied("drop-invalid");
                             }
                         }
                     } else if (touch.x >= GRID_X && touch.x <= GRID_X + preparationLayout().findsWidth
@@ -260,10 +296,12 @@ public class ShelterPrototype extends ApplicationAdapter {
                         if (target != null && target != selectedItem) {
                             if (!session.getInventory().merge(selectedItem, target)) {
                                 inventoryMessage = "Cannot merge";
+                                playDenied("merge-invalid");
                             }
                         } else if (target == null && !gestureFromFinds
                                 && !session.getInventory().leaveHere(selectedItem)) {
                             inventoryMessage = "Finds are full";
+                            playDenied("finds-full");
                         }
                     }
                 } else if (gestureFromFinds && !moved
@@ -271,6 +309,7 @@ public class ShelterPrototype extends ApplicationAdapter {
                     if (!session.getInventory().takeFind(selectedItem)) {
                         inventoryMessage = weaponLimitReached(selectedItem)
                                 ? "Weapon limit: " + Inventory.MAX_WEAPONS : "No room in backpack";
+                        playDenied(weaponLimitReached(selectedItem) ? "weapon-limit" : "take-find-full");
                     }
                 }
                 cancelSelection();
@@ -298,7 +337,9 @@ public class ShelterPrototype extends ApplicationAdapter {
             public boolean keyDown(int keycode) {
                 if (keycode == Input.Keys.SPACE) {
                     if (!spaceHeld) {
-                        session.useAbility();
+                        if (!session.useAbility() && session.getAbilityCooldown() > 0) {
+                            playDenied("pulse-cooldown");
+                        }
                         saveResult();
                         spaceHeld = true;
                     }
@@ -309,14 +350,17 @@ public class ShelterPrototype extends ApplicationAdapter {
                             && traitView != TraitView.CHOICES) {
                         traitView = TraitView.CHOICES;
                         traitScrollPointer = -1;
+                        playUi(GameEvent.Type.UI_BACK);
                         return true;
                     }
                     if (session.getState() == GameSession.State.PREPARING) {
                         if (selectedItem != null) {
                             cancelSelection();
+                            playUi(GameEvent.Type.UI_BACK);
                         }
                     } else if (session.getState() == GameSession.State.PLAYING) {
                         session.pause();
+                        playUi(GameEvent.Type.UI_BACK);
                     } else if (session.getState() == GameSession.State.PAUSED) {
                         continueRun();
                     }
@@ -403,6 +447,7 @@ public class ShelterPrototype extends ApplicationAdapter {
         if (touch.x >= 310 && touch.x <= 398
                 && touch.y >= worldHeight - 68 && touch.y <= worldHeight - 8) {
             session.cycleSpeed();
+            playUi(GameEvent.Type.UI_CLICK);
             return true;
         }
         return false;
@@ -421,9 +466,138 @@ public class ShelterPrototype extends ApplicationAdapter {
             endExpansionStroke();
             cancelSelection();
             session.pause();
+            playUi(GameEvent.Type.UI_BACK);
             return true;
         }
         return false;
+    }
+
+    private static final float AUDIO_BUTTON_WIDTH = 140;
+    private static final float AUDIO_BUTTON_HEIGHT = 52;
+    private static final float AUDIO_LEFT_X = 16;
+    private static final float AUDIO_RIGHT_X = 164;
+
+    private boolean handleAudioControls(int screenX, int screenY) {
+        GameSession.State state = session.getState();
+        if (state != GameSession.State.MENU && state != GameSession.State.PAUSED) {
+            return false;
+        }
+        if (audioSettings == null) {
+            return false;
+        }
+        touch.set(screenX, screenY);
+        viewport.unproject(touch);
+        float y = audioButtonY();
+        if (touch.y < y || touch.y > y + AUDIO_BUTTON_HEIGHT) {
+            return false;
+        }
+        if (touch.x >= AUDIO_LEFT_X && touch.x <= AUDIO_LEFT_X + AUDIO_BUTTON_WIDTH) {
+            audioSettings.setMuted(false);
+            audioSettings.setMusicVolume(nextVolume(audioSettings.getMusicVolume()));
+            saveAudioSettings();
+            playUi(GameEvent.Type.UI_CLICK);
+            return true;
+        }
+        if (touch.x >= AUDIO_RIGHT_X && touch.x <= AUDIO_RIGHT_X + AUDIO_BUTTON_WIDTH) {
+            audioSettings.setMuted(false);
+            audioSettings.setSfxVolume(nextVolume(audioSettings.getSfxVolume()));
+            saveAudioSettings();
+            playUi(GameEvent.Type.UI_CLICK);
+            return true;
+        }
+        return false;
+    }
+
+    private void drawAudioControls() {
+        if (audioSettings == null) {
+            return;
+        }
+        float y = audioButtonY();
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        shapes.setColor(0.20f, 0.26f, 0.30f, 1f);
+        shapes.rect(AUDIO_LEFT_X, y, AUDIO_BUTTON_WIDTH, AUDIO_BUTTON_HEIGHT);
+        shapes.rect(AUDIO_RIGHT_X, y, AUDIO_BUTTON_WIDTH, AUDIO_BUTTON_HEIGHT);
+        shapes.end();
+
+        batch.begin();
+        drawUiButton(false, false, AUDIO_LEFT_X, y, AUDIO_BUTTON_WIDTH, AUDIO_BUTTON_HEIGHT);
+        drawUiButton(false, false, AUDIO_RIGHT_X, y, AUDIO_BUTTON_WIDTH, AUDIO_BUTTON_HEIGHT);
+        font.getData().setScale(1.15f);
+        drawAudioLabel(audioLabel(true), AUDIO_LEFT_X, y);
+        drawAudioLabel(audioLabel(false), AUDIO_RIGHT_X, y);
+        font.getData().setScale(1.5f);
+        batch.end();
+    }
+
+    private void drawAudioLabel(String text, float x, float y) {
+        labelLayout.setText(font, text);
+        font.draw(batch, labelLayout, x + (AUDIO_BUTTON_WIDTH - labelLayout.width) / 2,
+                y + (AUDIO_BUTTON_HEIGHT + labelLayout.height) / 2);
+    }
+
+    private String audioLabel(boolean music) {
+        float volume = music ? audioSettings.getMusicVolume() : audioSettings.getSfxVolume();
+        String prefix = music ? "Music " : "SFX ";
+        if (audioSettings.isMuted() || volume <= 0.001f) {
+            return prefix + "off";
+        }
+        return prefix + Math.round(volume * 100) + "%";
+    }
+
+    private float audioButtonY() {
+        // Free top-left band: below it are play/continue controls and the
+        // barricade; in PAUSED the speed/pause buttons start at x=310.
+        return worldHeight - 68;
+    }
+
+    private static float nextVolume(float current) {
+        float[] steps = {0f, 0.25f, 0.5f, 0.75f, 1f};
+        for (float step : steps) {
+            if (current < step - 0.01f) {
+                return step;
+            }
+        }
+        return 0f;
+    }
+
+    private void saveAudioSettings() {
+        if (audioSettingsStore != null) {
+            audioSettingsStore.save(audioSettings);
+        }
+    }
+
+    private boolean hasExpansionSelection() {
+        ExpansionController expansion = session.getExpansion();
+        if (expansion == null) {
+            return false;
+        }
+        for (int row = 0; row < Backpack.SIZE; row++) {
+            for (int column = 0; column < Backpack.SIZE; column++) {
+                if (expansion.isSelected(row, column)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private void playUi(GameEvent.Type type) {
+        if (audio != null) {
+            audio.playUi(type);
+        }
+    }
+
+    private void playPickupOnce() {
+        if (!pickupPlayed && audio != null) {
+            pickupPlayed = true;
+            audio.playUi(GameEvent.Type.ITEM_PICKUP);
+        }
+    }
+
+    private void playDenied(String reason) {
+        if (audio != null) {
+            audio.playDenied(reason);
+        }
     }
 
     private boolean handleTouch(int screenX, int screenY) {
@@ -438,6 +612,7 @@ public class ShelterPrototype extends ApplicationAdapter {
                         && touch.x >= 150 && touch.x <= 390) {
                     traitView = TraitView.CHOICES;
                     traitScrollPointer = -1;
+                    playUi(GameEvent.Type.UI_BACK);
                     return true;
                 }
                 if (traitView == TraitView.INVENTORY) {
@@ -447,6 +622,9 @@ public class ShelterPrototype extends ApplicationAdapter {
                         int column = (int) ((touch.x - GRID_X) / CELL_SIZE);
                         int row = Backpack.SIZE - 1 - (int) ((touch.y - gridY) / CELL_SIZE);
                         inspectedItem = session.getBackpack().itemAt(row, column);
+                        if (inspectedItem != null) {
+                            playUi(GameEvent.Type.UI_SELECT);
+                        }
                     }
                 }
                 return true;
@@ -461,11 +639,15 @@ public class ShelterPrototype extends ApplicationAdapter {
             if (layout.inventory.contains(touch.x, touch.y)) {
                 inspectedItem = null;
                 traitView = TraitView.INVENTORY;
+                playUi(GameEvent.Type.UI_CLICK);
             } else if (layout.obtained.contains(touch.x, touch.y)) {
                 traitScroll = 0;
                 traitView = TraitView.OBTAINED;
+                playUi(GameEvent.Type.UI_CLICK);
             } else if (layout.select.contains(touch.x, touch.y)) {
-                session.confirmTrait();
+                if (!session.confirmTrait()) {
+                    playDenied("trait-unselected");
+                }
             }
             return true;
         }
@@ -475,16 +657,24 @@ public class ShelterPrototype extends ApplicationAdapter {
             if (touch.y >= layout.buttonY && touch.y <= layout.buttonY + layout.buttonHeight) {
                 if (touch.x >= layout.leftButtonX && touch.x <= layout.leftButtonX + layout.buttonWidth) {
                     if (state == GameSession.State.EXPANDING) {
+                        boolean hadSelection = hasExpansionSelection();
                         session.getExpansion().reset();
+                        if (!hadSelection) {
+                            playUi(GameEvent.Type.UI_CLICK);
+                        }
                     } else if (session.refreshFinds()) {
                         cancelSelection();
                         inventoryMessage = "";
+                    } else {
+                        playDenied("refresh-gold");
                     }
                     return true;
                 }
                 if (touch.x >= layout.rightButtonX && touch.x <= layout.rightButtonX + layout.buttonWidth) {
                     if (state == GameSession.State.EXPANDING) {
-                        session.confirmExpansion();
+                        if (!session.confirmExpansion()) {
+                            playDenied("expand-incomplete");
+                        }
                     } else {
                         startWave();
                     }
@@ -498,6 +688,7 @@ public class ShelterPrototype extends ApplicationAdapter {
             if (touch.y >= middle - 230 && touch.y <= middle - 170) {
                 if (touch.x >= 54 && touch.x <= 250) {
                     session.menu();
+                    playUi(GameEvent.Type.UI_BACK);
                 } else if (touch.x >= 290 && touch.x <= 486) {
                     startRun();
                 }
@@ -508,7 +699,9 @@ public class ShelterPrototype extends ApplicationAdapter {
 
         if (state == GameSession.State.PLAYING && touch.x >= 340 && touch.x <= 524
                 && touch.y >= 220 && touch.y <= 284) {
-            session.useAbility();
+            if (!session.useAbility() && session.getAbilityCooldown() > 0) {
+                playDenied("pulse-cooldown");
+            }
             saveResult();
             return true;
         }
@@ -525,6 +718,7 @@ public class ShelterPrototype extends ApplicationAdapter {
             if (touch.y >= middle - 84 && touch.y <= middle - 20
                     && state != GameSession.State.MENU && state != GameSession.State.PLAYING) {
                 session.menu();
+                playUi(GameEvent.Type.UI_BACK);
                 return true;
             }
         }
@@ -585,6 +779,7 @@ public class ShelterPrototype extends ApplicationAdapter {
         shimmerTime = 0;
         dragged = false;
         moved = false;
+        pickupPlayed = false;
         inventoryMessage = "";
         return true;
     }
@@ -600,6 +795,7 @@ public class ShelterPrototype extends ApplicationAdapter {
         gesturePointer = -1;
         dragged = false;
         moved = false;
+        pickupPlayed = false;
         previewRow = -1;
         previewColumn = -1;
         backpackPreview = false;
@@ -611,6 +807,9 @@ public class ShelterPrototype extends ApplicationAdapter {
     private void startWave() {
         cancelSelection();
         noWeapon = !session.startWave();
+        if (noWeapon) {
+            playDenied("start-wave-no-weapon");
+        }
         skipNextDelta = true;
     }
 
@@ -654,37 +853,47 @@ public class ShelterPrototype extends ApplicationAdapter {
         elapsedMillis = 0;
         heroAnimation.reset();
         skipNextDelta = true;
+        playUi(GameEvent.Type.UI_CLICK);
     }
 
     private void continueRun() {
         noWeapon = !session.resume();
         skipNextDelta = true;
+        playUi(GameEvent.Type.UI_CLICK);
     }
 
     @Override
     public void render() {
-        float delta = Math.min(Gdx.graphics.getDeltaTime(), MAX_DELTA);
+        float realDelta = Math.min(Gdx.graphics.getDeltaTime(), MAX_DELTA);
+        float delta = realDelta;
 
         if (paused || skipNextDelta) {
             delta = 0;
             skipNextDelta = false;
         }
 
-        if (isHoldingFind()) {
+        if (isHoldingItem()) {
             shimmerTime += delta;
         }
-        update(delta);
+        update(delta, realDelta);
         draw();
     }
 
-    private void update(float delta) {
+    private void update(float delta, float realDelta) {
         session.update(delta, CombatLayout.spawnY(worldHeight));
         saveResult();
+        if (isHoldingItem() && !pickupPlayed
+                && System.currentTimeMillis() - gestureStarted >= PICKUP_HOLD_MILLIS) {
+            playPickupOnce();
+        }
         elapsedMillis += session.getLastSimulatedDelta() * 1000.0;
         Battle battle = session.getBattle();
         if (battle != null) {
             heroAnimation.update(battle.getShotSequence(), session.getLastSimulatedDelta(),
                     sprite.hasTag("shoot"), sprite.duration("shoot"));
+        }
+        if (audio != null) {
+            audio.update(realDelta, session);
         }
     }
 
@@ -711,6 +920,15 @@ public class ShelterPrototype extends ApplicationAdapter {
         shapes.rect(rightEdge, 0, screenWidth - rightEdge, screenHeight);
         shapes.end();
 
+        SpriteSheet wall = sprites.get("side-wall");
+        if (wall != null) {
+            batch.setProjectionMatrix(screenProjection);
+            batch.begin();
+            drawTiles(wall.frameAt(0), 0, 0, viewport.getScreenX(), screenHeight, 64);
+            drawTiles(wall.frameAt(0), rightEdge, 0, screenWidth - rightEdge, screenHeight, 64);
+            batch.end();
+        }
+
         viewport.apply();
 
         shapes.setProjectionMatrix(viewport.getCamera().combined);
@@ -729,7 +947,7 @@ public class ShelterPrototype extends ApplicationAdapter {
         if (session.getProgress() != null && session.getState() != GameSession.State.MENU) {
             shapes.setColor(0.14f, 0.17f, 0.18f, 1f);
             shapes.rect(20, worldHeight - 76, 180, 8);
-            float xpFraction = (float) (session.getProgress().getXp() / PrototypeBalance.XP_PER_LEVEL);
+            float xpFraction = (float) (session.getProgress().getXp() / PrototypeBalance.requiredXp(session.getProgress().getLevel()));
             if (session.getProgress().getLevel() == PrototypeBalance.MAX_LEVEL) {
                 xpFraction = 1;
             }
@@ -740,32 +958,6 @@ public class ShelterPrototype extends ApplicationAdapter {
         shapes.rect(STATUS_X, STATUS_Y, STATUS_WIDTH, STATUS_HEIGHT);
         shapes.end();
 
-        if (battle != null && session.getState() != GameSession.State.MENU
-                && session.getWave() != null && battle.isShotVisible()
-                && !battle.isGameOver() && !session.getWave().isComplete()) {
-            shapes.begin(ShapeRenderer.ShapeType.Line);
-            shapes.setColor(1f, 0.9f, 0.3f, 1f);
-            if (battle.getShotRadius() > 0) {
-                shapes.circle(battle.getShotX(), battle.getShotY(), battle.getShotRadius(), 32);
-            } else {
-                shapes.line(HERO_X, HERO_Y, battle.getShotX(), battle.getShotY());
-            }
-            shapes.end();
-        }
-
-        if (battle != null && session.getState() != GameSession.State.MENU
-                && session.getWave() != null && !battle.isGameOver() && !session.getWave().isComplete()) {
-            shapes.begin(ShapeRenderer.ShapeType.Line);
-            shapes.setColor(0.4f, 0.8f, 1f, 1f);
-            for (Enemy enemy : battle.getEnemies()) {
-                if (enemy.isShotVisible() && enemy.getHp() > 0) {
-                    shapes.line(enemy.getX(), enemy.getY(), enemy.getX(),
-                            BARRICADE_Y + BARRICADE_HEIGHT);
-                }
-            }
-            shapes.end();
-        }
-
         TextureRegion frame = sprite.frameAt(heroAnimation.tag(), heroAnimation.elapsedMillis((long) elapsedMillis));
         float scale = HERO_SIZE / (float) Math.max(frame.getRegionWidth(), frame.getRegionHeight());
         float width = frame.getRegionWidth() * scale;
@@ -773,6 +965,11 @@ public class ShelterPrototype extends ApplicationAdapter {
 
         batch.setProjectionMatrix(viewport.getCamera().combined);
         batch.begin();
+        SpriteSheet arena = sprites.get("arena");
+        if (arena != null) {
+            drawTiles(arena.frameAt(0), FIELD_X, FIELD_Y, FIELD_WIDTH,
+                    FIELD_HEIGHT + worldHeight - WORLD_HEIGHT, 192);
+        }
         drawPanel(PANEL_X, PANEL_Y, PANEL_WIDTH, PANEL_HEIGHT);
         if (battle != null && (session.getState() == GameSession.State.PLAYING
                 || session.getState() == GameSession.State.PAUSED)) {
@@ -782,10 +979,20 @@ public class ShelterPrototype extends ApplicationAdapter {
         drawBarricade();
         if (battle != null && session.getState() != GameSession.State.MENU) {
             for (Enemy enemy : battle.getEnemies()) {
-                drawFitted(sprites.get(enemy.getSpriteName()).frameAt((long) elapsedMillis),
-                        enemy.getX() - ENEMY_SIZE / 2f, enemy.getY() - ENEMY_SIZE / 2f,
-                        ENEMY_SIZE, ENEMY_SIZE);
+                SpriteSheet enemySheet = sprites.get(enemy.getSpriteName());
+                if (enemySheet != null) {
+                    boolean moving = enemy.getY() > enemy.getStopY(CombatLayout.STOP_Y);
+                    TextureRegion enemyFrame = moving && enemySheet.hasTag("walk")
+                            ? enemySheet.frameAt("walk", (long) elapsedMillis)
+                            : enemySheet.frameAt("walk", 0);
+                    float enemySize = enemy.getSpriteName().equals("boss") ? ENEMY_SIZE * 1.5f : ENEMY_SIZE;
+                    drawFitted(enemyFrame, enemy.getX() - enemySize / 2f, enemy.getY() - enemySize / 2f,
+                            enemySize, enemySize);
+                }
             }
+        }
+        if (battle != null && session.getState() != GameSession.State.MENU) {
+            drawShotEffects(battle);
         }
         if (battle != null && (session.getState() == GameSession.State.PLAYING
                 || session.getState() == GameSession.State.PAUSED)) {
@@ -798,9 +1005,11 @@ public class ShelterPrototype extends ApplicationAdapter {
         }
         if (battle != null && session.getState() != GameSession.State.MENU) {
             if (session.getCurrentWave() > 0) {
-                font.draw(batch, "Wave " + session.getCurrentWave() + "   HP: "
-                        + session.getBarricade().getHp() + "   Kills: " + battle.getKills(),
-                        FIELD_X, worldHeight - 24);
+                font.getData().setScale(1.25f);
+                font.draw(batch, "W" + session.getCurrentWave() + "  HP "
+                        + session.getBarricade().getHp() + "/" + session.getBarricade().getMaxHp()
+                        + "  K " + battle.getKills(), FIELD_X, worldHeight - 24);
+                font.getData().setScale(1.5f);
             }
             for (Enemy enemy : battle.getEnemies()) {
                 font.draw(batch, "HP: " + enemy.getHp(), enemy.getX() - 28,
@@ -837,6 +1046,10 @@ public class ShelterPrototype extends ApplicationAdapter {
         }
         drawTopMenu();
         drawSpeedButton();
+        if (session.getState() == GameSession.State.MENU
+                || session.getState() == GameSession.State.PAUSED) {
+            drawAudioControls();
+        }
     }
 
     private void drawTraitBackdrop() {
@@ -976,6 +1189,8 @@ public class ShelterPrototype extends ApplicationAdapter {
             shapes.rect(rect.x() + 4, rect.y() + 4, rect.width() - 8, rect.height() - 8);
             setTraitColor(session.getTraitOffers().get(i).rarity());
             shapes.rect(rect.x() + 10, rect.y() + 22, 52, 60);
+            shapes.setColor(0.10f, 0.13f, 0.15f, 1f);
+            shapes.rect(rect.x() + 13, rect.y() + 25, 46, 54);
         }
         for (TraitChoiceLayout.Rect button : new TraitChoiceLayout.Rect[]{layout.inventory, layout.obtained, layout.select}) {
             shapes.setColor(0.20f, 0.26f, 0.30f, 1f);
@@ -988,6 +1203,12 @@ public class ShelterPrototype extends ApplicationAdapter {
         for (int i = 0; i < session.getTraitOffers().size(); i++) {
             TraitOffer offer = session.getTraitOffers().get(i);
             TraitChoiceLayout.Rect rect = layout.offer(i);
+            String iconName = "trait-" + offer.type().name().toLowerCase(java.util.Locale.ROOT)
+                    .replace('_', '-');
+            SpriteSheet icon = sprites.get(iconName);
+            if (icon != null) {
+                drawFitted(icon.frameAt(0), rect.x() + 14, rect.y() + 26, 44, 52);
+            }
             String description = offer.description().replace(" (minimum 20% of base)", "");
             font.draw(batch, offer.title(), rect.x() + 76, rect.y() + 92, rect.width() - 86, Align.left, true);
             font.draw(batch, description, rect.x() + 76, rect.y() + 54);
@@ -1042,6 +1263,8 @@ public class ShelterPrototype extends ApplicationAdapter {
                 float reload = session.getBattle().getReloadInterval(inspectedItem);
                 font.draw(batch, String.format(java.util.Locale.ROOT, "%s  Damage %.1f  Reload %.2fs",
                         category, damage, reload), 18, worldHeight - 155);
+            } else {
+                font.draw(batch, passiveDescription(inspectedItem), 18, worldHeight - 155);
             }
         }
         traitButtonLabel("Back", 150, worldHeight - 882, 240);
@@ -1201,7 +1424,7 @@ public class ShelterPrototype extends ApplicationAdapter {
             }
         }
         shapes.setColor(0.20f, 0.26f, 0.30f, 1f);
-        if (session.getRefreshesRemaining() == 0) {
+        if (session.getRefreshCost() > session.getProgress().getGold()) {
             shapes.setColor(0.13f, 0.15f, 0.16f, 1f);
         }
         shapes.rect(preparationLayout().leftButtonX, preparationLayout().buttonY,
@@ -1242,12 +1465,21 @@ public class ShelterPrototype extends ApplicationAdapter {
         if (noWeapon && !session.getBackpack().hasWeapon()) {
             label = "Put a weapon in backpack";
         }
+        if (selectedItem != null && !selectedItem.getDefinition().isWeapon() && !noWeapon) {
+            label = selectedItem.getDefinition().getName() + " Q" + selectedItem.getQuality()
+                    + ": " + passiveDescription(selectedItem);
+            font.getData().setScale(1.4f);
+        }
         font.draw(batch, label, GRID_X, preparationLayout().detailY);
-        drawPreparationButtonText("Refresh " + session.getRefreshesRemaining(), preparationLayout().leftButtonX);
+        font.getData().setScale(1.8f);
+        String refreshLabel = session.getRefreshesRemaining() > 0
+                ? "Refresh " + session.getRefreshesRemaining() + " free"
+                : "Refresh " + session.getRefreshCost() + " gold";
+        drawPreparationButtonText(refreshLabel, preparationLayout().leftButtonX);
         drawPreparationButtonText("Start battle", preparationLayout().rightButtonX);
         font.getData().setScale(1.5f);
         batch.end();
-        drawMergeShimmer(gridY);
+        drawMergeShimmer(gridY, positions);
         if (selectedItem != null && backpackPreview) {
             shapes.begin(ShapeRenderer.ShapeType.Line);
             if (invalidMove) {
@@ -1267,13 +1499,13 @@ public class ShelterPrototype extends ApplicationAdapter {
         }
     }
 
-    private boolean isHoldingFind() {
+    private boolean isHoldingItem() {
         return session.getState() == GameSession.State.PREPARING && gesturePointer >= 0
-                && gestureFromFinds && selectedItem != null;
+                && selectedItem != null;
     }
 
-    private void drawMergeShimmer(float gridY) {
-        if (!isHoldingFind()) {
+    private void drawMergeShimmer(float gridY, List<FindLayout.Position> positions) {
+        if (!isHoldingItem()) {
             return;
         }
         Gdx.gl.glEnable(GL20.GL_BLEND);
@@ -1281,35 +1513,70 @@ public class ShelterPrototype extends ApplicationAdapter {
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         for (Placement placement : session.getBackpack().getPlacements()) {
             ItemInstance target = placement.item();
-            if (!session.getInventory().canMerge(selectedItem, target)) {
-                continue;
+            if (session.getInventory().canMerge(selectedItem, target)) {
+                float x = GRID_X + placement.column() * CELL_SIZE + 2;
+                float y = gridY + (Backpack.SIZE - 1 - placement.row()) * CELL_SIZE + 2;
+                drawItemShimmer(target, x, y, CELL_SIZE, CELL_SIZE - 4, 0, 0);
             }
-            float minimum = Float.POSITIVE_INFINITY;
-            float maximum = Float.NEGATIVE_INFINITY;
-            for (Cell cell : target.getDefinition().getCells()) {
-                float x = GRID_X + (placement.column() + cell.column()) * CELL_SIZE + 2;
-                float y = gridY + (Backpack.SIZE - 1 - placement.row() - cell.row()) * CELL_SIZE + 2;
-                minimum = Math.min(minimum, x - y - (CELL_SIZE - 4));
-                maximum = Math.max(maximum, x - y + (CELL_SIZE - 4));
-            }
-            float center = minimum - 12 + ShimmerGeometry.progress(shimmerTime) * (maximum - minimum + 24);
-            for (Cell cell : target.getDefinition().getCells()) {
-                float x = GRID_X + (placement.column() + cell.column()) * CELL_SIZE + 2;
-                float y = gridY + (Backpack.SIZE - 1 - placement.row() - cell.row()) * CELL_SIZE + 2;
-                drawShimmerBand(x, y, center, 12, 0.06f);
-                drawShimmerBand(x, y, center, 7, 0.12f);
-                drawShimmerBand(x, y, center, 3, 0.18f);
+        }
+        List<ItemInstance> finds = session.getInventory().getFinds();
+        for (int i = 0; i < finds.size(); i++) {
+            ItemInstance target = finds.get(i);
+            if (session.getInventory().canMerge(selectedItem, target)) {
+                FindLayout.Position position = positions.get(i);
+                float y = position.y() + position.height() - position.cellSize();
+                drawItemShimmer(target, position.x(), y, position.cellSize(), position.cellSize() - 1,
+                        position.minRow(), position.minColumn());
             }
         }
         shapes.end();
         Gdx.gl.glDisable(GL20.GL_BLEND);
     }
 
-    private void drawShimmerBand(float x, float y, float center, float halfWidth, float alpha) {
-        float[] polygon = ShimmerGeometry.clip(x, y, CELL_SIZE - 4, center, halfWidth);
-        shapes.setColor(1, 1, 1, alpha);
-        for (int i = 2; i + 3 < polygon.length; i += 2) {
-            shapes.triangle(polygon[0], polygon[1], polygon[i], polygon[i + 1], polygon[i + 2], polygon[i + 3]);
+    private void drawItemShimmer(ItemInstance item, float originX, float originY, float step, float size,
+            int minRow, int minColumn) {
+        float minimum = Float.POSITIVE_INFINITY;
+        float maximum = Float.NEGATIVE_INFINITY;
+        for (Cell cell : item.getDefinition().getCells()) {
+            float x = originX + (cell.column() - minColumn) * step;
+            float y = originY - (cell.row() - minRow) * step;
+            minimum = Math.min(minimum, x - y - size);
+            maximum = Math.max(maximum, x - y + size);
+        }
+        float margin = ShimmerGeometry.OUTER_HALF_WIDTH;
+        float center = minimum - margin + ShimmerGeometry.progress(shimmerTime) * (maximum - minimum + 2 * margin);
+        for (Cell cell : item.getDefinition().getCells()) {
+            float x = originX + (cell.column() - minColumn) * step;
+            float y = originY - (cell.row() - minRow) * step;
+            drawShimmerPixels(x, y, size, center);
+        }
+    }
+
+    private void drawShimmerPixels(float x, float y, float size, float center) {
+        int step = ShimmerGeometry.PIXEL_SIZE;
+        float right = x + size;
+        float top = y + size;
+        int firstX = (int) Math.floor(x / step) * step;
+        int firstY = (int) Math.floor(y / step) * step;
+        for (int pixelY = firstY; pixelY < top; pixelY += step) {
+            for (int pixelX = firstX; pixelX < right; pixelX += step) {
+                int brightness = ShimmerGeometry.brightness(pixelX, pixelY, center);
+                if (brightness == 0) {
+                    continue;
+                }
+                float left = Math.max(x, pixelX);
+                float bottom = Math.max(y, pixelY);
+                float width = Math.min(right, pixelX + step) - left;
+                float height = Math.min(top, pixelY + step) - bottom;
+                float alpha = 0.06f;
+                if (brightness == 2) {
+                    alpha = 0.17f;
+                } else if (brightness == 3) {
+                    alpha = 0.32f;
+                }
+                shapes.setColor(1, 1, 1, alpha);
+                shapes.rect(left, bottom, width, height);
+            }
         }
     }
 
@@ -1444,7 +1711,7 @@ public class ShelterPrototype extends ApplicationAdapter {
 
     private void drawPreparationButtons(boolean expanding) {
         PreparationLayout layout = preparationLayout();
-        drawUiButton(false, !expanding && session.getRefreshesRemaining() == 0,
+        drawUiButton(false, !expanding && session.getRefreshCost() > session.getProgress().getGold(),
                 layout.leftButtonX, layout.buttonY, layout.buttonWidth, layout.buttonHeight);
         drawUiButton(true, expanding && session.getExpansion().getRemaining() != 0,
                 layout.rightButtonX, layout.buttonY, layout.buttonWidth, layout.buttonHeight);
@@ -1476,8 +1743,36 @@ public class ShelterPrototype extends ApplicationAdapter {
         }
     }
 
+    private String passiveDescription(ItemInstance item) {
+        String id = item.getDefinition().getId();
+        int quality = item.getQuality();
+        int bonus = Math.round(100 * PrototypeBalance.passiveBonus(id, quality));
+        int penalty = Math.round(100 * PrototypeBalance.passivePenalty(id, quality));
+        switch (id) {
+            case "coin":
+                return "+" + bonus + "% Gold";
+            case "medal":
+                return "+" + bonus + "% XP";
+            case "spiked-barricade":
+                return "+" + bonus + "% HP, "
+                        + Math.round(100 * PrototypeBalance.passiveReflect(id, quality)) + "% reflect";
+            case "silencer":
+                return "+" + bonus + "% crit chance";
+            case "scope":
+                return "+" + bonus + "% crit damage, -" + penalty + "% crit chance";
+            case "stimpack":
+                return "+" + bonus + "% weapon damage, -" + penalty + "% wall HP";
+            case "toolbox":
+                return "+" + (int) PrototypeBalance.passiveBonus(id, quality)
+                        + " barricade HP every " + (int) PrototypeBalance.TOOLBOX_INTERVAL + "s";
+            default:
+                return "";
+        }
+    }
+
     private void drawItemIcon(ItemInstance item, float x, float y, float width, float height) {
-        SpriteSheet sheet = sprites.get("weapon-" + item.getDefinition().getId());
+        SpriteSheet sheet = sprites.get((item.getDefinition().isWeapon() ? "weapon-" : "artifact-")
+                + item.getDefinition().getId());
         if (sheet == null) {
             return;
         }
@@ -1512,6 +1807,116 @@ public class ShelterPrototype extends ApplicationAdapter {
             float v = frame.getV() + (frame.getV2() - frame.getV()) * (imageY + imageHeight - top) / imageHeight;
             float v2 = frame.getV() + (frame.getV2() - frame.getV()) * (imageY + imageHeight - bottom) / imageHeight;
             batch.draw(frame.getTexture(), left, bottom, right - left, top - bottom, u, v2, u2, v);
+        }
+    }
+
+    private void drawTiles(TextureRegion tile, float left, float bottom, float width, float height, float size) {
+        if (width <= 0 || height <= 0) {
+            return;
+        }
+        float tileHeight = size * tile.getRegionHeight() / tile.getRegionWidth();
+        for (float y = bottom; y < bottom + height; y += tileHeight) {
+            for (float x = left; x < left + width; x += size) {
+                float w = Math.min(size, left + width - x);
+                float h = Math.min(tileHeight, bottom + height - y);
+                float u2 = tile.getU() + (tile.getU2() - tile.getU()) * w / size;
+                float v = tile.getV2() - (tile.getV2() - tile.getV()) * h / tileHeight;
+                batch.draw(tile.getTexture(), x, y, w, h, tile.getU(), tile.getV2(), u2, v);
+            }
+        }
+    }
+
+    private void drawEffect(String name, String tag, float age, float x, float y,
+            float width, float height, float rotation, boolean once) {
+        SpriteSheet sheet = sprites.get(name);
+        if (sheet == null) {
+            return;
+        }
+        long time = (long) (age * 1000);
+        if (once && time >= sheet.duration(tag)) {
+            return;
+        }
+        TextureRegion frame = sheet.frameAt(tag, time);
+        batch.draw(frame, x - width / 2, y - height / 2, width / 2, height / 2,
+                width, height, 1, 1, rotation);
+    }
+
+    private void drawShotEffects(Battle battle) {
+        for (ShotEffect shot : battle.getShotEffects()) {
+            String id = shot.weaponId();
+            float dx = shot.targetX() - shot.startX();
+            float dy = shot.targetY() - shot.startY();
+            float distance = (float) Math.hypot(dx, dy);
+            float angle = (float) Math.toDegrees(Math.atan2(dy, dx)) - 90;
+            if (id.equals("laser")) {
+                if (shot.age() < 0.16f && distance > 0) {
+                    drawEffect("fx-laser", "loop", shot.age(),
+                            (shot.startX() + shot.targetX()) / 2,
+                            (shot.startY() + shot.targetY()) / 2, 10, distance, angle, false);
+                }
+            } else if (id.equals("flamethrower")) {
+                if (shot.age() < 0.34f && distance > 0) {
+                    float length = Math.min(distance, 155);
+                    float ux = dx / distance;
+                    float uy = dy / distance;
+                    for (int i = 0; i < 3; i++) {
+                        float along = length * (0.25f + i * 0.25f);
+                        drawEffect("fx-flame", "loop", shot.age() + i * 0.06f,
+                                shot.startX() + ux * along, shot.startY() + uy * along,
+                                20 + i * 14, 70 + i * 10, angle, false);
+                    }
+                }
+            } else if (id.equals("shotgun")) {
+                if (shot.age() < 0.18f && distance > 0) {
+                    float travel = Math.min(1, shot.age() / 0.18f);
+                    float direction = (float) Math.atan2(dy, dx);
+                    for (int i = -2; i <= 2; i++) {
+                        float ray = direction + i * 0.22f;
+                        float x = shot.startX() + (float) Math.cos(ray) * distance * travel;
+                        float y = shot.startY() + (float) Math.sin(ray) * distance * travel;
+                        drawEffect("fx-bullet", "fly", shot.age(), x, y, 7, 15,
+                                (float) Math.toDegrees(ray) - 90, false);
+                    }
+                }
+            } else {
+                String projectile = "fx-bullet";
+                if (id.equals("bow")) {
+                    projectile = "fx-bow-bolt";
+                } else if (id.equals("grenade")) {
+                    projectile = "fx-grenade";
+                } else if (id.equals("grenade-launcher")) {
+                    projectile = "fx-launcher-shell";
+                }
+                float travelTime = id.equals("sniper") ? 0.08f : 0.18f;
+                float travel = Math.min(1, shot.age() / travelTime);
+                float x = shot.startX() + dx * travel;
+                float y = shot.startY() + dy * travel;
+                if (travel < 1) {
+                    drawEffect(projectile, "fly", shot.age(), x, y,
+                            id.equals("sniper") ? 6 : 10, 20, angle, false);
+                } else {
+                    boolean explosion = shot.radius() > 0;
+                    float effectAge = shot.age() - travelTime;
+                    if (explosion) {
+                        SpriteSheet explosionSheet = sprites.get("fx-explosion");
+                        if (explosionSheet != null) {
+                            effectAge *= explosionSheet.duration("play") / 1000f / (0.8f - travelTime);
+                        }
+                    }
+                    drawEffect(explosion ? "fx-explosion" : "fx-hit", "play", effectAge,
+                            shot.targetX(), shot.targetY(), explosion ? 56 : 20, explosion ? 56 : 20, 0, true);
+                }
+            }
+            drawEffect("fx-muzzle-flash", "play", shot.age(), shot.startX(), shot.startY() + 16,
+                    24, 24, angle, true);
+        }
+        for (Enemy enemy : battle.getEnemies()) {
+            if (enemy.isShotVisible() && enemy.getHp() > 0) {
+                float age = 0.12f - enemy.getShotTimeRemaining();
+                float travel = Math.max(0, Math.min(1, age / 0.12f));
+                float y = enemy.getY() + (BARRICADE_Y + BARRICADE_HEIGHT - enemy.getY()) * travel;
+                drawEffect("fx-enemy-bullet", "fly", age, enemy.getX(), y, 10, 20, 180, false);
+            }
         }
     }
 
@@ -1574,17 +1979,19 @@ public class ShelterPrototype extends ApplicationAdapter {
             drawUiButton(true, false, 290, middle - 230, 196, 60);
             RunResult result = session.getResult();
             font.draw(batch, result.victory() ? "VICTORY" : "RESULT", 215, middle + 225);
-            font.draw(batch, "Wave: " + result.reachedWave(), 70, middle + 175);
-            font.draw(batch, "Completed waves: " + result.completedWaves(), 70, middle + 135);
-            font.draw(batch, "Enemies killed: " + result.kills(), 70, middle + 95);
-            font.draw(batch, "Gold earned: " + result.gold(), 70, middle + 55);
-            font.draw(batch, "Score: " + result.score(), 70, middle + 15);
-            font.draw(batch, "Best score: " + records.getBestScore(), 70, middle - 25);
+            font.draw(batch, "Wave: " + result.reachedWave(), 70, middle + 190);
+            font.draw(batch, "Completed waves: " + result.completedWaves(), 70, middle + 160);
+            font.draw(batch, "Enemies killed: " + result.kills(), 70, middle + 130);
+            font.draw(batch, "Gold earned: " + result.goldEarned(), 70, middle + 100);
+            font.draw(batch, "Gold spent: " + result.goldSpent(), 70, middle + 70);
+            font.draw(batch, "Gold remaining: " + result.gold(), 70, middle + 40);
+            font.draw(batch, "Score: " + result.score(), 70, middle + 10);
+            font.draw(batch, "Best score: " + records.getBestScore(), 70, middle - 20);
             if (newRecord) {
-                font.draw(batch, "New record!", 70, middle - 65);
+                font.draw(batch, "New record!", 70, middle - 50);
             }
             if (records.hasError()) {
-                font.draw(batch, "Record not saved", 70, middle - 105);
+                font.draw(batch, "Record not saved", 70, middle - 80);
             }
             font.draw(batch, "Return", 85, middle - 192);
             font.draw(batch, "Restart", 320, middle - 192);
@@ -1643,7 +2050,7 @@ public class ShelterPrototype extends ApplicationAdapter {
             return;
         }
         SpriteSheet previous = sprites.get(name);
-        if (previous == null && !name.startsWith("ui-")) {
+        if (previous == null && !SpriteCatalog.NAMES.contains(name)) {
             throw new IllegalArgumentException("Unknown sprite: " + name);
         }
         SpriteSheet replacement = new SpriteSheet(png, json);
@@ -1678,6 +2085,9 @@ public class ShelterPrototype extends ApplicationAdapter {
         cancelSelection();
         spaceHeld = false;
         session.pause();
+        if (audio != null) {
+            audio.pause();
+        }
         Gdx.app.log(TAG, "pause");
     }
 
@@ -1685,12 +2095,18 @@ public class ShelterPrototype extends ApplicationAdapter {
     public void resume() {
         paused = false;
         skipNextDelta = true;
+        if (audio != null) {
+            audio.resume();
+        }
         Gdx.app.log(TAG, "resume");
     }
 
     @Override
     public void dispose() {
         Gdx.input.setInputProcessor(null);
+        if (audio != null) {
+            audio.dispose();
+        }
         shapes.dispose();
         batch.dispose();
         font.dispose();

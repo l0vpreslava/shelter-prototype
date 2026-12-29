@@ -39,7 +39,7 @@ public class GameSessionTest {
         assertTrue(session.startWave());
         Battle oldBattle = session.getBattle();
         session.update(1, 864);
-        session.getBarricade().takeDamage(100);
+        session.getBarricade().takeDamage(1000);
         session.update(0.1f, 864);
         assertEquals(GameSession.State.GAME_OVER, session.getState());
 
@@ -47,7 +47,7 @@ public class GameSessionTest {
         TestFixtures.confirmExpansion(session);
         assertTrue(session.startWave());
         assertNotSame(oldBattle, session.getBattle());
-        assertEquals(100, session.getBarricade().getHp());
+        assertEquals(1000, session.getBarricade().getHp());
         assertEquals(0, session.getBattle().getKills());
         assertEquals(4, session.getWave().getRemainingSpawns());
         assertTrue(session.getBattle().getEnemies().isEmpty());
@@ -62,7 +62,7 @@ public class GameSessionTest {
         assertTrue(session.startWave());
         session.update(2.5f, 864);
         for (Enemy enemy : session.getBattle().getEnemies()) {
-            enemy.takeDamage(15);
+            enemy.takeDamage(enemy.getHp());
         }
         session.update(0.1f, 864);
         TestFixtures.resolveChoices(session);

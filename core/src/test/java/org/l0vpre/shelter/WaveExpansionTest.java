@@ -19,7 +19,7 @@ public class WaveExpansionTest {
         session.start();
         TestFixtures.confirmExpansion(session);
         assertTrue(session.startWave());
-        for (int i = 0; i < 80; i++) {
+        for (int i = 0; i < 800; i++) {
             session.getProgress().rewardKill();
         }
         session.update(0.1f, 864);
@@ -35,14 +35,14 @@ public class WaveExpansionTest {
         session.start();
         TestFixtures.confirmExpansion(session);
         assertTrue(session.startWave());
-        for (int i = 0; i < 80; i++) {
+        for (int i = 0; i < 800; i++) {
             session.getProgress().rewardKill();
         }
         session.update(0.1f, 864);
         resolveTraits(session);
         session.update(2.5f, 864);
         for (Enemy enemy : session.getBattle().getEnemies()) {
-            enemy.takeDamage(15);
+            enemy.takeDamage(enemy.getHp());
         }
         session.update(0.1f, 864);
         assertEquals(GameSession.State.PREPARING, session.getState());
@@ -53,7 +53,7 @@ public class WaveExpansionTest {
     }
 
     @Test
-    public void beforeWaveFiveExpandsOnceThenEntersShop() throws Exception {
+    public void beforeWaveFourExpandsOnceThenEntersShop() throws Exception {
         GameSession session = new GameSession();
         session.start();
         TestFixtures.confirmExpansion(session);
@@ -61,20 +61,20 @@ public class WaveExpansionTest {
         Field completed = GameSession.class.getDeclaredField("completedWaves");
         wave.setAccessible(true);
         completed.setAccessible(true);
-        wave.setInt(session, 3);
-        completed.setInt(session, 3);
+        wave.setInt(session, 2);
+        completed.setInt(session, 2);
         assertTrue(session.startWave());
-        assertEquals(4, session.getCurrentWave());
+        assertEquals(3, session.getCurrentWave());
         session.update(5, 864);
         assertEquals(0, session.getWave().getRemainingSpawns());
         for (Enemy enemy : session.getBattle().getEnemies()) {
             enemy.takeDamage(1000);
         }
         session.update(0.1f, 864);
-        assertEquals(4, session.getCompletedWaves());
+        assertEquals(3, session.getCompletedWaves());
         resolveTraits(session);
         assertEquals(GameSession.State.EXPANDING, session.getState());
-        assertEquals(5, session.getExpansionWave());
+        assertEquals(4, session.getExpansionWave());
         assertEquals(6, session.getExpansion().getRemaining());
         assertTrue(session.getInventory().getFinds().isEmpty());
         session.pause();
@@ -88,7 +88,7 @@ public class WaveExpansionTest {
         assertEquals(3, session.getInventory().getFinds().size());
         assertFalse(session.confirmExpansion());
         assertTrue(session.startWave());
-        assertEquals(5, session.getCurrentWave());
+        assertEquals(4, session.getCurrentWave());
     }
 
     @Test
@@ -109,6 +109,8 @@ public class WaveExpansionTest {
         assertEquals(GameSession.State.PREPARING, session.getState());
         assertTrue(session.startWave());
         session.update(2.5f, 864);
+        session.getProgress().rewardKill();
+        session.getProgress().rewardKill();
         assertTrue(session.useAbility());
         assertEquals(GameSession.State.CHOOSING_TRAIT, session.getState());
         assertTrue(session.selectTrait(2));

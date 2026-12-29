@@ -1,0 +1,26 @@
+@startuml
+left to right direction
+skinparam backgroundColor white
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 16
+skinparam nodesep 8
+skinparam ranksep 14
+skinparam padding 2
+actor "Игрок" as Player
+rectangle "Shelter Prototype" {
+ usecase "Начать забег" as A
+ usecase "Подготовить инвентарь: перенос и слияние" as B
+ usecase "Обновить находки (Refresh)" as C
+ usecase "Расширить инвентарь (Expand)" as D
+ usecase "Начать автоматическую волну" as E
+ usecase "Выбрать и подтвердить trait" as G
+ usecase "Поставить на паузу / открыть меню" as H
+}
+Player -- A
+Player -- B
+Player -- C
+Player -- D
+Player -- E
+Player -- G
+Player -- H
+@enduml

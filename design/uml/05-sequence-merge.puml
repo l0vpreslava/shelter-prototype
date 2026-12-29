@@ -1,0 +1,38 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 18
+actor "Игрок" as Player
+participant "ShelterPrototype / InputAdapter" as UI
+participant "Inventory" as Inv
+participant "Backpack" as Bag
+participant "ItemInstance" as Item
+Player -> UI: touchUp(...)
+UI -> Inv: drop(source, row, column)
+activate Inv
+Inv -> Inv: canDrop(source, row, column)
+loop для каждой занятой клетки
+  Inv -> Bag: isOpen(row, column)
+  Bag --> Inv: true
+end
+Inv -> Inv: targetsAt(source, row, column)
+loop для каждой клетки формы
+  Inv -> Bag: itemAt(row, column)
+  Bag --> Inv: occupant
+end
+Inv -> Inv: canMerge(source, target)
+Inv -> Bag: getPlacements() / isOpen() / itemAt()
+Bag --> Inv: проверка места цели
+Inv --> Inv: true
+Inv -> Inv: targetsAt(...) и canMerge(...)
+Inv -> Inv: merge(source, target)
+Inv -> Inv: canMerge(source, target)
+create Item
+Inv -> Item: <<create>> new ItemInstance(definition, quality + 1)
+Item --> Inv: improved
+Inv -> Bag: remove(source); remove(target)
+Inv -> Bag: place(improved, targetRow, targetColumn)
+Bag --> Inv: true
+Inv --> UI: true
+UI --> Player: обновлённый рюкзак
+@enduml

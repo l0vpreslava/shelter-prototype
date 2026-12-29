@@ -63,7 +63,8 @@ public class Playtest {
                     }
                 }
             }
-            if (round == 0 && session.getRefreshesRemaining() > 0) {
+            if (!minimal && round == 0 && (session.getRefreshCost() == 0
+                    || session.getProgress().getGold() >= 2L * session.getRefreshCost())) {
                 session.refreshFinds();
             } else {
                 break;
@@ -76,7 +77,7 @@ public class Playtest {
 
     private static void choose(GameSession session) {
         int best = 0;
-        double bestScore = -1;
+        double bestScore = Double.NEGATIVE_INFINITY;
         for (int i = 0; i < session.getTraitOffers().size(); i++) {
             TraitOffer offer = session.getTraitOffers().get(i);
             double weight;
@@ -99,6 +100,7 @@ public class Playtest {
                     weight = 0.6;
             }
             double score = weight * offer.bonus();
+            if (minimal) score = -score;
             if (score > bestScore) {
                 bestScore = score;
                 best = i;
@@ -111,7 +113,7 @@ public class Playtest {
     public static void main(String[] args) {
         long seed = Long.parseLong(args[0]);
         minimal = args.length > 1 && args[1].equals("minimal");
-        GameSession session = new GameSession(new Random(seed), new Random(seed + 10000));
+        GameSession session = new GameSession(new Random(seed), new Random(seed + 10000), new Random(seed + 20000));
         session.start();
         double virtualTime = 0;
         int loops = 0;
@@ -139,7 +141,7 @@ public class Playtest {
                                 lastWave, session.getBarricade().getHp(), session.getProgress().getLevel(),
                                 session.getBattle().getWeaponCount(), loadout);
                     }
-                    if (args.length < 2 && session.getAbilityCooldown() <= 0 && session.getBattle().getEnemies().size() >= 3) {
+                    if (!minimal && (args.length < 2 || !args[1].equals("no-pulse")) && session.getAbilityCooldown() <= 0 && session.getBattle().getEnemies().size() >= 3) {
                         session.useAbility();
                     }
                     session.update(0.1f, CombatLayout.spawnY(960));
@@ -149,8 +151,10 @@ public class Playtest {
                     throw new IllegalStateException("unexpected " + session.getState());
             }
         }
-        System.out.printf("RESULT seed=%d state=%s time=%.2f wave=%d complete=%d hp=%d level=%d kills=%d refresh=%d loops=%d%n", seed,
+        System.out.printf("RESULT seed=%d state=%s time=%.2f wave=%d complete=%d hp=%d level=%d kills=%d freeRefresh=%d paidRefresh=%d gold=%d earned=%d spent=%d loops=%d%n", seed,
                 session.getState(), virtualTime, session.getCurrentWave(), session.getCompletedWaves(), session.getBarricade().getHp(),
-                session.getProgress().getLevel(), session.getBattle().getKills(), session.getRefreshesRemaining(), loops);
+                session.getProgress().getLevel(), session.getBattle().getKills(), session.getRefreshesRemaining(),
+                session.getPaidRefreshes(), session.getProgress().getGold(), session.getProgress().getGoldEarned(),
+                session.getProgress().getGoldSpent(), loops);
     }
 }

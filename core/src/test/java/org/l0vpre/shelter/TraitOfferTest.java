@@ -42,6 +42,9 @@ public class TraitOfferTest {
         TestFixtures.confirmExpansion(session);
         assertTrue(session.startWave());
         session.update(2.5f, 864);
+        for (int i = 0; i < 10; i++) {
+            session.getProgress().rewardKill();
+        }
         assertTrue(session.useAbility());
         assertEquals(GameSession.State.CHOOSING_TRAIT, session.getState());
         List<TraitOffer> offers = session.getTraitOffers();

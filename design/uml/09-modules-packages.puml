@@ -1,0 +1,20 @@
+@startuml
+left to right direction
+skinparam backgroundColor white
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 20
+package "Gradle :core" as core {
+ rectangle "UI: ShelterPrototype, RecordStore\n(логическая группа)" as ui
+ rectangle "Состояние: GameSession, RunProgress\n(логическая группа)" as state
+ rectangle "Инвентарь: Inventory, Backpack\n(логическая группа)" as inventory
+ rectangle "Бой: Battle, WaveController\n(логическая группа)" as battle
+}
+package "Gradle :lwjgl3" as desktop {
+ rectangle "Lwjgl3Launcher\nDesktopDevPrototype"
+}
+package "Gradle :android" as android {
+ rectangle "AndroidLauncher"
+}
+desktop ..> ui : depends on
+android ..> ui : depends on
+@enduml

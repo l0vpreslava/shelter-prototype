@@ -27,8 +27,8 @@ public class PierceTraitTest {
         assertEquals(0.93f, progress.reloadMultiplier(AttackCategory.PIERCE), 0.0001f);
         assertEquals(1, progress.getTraitCount(TraitType.PIERCE_DAMAGE));
         assertEquals(1, progress.getTraitCount(TraitType.PIERCE_RELOAD));
-        assertEquals("Bow Gun", damage.appliesTo());
-        assertEquals("Bow Gun", reload.appliesTo());
+        assertEquals("Pierce weapons", damage.appliesTo());
+        assertEquals("Pierce weapons", reload.appliesTo());
         assertEquals(1, progress.getObtainedTraits().get(0).count());
     }
 

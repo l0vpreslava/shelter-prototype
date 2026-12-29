@@ -51,19 +51,19 @@ public class WeaponLimitTest {
     public void activeWeaponCooldownsAreIndependentAndReadOnly() {
         Inventory inventory = TestFixtures.inventory();
         ItemInstance pistol = inventory.getBackpack().itemAt(3, 3);
-        Battle battle = new Battle(new Barricade(100), 270, 210, 304);
+        Battle battle = new Battle(new Barricade(100), 270, 210, 304, null, TestFixtures.noCrit());
         battle.setWeapons(inventory.getBackpack());
-        battle.addEnemy(new MeleeEnemy(270, 400, 30, 0));
+        battle.addEnemy(new MeleeEnemy(270, 400, 1000, 0));
         battle.update(0.1f);
-        assertEquals(1, battle.getCooldown(pistol), 0.001f);
+        assertEquals(3.5f, battle.getCooldown(pistol), 0.001f);
         ItemInstance grenade = new ItemInstance(Weapons.grenade(), 1);
         assertTrue(inventory.addFind(grenade));
         assertTrue(inventory.toBackpack(grenade, 4, 3));
         battle.setWeapons(inventory.getBackpack());
         assertEquals(0, battle.getCooldown(grenade), 0);
         battle.update(0.1f);
-        assertEquals(0.9f, battle.getCooldown(pistol), 0.001f);
-        assertEquals(3, battle.getCooldown(grenade), 0.001f);
+        assertEquals(3.4f, battle.getCooldown(pistol), 0.001f);
+        assertEquals(4, battle.getCooldown(grenade), 0.001f);
         assertThrows(UnsupportedOperationException.class, () -> battle.getActiveWeapons().clear());
     }
 }

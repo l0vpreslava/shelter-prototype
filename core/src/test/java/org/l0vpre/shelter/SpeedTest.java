@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 
 public class SpeedTest {
     private GameSession run(int speed, int frames, float delta) {
-        GameSession session = new GameSession();
+        GameSession session = new GameSession(new java.util.Random(1), new java.util.Random(2), TestFixtures.noCrit());
         session.start();
         TestFixtures.confirmExpansion(session);
         for (int i = 1; i < speed; i++) {
@@ -26,9 +26,9 @@ public class SpeedTest {
         GameSession lowerFps = run(1, 180, 1f / 30);
         GameSession two = run(2, 180, 1f / 60);
         GameSession three = run(3, 120, 1f / 60);
-        assertEquals(1, one.getBattle().getKills());
-        assertEquals(5, one.getProgress().getGold());
-        assertEquals(10, one.getProgress().getXp(), 0.001);
+        assertEquals(2, one.getBattle().getKills());
+        assertEquals(100, one.getProgress().getGold());
+        assertEquals(20, one.getProgress().getXp(), 0.001);
         for (GameSession other : new GameSession[]{lowerFps, two, three}) {
             assertEquals(one.getWave().getRemainingSpawns(), other.getWave().getRemainingSpawns());
             assertEquals(one.getBattle().getKills(), other.getBattle().getKills());

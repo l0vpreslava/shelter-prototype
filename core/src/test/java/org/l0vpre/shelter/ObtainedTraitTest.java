@@ -31,6 +31,8 @@ public class ObtainedTraitTest {
         TestFixtures.confirmExpansion(session);
         assertTrue(session.startWave());
         session.update(2.5f, CombatLayout.spawnY(960));
+        session.getProgress().rewardKill();
+        session.getProgress().rewardKill();
         assertTrue(session.useAbility());
         assertEquals(GameSession.State.CHOOSING_TRAIT, session.getState());
         TraitOffer offer = session.getTraitOffers().get(0);
@@ -45,9 +47,9 @@ public class ObtainedTraitTest {
 
     @Test
     public void descriptionsReflectEachEffectAndRarity() {
-        assertEquals("Pistol", new TraitOffer(TraitType.NORMAL_DAMAGE, TraitRarity.BLUE).appliesTo());
-        assertEquals("Grenade", new TraitOffer(TraitType.AREA_DAMAGE, TraitRarity.BLUE).appliesTo());
-        assertEquals("Grenade", new TraitOffer(TraitType.AREA_RELOAD, TraitRarity.BLUE).appliesTo());
+        assertEquals("Normal weapons", new TraitOffer(TraitType.NORMAL_DAMAGE, TraitRarity.BLUE).appliesTo());
+        assertEquals("AoE weapons", new TraitOffer(TraitType.AREA_DAMAGE, TraitRarity.BLUE).appliesTo());
+        assertEquals("AoE weapons", new TraitOffer(TraitType.AREA_RELOAD, TraitRarity.BLUE).appliesTo());
         assertEquals("All weapons", new TraitOffer(TraitType.RELOAD, TraitRarity.BLUE).appliesTo());
         assertEquals("All kills", new TraitOffer(TraitType.XP_GAIN, TraitRarity.BLUE).appliesTo());
         for (TraitType type : TraitType.values()) {

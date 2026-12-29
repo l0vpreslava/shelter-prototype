@@ -13,12 +13,12 @@ public class RunResultTest {
         session.getBattle().addEnemy(new MeleeEnemy(900, 600, 15, 0));
         assertTrue(session.useAbility());
         assertEquals(1, session.getBattle().getKills());
-        session.getBarricade().takeDamage(98);
-        session.getBattle().addEnemy(new MeleeEnemy(120, CombatLayout.STOP_Y, 100, 0));
+        session.getBarricade().takeDamage(998);
+        session.getBattle().addEnemy(new MeleeEnemy(120, CombatLayout.STOP_Y, 1000, 0));
         session.update(1.1f, CombatLayout.spawnY(960));
         assertEquals(GameSession.State.GAME_OVER, session.getState());
         RunResult result = session.getResult();
-        assertEquals(new RunResult(false, 1, 0, 1, 5), result);
+        assertEquals(new RunResult(false, 1, 0, 1, 50), result);
         session.update(10, CombatLayout.spawnY(1400));
         assertSame(result, session.getResult());
         session.menu();
@@ -47,7 +47,7 @@ public class RunResultTest {
         session.start();
         TestFixtures.confirmExpansion(session);
         assertTrue(session.startWave());
-        session.getBarricade().takeDamage(100);
+        session.getBarricade().takeDamage(1000);
         assertFalse(session.useAbility());
         assertEquals(new RunResult(false, 1, 0, 0, 0), session.getResult());
         assertEquals(GameSession.State.GAME_OVER, session.getState());

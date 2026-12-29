@@ -1,0 +1,24 @@
+@startuml
+top to bottom direction
+skinparam backgroundColor white
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 16
+skinparam nodesep 30
+skinparam ranksep 35
+[*] --> MENU
+MENU --> EXPANDING : start()
+EXPANDING --> PREPARING : confirmExpansion()
+PREPARING --> PLAYING : startWave()
+PLAYING --> CHOOSING_TRAIT : showPendingChoices()
+CHOOSING_TRAIT --> PLAYING : confirmTrait()
+CHOOSING_TRAIT --> EXPANDING : [расширение]
+CHOOSING_TRAIT --> PREPARING : [снабжение]
+PLAYING --> EXPANDING : completeWave()
+PLAYING --> PREPARING : completeWave()
+PLAYING --> VICTORY : [последняя волна]
+PLAYING --> GAME_OVER : [поражение]
+GAME_OVER --> MENU : menu()
+VICTORY --> MENU : menu()
+PLAYING -right-> PAUSED : pause()
+PAUSED -right-> PLAYING : resume()
+@enduml

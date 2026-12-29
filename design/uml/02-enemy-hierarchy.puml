@@ -1,0 +1,40 @@
+@startuml
+' Снимок исходного кода: 07.12.2026, пакет org.l0vpre.shelter
+skinparam backgroundColor white
+skinparam classBackgroundColor white
+skinparam classBorderColor #333333
+skinparam classFontName DejaVu Sans
+skinparam classFontSize 18
+skinparam linetype ortho
+hide empty members
+abstract class Enemy {
+  - x: float
+  - y: float
+  - hp: float
+  - speed: float
+  + update(delta: float, stopY: float): void
+  + attack(delta: float, stopY: float, barricade: Barricade): void
+  + takeDamage(damage: float): void
+  {abstract} + getStopY(barricadeStopY: float): float
+  {abstract} + getAttackInterval(): float
+  {abstract} + getSpriteName(): String
+  + getAttackDamage(): int
+}
+class MeleeEnemy {
+  + getStopY(barricadeStopY: float): float
+  + getAttackInterval(): float
+  + getSpriteName(): String
+}
+class RangedEnemy {
+  + getStopY(barricadeStopY: float): float
+  + getAttackInterval(): float
+  + getSpriteName(): String
+}
+class BossEnemy {
+  + getSpriteName(): String
+  + getAttackDamage(): int
+}
+Enemy <|-- MeleeEnemy
+Enemy <|-- RangedEnemy
+MeleeEnemy <|-- BossEnemy
+@enduml

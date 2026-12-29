@@ -1,0 +1,13 @@
+@startuml
+top to bottom direction
+skinparam backgroundColor white
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 18
+object "ui : ShelterPrototype / InputAdapter" as ui
+object "inventory : Inventory" as inv
+object "improved : ItemInstance" as item
+object "backpack : Backpack" as bag
+ui --> inv : 1: drop(source, row, column)
+inv --> item : 2: «create» ItemInstance(...)
+inv --> bag : 3: place(improved, ...)
+@enduml

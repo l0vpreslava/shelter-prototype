@@ -20,7 +20,7 @@ public class BattleDamageTest {
                     ItemInstance weapon = new ItemInstance(type == 0 ? Weapons.pistol() : Weapons.grenade(), quality);
                     assertTrue(inventory.addFind(weapon));
                     assertTrue(inventory.toBackpack(weapon, 3, 3));
-                    Battle battle = new Battle(new Barricade(100), 270, 210, 304, progress);
+                    Battle battle = new Battle(new Barricade(100), 270, 210, 304, progress, TestFixtures.noCrit());
                     battle.setWeapons(inventory.getBackpack());
                     Enemy target = new MeleeEnemy(270, 400, 1000, 0);
                     battle.addEnemy(target);

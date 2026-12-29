@@ -17,22 +17,14 @@ public class ShimmerGeometryTest {
     }
 
     @Test
-    public void diagonalBandStaysWithinOccupiedCellAndSkipsDistantEmptyCell() {
-        float[] vertices = ShimmerGeometry.clip(0, 0, 52, 0, 4);
-        assertTrue(vertices.length >= 6);
-        boolean diagonalEdge = false;
-        for (int i = 0; i < vertices.length; i += 2) {
-            float x = vertices[i];
-            float y = vertices[i + 1];
-            assertTrue(x >= 0 && x <= 52 && y >= 0 && y <= 52);
-            assertTrue(Math.abs(x - y) <= 4.001f);
-            int next = (i + 2) % vertices.length;
-            if (Math.abs(x - y - (vertices[next] - vertices[next + 1])) < 0.001f
-                    && Math.abs(x - vertices[next]) > 1 && Math.abs(y - vertices[next + 1]) > 1) {
-                diagonalEdge = true;
-            }
-        }
-        assertTrue(diagonalEdge);
-        assertEquals(0, ShimmerGeometry.clip(112, 0, 52, 0, 4).length);
+    public void pixelGridMakesDiagonalStepsAndLeavesDistantCellsUnlit() {
+        assertEquals(4, ShimmerGeometry.PIXEL_SIZE);
+        assertEquals(3, ShimmerGeometry.brightness(24, 24, 0));
+        assertEquals(3, ShimmerGeometry.brightness(28, 28, 0));
+        assertEquals(0, ShimmerGeometry.brightness(48, 24, 0));
+        assertEquals(1, ShimmerGeometry.brightness(40, 24, 0));
+        assertEquals(ShimmerGeometry.brightness(24, 24, 0),
+                ShimmerGeometry.brightness(24, 24, 1));
+        assertEquals(0, ShimmerGeometry.brightness(112, 0, 0));
     }
 }

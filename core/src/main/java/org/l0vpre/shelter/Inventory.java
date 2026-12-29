@@ -8,6 +8,25 @@ public class Inventory {
     public static final int MAX_WEAPONS = 16;
     private final Backpack backpack = new Backpack();
     private final ArrayList<ItemInstance> finds = new ArrayList<>();
+    private GameEventSink eventSink = GameEventSink.NONE;
+
+    public void setEventSink(GameEventSink sink) {
+        eventSink = GameEventSink.safe(sink);
+    }
+
+    private void emitPlace(ItemInstance item) {
+        eventSink.emit(GameEvent.of(GameEvent.Type.ITEM_PLACE,
+                item.getDefinition().getId(), item.getQuality()));
+    }
+
+    private Placement placementOf(ItemInstance item) {
+        for (Placement placement : backpack.getPlacements()) {
+            if (placement.item() == item) {
+                return placement;
+            }
+        }
+        return null;
+    }
 
     public Backpack getBackpack() {
         return backpack;
@@ -31,12 +50,18 @@ public class Inventory {
         }
         backpack.remove(item);
         finds.add(item);
+        emitPlace(item);
         return true;
     }
 
     public boolean toBackpack(ItemInstance item, int row, int column) {
         if (containsInBackpack(item)) {
-            return backpack.move(item, row, column);
+            Placement current = placementOf(item);
+            boolean moved = backpack.move(item, row, column);
+            if (moved && (current == null || current.row() != row || current.column() != column)) {
+                emitPlace(item);
+            }
+            return moved;
         }
         if (!finds.contains(item) || !canAdd(item) || !backpack.canPlace(item, row, column)) {
             return false;
@@ -45,6 +70,7 @@ public class Inventory {
             return false;
         }
         finds.remove(item);
+        emitPlace(item);
         return true;
     }
 
@@ -52,7 +78,6 @@ public class Inventory {
         if (source == null || target == null || source == target
                 || (!containsInBackpack(source) && !finds.contains(source))
                 || (!containsInBackpack(target) && !finds.contains(target))
-                || !source.getDefinition().isWeapon() || !target.getDefinition().isWeapon()
                 || !source.getDefinition().getId().equals(target.getDefinition().getId())
                 || !source.getDefinition().getCells().equals(target.getDefinition().getCells())
                 || source.getQuality() != target.getQuality() || target.getQuality() >= ItemInstance.MAX_QUALITY) {
@@ -104,6 +129,8 @@ public class Inventory {
             finds.remove(source);
             backpack.remove(source);
         }
+        eventSink.emit(GameEvent.of(GameEvent.Type.ITEM_MERGE,
+                improved.getDefinition().getId(), improved.getQuality()));
         return true;
     }
 
@@ -163,9 +190,18 @@ public class Inventory {
             finds.add(target);
         }
         if (finds.remove(source)) {
-            return backpack.place(source, row, column);
+            boolean placed = backpack.place(source, row, column);
+            if (placed) {
+                emitPlace(source);
+            }
+            return placed;
         }
-        return backpack.move(source, row, column);
+        Placement current = placementOf(source);
+        boolean moved = backpack.move(source, row, column);
+        if (moved && (current == null || current.row() != row || current.column() != column)) {
+            emitPlace(source);
+        }
+        return moved;
     }
 
     public boolean takeFind(ItemInstance item) {

@@ -37,14 +37,14 @@ public class CombatLayoutTest {
         ItemInstance grenade = new ItemInstance(Weapons.grenade(), 1);
         session.update(0, CombatLayout.spawnY(1400));
         assertTrue(battle.getRange(pistol) > battle.getRange(grenade));
-        assertEquals(400, battle.getRange(grenade), 0);
+        assertEquals(412.5f, battle.getRange(grenade), 0);
         assertTrue(session.getInventory().addFind(grenade));
         assertTrue(session.getInventory().toBackpack(grenade, 4, 3));
         battle.setWeapons(session.getBackpack());
-        Enemy enemy = new MeleeEnemy(270, CombatLayout.HERO_Y + 500, 100, 0);
+        Enemy enemy = new MeleeEnemy(270, CombatLayout.HERO_Y + 500, 1000, 0);
         battle.addEnemy(enemy);
         battle.update(0.1f);
-        assertEquals(94, enemy.getHp());
+        assertEquals(840, enemy.getHp());
         assertTrue(battle.getCooldown(pistol) > 0);
         assertEquals(0, battle.getCooldown(grenade), 0);
     }
@@ -70,7 +70,7 @@ public class CombatLayoutTest {
         assertSame(enemy, battle.getEnemies().get(0));
         assertEquals(800, enemy.getY(), 0);
         assertEquals(100, enemy.getHp());
-        assertEquals(90, session.getBarricade().getHp());
+        assertEquals(990, session.getBarricade().getHp());
         assertEquals(xp, session.getProgress().getXp(), 0);
         assertTrue(battle.getRange(pistol) > previousRange);
     }

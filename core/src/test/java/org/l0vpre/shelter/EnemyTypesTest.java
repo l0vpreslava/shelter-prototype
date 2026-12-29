@@ -21,10 +21,10 @@ public class EnemyTypesTest {
         assertEquals(384, ranged.getY(), 0.001f);
         assertEquals(100, barricade.getHp());
         battle.update(1);
-        assertEquals(98, barricade.getHp());
+        assertEquals(80, barricade.getHp());
         assertFalse(ranged.isShotVisible());
         battle.update(0.5f);
-        assertEquals(96, barricade.getHp());
+        assertEquals(60, barricade.getHp());
         assertTrue(ranged.isShotVisible());
     }
 

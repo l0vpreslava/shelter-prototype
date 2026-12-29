@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980" role="img"><title>Диаграмма модулей и пакетов</title><rect width="100%" height="100%" fill="white"/><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#253142"/></marker></defs><style>text{font-family:Arial,sans-serif;fill:#1e2936;font-size:19px} .title{font-size:30px;font-weight:bold} .small{font-size:17px} .box{fill:white;stroke:#253142;stroke-width:2} .link{fill:none;stroke:#253142;stroke-width:2} .dash{stroke-dasharray:7 5}</style>
+<text x="55" y="55" class="title" text-anchor="start">Диаграмма модулей и пакетов</text>
+<text x="55" y="85" class="small" text-anchor="start">Три модуля Gradle; группы внутри core не являются Java-пакетами</text>
+<rect class="box" x="65" y="165" width="360" height="195" rx="0"/>
+<rect class="box" x="65" y="127" width="190" height="38" rx="0"/>
+<text x="83" y="153" class="" text-anchor="start">:lwjgl3</text>
+<rect class="box" x="65" y="565" width="360" height="195" rx="0"/>
+<rect class="box" x="65" y="527" width="190" height="38" rx="0"/>
+<text x="83" y="553" class="" text-anchor="start">:android</text>
+<rect class="box" x="650" y="165" width="870" height="610" rx="0"/>
+<rect class="box" x="650" y="127" width="190" height="38" rx="0"/>
+<text x="668" y="153" class="" text-anchor="start">:core</text>
+<text x="90" y="212" class="" text-anchor="start">org.l0vpre.shelter.lwjgl3</text>
+<text x="90" y="252" class="" text-anchor="start">Lwjgl3Launcher</text>
+<text x="90" y="285" class="" text-anchor="start">DesktopDevPrototype</text>
+<text x="90" y="612" class="" text-anchor="start">org.l0vpre.shelter.android</text>
+<text x="90" y="652" class="" text-anchor="start">AndroidLauncher</text>
+<text x="685" y="212" class="" text-anchor="start">org.l0vpre.shelter — один пакет</text>
+<rect class="box" x="690" y="260" width="350" height="140" rx="8"/>
+<text x="710" y="308" class="" text-anchor="start">UI и записи</text>
+<text x="710" y="348" class="small" text-anchor="start">ShelterPrototype · RecordStore</text>
+<text x="710" y="378" class="small" text-anchor="start">«логическая группа»</text>
+<rect class="box" x="1080" y="260" width="350" height="140" rx="8"/>
+<text x="1100" y="308" class="" text-anchor="start">Состояние сессии</text>
+<text x="1100" y="348" class="small" text-anchor="start">GameSession · RunProgress</text>
+<text x="1100" y="378" class="small" text-anchor="start">«логическая группа»</text>
+<rect class="box" x="690" y="490" width="350" height="140" rx="8"/>
+<text x="710" y="538" class="" text-anchor="start">Инвентарь</text>
+<text x="710" y="578" class="small" text-anchor="start">Inventory · Backpack</text>
+<text x="710" y="608" class="small" text-anchor="start">«логическая группа»</text>
+<rect class="box" x="1080" y="490" width="350" height="140" rx="8"/>
+<text x="1100" y="538" class="" text-anchor="start">Бой и волны</text>
+<text x="1100" y="578" class="small" text-anchor="start">Battle · WaveController</text>
+<text x="1100" y="608" class="small" text-anchor="start">«логическая группа»</text>
+<path class="link dash" d="M425 255 H650" marker-end="url(#arrow)"/>
+<text x="500" y="239" class="small" text-anchor="start">depends on</text>
+<path class="link dash" d="M425 655 H650" marker-end="url(#arrow)"/>
+<text x="500" y="639" class="small" text-anchor="start">depends on</text>
+</svg>

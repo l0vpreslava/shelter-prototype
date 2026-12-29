@@ -3,6 +3,7 @@ package org.l0vpre.shelter.lwjgl3;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import org.l0vpre.shelter.ShelterPrototype;
+import org.l0vpre.shelter.SpriteCatalog;
 
 import java.io.File;
 import java.io.IOException;
@@ -21,10 +22,7 @@ public class DesktopDevPrototype extends ShelterPrototype {
     private static final String TAG = "ShelterPrototype";
     private static final long POLL_MILLIS = 100;
     private static final long DEBOUNCE_MILLIS = 300;
-    private static final String[] NAMES = {
-            "hero", "enemy-melee", "enemy-ranged", "weapon-pistol", "weapon-grenade", "weapon-bow", "barricade",
-            "ui-panel", "ui-button", "ui-button-primary", "ui-slot"
-    };
+
 
     private record Revision(File file, long modified, long size) { }
 
@@ -46,7 +44,7 @@ public class DesktopDevPrototype extends ShelterPrototype {
 
     public DesktopDevPrototype(File artDirectory) {
         this.artDirectory = artDirectory.getAbsoluteFile();
-        for (String name : NAMES) {
+        for (String name : SpriteCatalog.NAMES) {
             assets.put(name, new AssetState());
         }
     }
@@ -71,8 +69,12 @@ public class DesktopDevPrototype extends ShelterPrototype {
                 name = "placeholder";
             }
         }
-        File sourceDirectory = name.startsWith("ui-")
-                ? new File(artDirectory.getParentFile(), "ui-drafts") : artDirectory;
+        File sourceDirectory = artDirectory;
+        if (name.startsWith("ui-")) {
+            sourceDirectory = new File(artDirectory.getParentFile(), "ui-drafts");
+        } else if (name.startsWith("fx-")) {
+            sourceDirectory = new File(artDirectory.getParentFile(), "fx-drafts");
+        }
         File aseprite = new File(sourceDirectory, name + ".aseprite");
         File ase = new File(sourceDirectory, name + ".ase");
         File source = aseprite;

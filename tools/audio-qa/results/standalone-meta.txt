@@ -1,0 +1,2 @@
+STANDALONE=/tmp/opencode/audio-standalone-final-20261207102825
+audio entries: 116

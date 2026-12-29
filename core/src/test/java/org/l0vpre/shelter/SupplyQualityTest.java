@@ -11,7 +11,7 @@ public class SupplyQualityTest {
 
         @Override
         public int nextInt(int bound) {
-            return bound == 3 ? 0 : rolls[index++ % rolls.length];
+            return bound == 17 ? 0 : rolls[index++ % rolls.length];
         }
     }
 

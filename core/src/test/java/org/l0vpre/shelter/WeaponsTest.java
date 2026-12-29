@@ -11,16 +11,16 @@ public class WeaponsTest {
         ItemInstance second = new ItemInstance(first.getDefinition(), 1);
         assertTrue(inventory.addFind(second));
         assertTrue(inventory.toBackpack(second, 4, 3));
-        Battle battle = new Battle(new Barricade(100), 270, 210, 304);
+        Battle battle = new Battle(new Barricade(100), 270, 210, 304, null, TestFixtures.noCrit());
         battle.setWeapons(inventory.getBackpack());
-        Enemy enemy = new MeleeEnemy(270, 400, 30, 0);
+        Enemy enemy = new MeleeEnemy(270, 400, 1000, 0);
         battle.addEnemy(enemy);
         battle.update(0.1f);
-        assertEquals(18, enemy.getHp());
+        assertEquals(680, enemy.getHp());
         assertTrue(inventory.leaveHere(second));
         battle.setWeapons(inventory.getBackpack());
-        battle.update(1);
-        assertEquals(12, enemy.getHp());
+        battle.update(3.5f);
+        assertEquals(520, enemy.getHp());
     }
 
     @Test
@@ -28,12 +28,12 @@ public class WeaponsTest {
         Inventory inventory = TestFixtures.inventory();
         ItemInstance first = inventory.getBackpack().itemAt(3, 3);
         ItemInstance second = new ItemInstance(first.getDefinition(), 1);
-        Battle battle = new Battle(new Barricade(100), 270, 210, 304);
+        Battle battle = new Battle(new Barricade(100), 270, 210, 304, null, TestFixtures.noCrit());
         battle.setWeapons(inventory.getBackpack());
-        Enemy enemy = new MeleeEnemy(270, 400, 12, 0);
+        Enemy enemy = new MeleeEnemy(270, 400, 320, 0);
         battle.addEnemy(enemy);
         battle.update(0.1f);
-        assertEquals(6, enemy.getHp());
+        assertEquals(160, enemy.getHp());
         assertTrue(inventory.addFind(second));
         assertTrue(inventory.toBackpack(second, 4, 3));
         battle.setWeapons(inventory.getBackpack());

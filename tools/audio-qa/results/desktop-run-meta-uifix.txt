@@ -1,0 +1,2 @@
+QA_PREFS=/tmp/opencode/audio-qa-prefs-uifix-20261207103526
+QA_HOME=/tmp/opencode/audio-qa-home-uifix-20261207103526

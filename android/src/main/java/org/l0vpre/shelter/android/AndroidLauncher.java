@@ -21,7 +21,6 @@ public class AndroidLauncher extends AndroidApplication {
 
         AndroidApplicationConfiguration config = new AndroidApplicationConfiguration();
         config.useImmersiveMode = true;
-        config.disableAudio = true;
 
         initialize(new ShelterPrototype(!tablet), config);
     }

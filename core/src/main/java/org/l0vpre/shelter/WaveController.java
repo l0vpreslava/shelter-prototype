@@ -5,6 +5,7 @@ public class WaveController {
 
     private final Battle battle;
     private final WaveDefinition definition;
+    private final int waveNumber;
     private int spawned;
     private float spawnTimer;
     private boolean complete;
@@ -15,6 +16,7 @@ public class WaveController {
 
     public WaveController(Battle battle, int waveNumber) {
         this.battle = battle;
+        this.waveNumber = waveNumber;
         this.definition = PrototypeWaves.forWave(waveNumber);
     }
 
@@ -42,9 +44,13 @@ public class WaveController {
             if (spawned < definition.enemyCount() && spawnTimer <= 0) {
                 float x = SPAWN_X[spawned % SPAWN_X.length];
                 boolean ranged = definition.rangedEnabled() && (spawned + 1) % 4 == 0;
-                battle.addEnemy(ranged
-                        ? new RangedEnemy(x, spawnY, definition.rangedHp(), 30)
-                        : new MeleeEnemy(x, spawnY, definition.meleeHp(), 35));
+                if (PrototypeWaves.isBossWave(waveNumber) && spawned == definition.enemyCount() - 1) {
+                    battle.addEnemy(new BossEnemy(x, spawnY, PrototypeWaves.bossHp(waveNumber), 25));
+                } else {
+                    battle.addEnemy(ranged
+                            ? new RangedEnemy(x, spawnY, definition.rangedHp(), 30)
+                            : new MeleeEnemy(x, spawnY, definition.meleeHp(), 35));
+                }
                 spawned++;
                 spawnTimer = definition.spawnInterval();
             }

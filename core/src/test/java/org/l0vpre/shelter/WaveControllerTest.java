@@ -15,7 +15,7 @@ public class WaveControllerTest {
         wave.update(0.1f, 864);
         assertEquals(1, battle.getEnemies().size());
         assertEquals(3, wave.getRemainingSpawns());
-        battle.getEnemies().get(0).takeDamage(15);
+        battle.getEnemies().get(0).takeDamage(10000);
         wave.update(0.6f, 864);
         assertTrue(battle.getEnemies().isEmpty());
         assertFalse(wave.isComplete());
@@ -34,7 +34,7 @@ public class WaveControllerTest {
         assertEquals(4, battle.getEnemies().size());
         assertFalse(wave.isComplete());
         for (Enemy enemy : battle.getEnemies()) {
-            enemy.takeDamage(15);
+            enemy.takeDamage(10000);
         }
         wave.update(0.1f, 864);
         assertTrue(wave.isComplete());

@@ -1,0 +1,5 @@
+[W][10:28:26.775191] pw.conf      | [          conf.c: 1209 pw_conf_load_conf_for_context()] setting config.name to client-rt.conf is deprecated, using client.conf
+[ShelterPrototype] audio initialized
+[ShelterPrototype] create
+[ShelterPrototype] resume
+[ShelterPrototype] pause

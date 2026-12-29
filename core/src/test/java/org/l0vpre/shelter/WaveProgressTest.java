@@ -7,7 +7,7 @@ public class WaveProgressTest {
     private void finishWave(GameSession session) {
         session.update(2.5f, 864);
         for (Enemy enemy : session.getBattle().getEnemies()) {
-            enemy.takeDamage(15);
+            enemy.takeDamage(enemy.getHp());
         }
         session.update(0.1f, 864);
         TestFixtures.resolveChoices(session);
@@ -50,7 +50,7 @@ public class WaveProgressTest {
         assertTrue(session.startWave());
         assertFalse(session.startWave());
         assertEquals(2, session.getCurrentWave());
-        session.getBarricade().takeDamage(100);
+        session.getBarricade().takeDamage(1000);
         session.update(0.1f, 864);
         assertEquals(GameSession.State.GAME_OVER, session.getState());
         assertEquals(2, session.getCurrentWave());

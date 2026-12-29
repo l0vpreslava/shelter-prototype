@@ -1,0 +1,117 @@
+[
+  {
+    "origin": "canonical",
+    "name": "placeholder.aseprite",
+    "sha256": "068cf1ec4c2a3eb5a43de3d0d3a7702b4eeb34111deccf108f955a04dcb47fb7"
+  },
+  {
+    "origin": "canonical",
+    "name": "enemy-melee.aseprite",
+    "sha256": "640dc57624f775501317ddad5cca6470a3329cd0428b41d72568dc56d628792c"
+  },
+  {
+    "origin": "canonical",
+    "name": "enemy-ranged.aseprite",
+    "sha256": "e10ad23cf59640babfd3d7271afbc31b41d86a6ca6bf5ec519ebc78ef1575010"
+  },
+  {
+    "origin": "canonical",
+    "name": "barricade.aseprite",
+    "sha256": "7e4ff5673c355094c3f89d1469230e331d042676ef3e983c0d7a7cddcca17e8e"
+  },
+  {
+    "origin": "canonical",
+    "name": "boss.aseprite",
+    "sha256": "4d9b934c3a8844abcb6a232cc292fe62ae9f1cc1e3d60969d1c548ecd0f1814a"
+  },
+  {
+    "origin": "canonical",
+    "name": "arena.aseprite",
+    "sha256": "bd41bf5ed9bcdca5a991f7c21390844baea1c51d27dad884cea9f514426921f0"
+  },
+  {
+    "origin": "canonical",
+    "name": "side-wall.aseprite",
+    "sha256": "f8e6ade795a8a46d0aeb65b35575064fb8a34f9e2f48aa95d3c1e9ce24750038"
+  },
+  {
+    "origin": "canonical",
+    "name": "weapon-pistol.aseprite",
+    "sha256": "d64300bb01873d73a5ed1a82465dd9eec5095cbf651c432bcdc590d43ecf8f47"
+  },
+  {
+    "origin": "canonical",
+    "name": "weapon-grenade.aseprite",
+    "sha256": "a6d57b993acf332aa8c542a7f9865e85f174d6154c3ae6c470e33e63dff84ab6"
+  },
+  {
+    "origin": "canonical",
+    "name": "weapon-bow.aseprite",
+    "sha256": "339bb9925216df6dd2c1c6bd3fca6570d8c4e4f2e4b5c95d1a8da153926f82b1"
+  },
+  {
+    "origin": "canonical",
+    "name": "hero.aseprite",
+    "sha256": "c84003657193f172a9d564b9cb15e08ee3b4e372e11fad9430d800f31ca92be7"
+  },
+  {
+    "origin": "canonical",
+    "name": "weapon-machinegun.aseprite",
+    "sha256": "adf37e7a7a619f6599b998eb7abf99f6f66213fd0dfaef81cfc9cc224f914a5e"
+  },
+  {
+    "origin": "shared",
+    "name": "placeholder.aseprite",
+    "sha256": "068cf1ec4c2a3eb5a43de3d0d3a7702b4eeb34111deccf108f955a04dcb47fb7"
+  },
+  {
+    "origin": "shared",
+    "name": "weapon-pistol.aseprite",
+    "sha256": "195d52d244be437a66de572916851c702597a9abcfd35fe755485cae3c1461b4"
+  },
+  {
+    "origin": "shared",
+    "name": "weapon-grenade.aseprite",
+    "sha256": "a6d57b993acf332aa8c542a7f9865e85f174d6154c3ae6c470e33e63dff84ab6"
+  },
+  {
+    "origin": "shared",
+    "name": "weapon-bow.aseprite",
+    "sha256": "339bb9925216df6dd2c1c6bd3fca6570d8c4e4f2e4b5c95d1a8da153926f82b1"
+  },
+  {
+    "origin": "shared",
+    "name": "hero.aseprite",
+    "sha256": "c84003657193f172a9d564b9cb15e08ee3b4e372e11fad9430d800f31ca92be7"
+  },
+  {
+    "origin": "shared",
+    "name": "barricade.aseprite",
+    "sha256": "898c01177d6fdfd6625315860aac8b90387f09204cb29dc851d2ffa1eb6d15bc"
+  },
+  {
+    "origin": "shared",
+    "name": "side-wall.aseprite",
+    "sha256": "e023079ea3d42623781af4a3a3bc9bf15aa25474f72bf18b5a34d1ee0d9382e7"
+  },
+  {
+    "origin": "shared",
+    "name": "arena.aseprite",
+    "sha256": "d864bd10ad498ef36383fa1442348c967028b4e41904044c4d6a1a1b6842f29e"
+  },
+  {
+    "origin": "shared",
+    "name": "enemy-ranged.aseprite",
+    "sha256": "93fddb657620a64b4ca52f21e572daa7e2310602644c165059e326b20c4b84cb"
+  },
+  {
+    "origin": "shared",
+    "name": "enemy-melee.aseprite",
+    "sha256": "71eb33cf5f03909cbaba9ef130c097a5b88f262c7cdcce7fc5e9ecb2893d961d"
+  },
+  {
+    "origin": "shared",
+    "name": "boss.aseprite",
+    "sha256": "0871d0c6e6692076c629f9cdf688a886a9dbbfe050fc7aeb69fcc830cebd8b36"
+  }
+]

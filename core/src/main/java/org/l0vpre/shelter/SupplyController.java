@@ -15,18 +15,12 @@ public class SupplyController {
 
     public void addFinds(Inventory inventory) {
         for (int i = 0; i < 3; i++) {
-            ItemDefinition definition;
-            switch (random.nextInt(3)) {
-                case 0:
-                    definition = Weapons.pistol();
-                    break;
-                case 1:
-                    definition = Weapons.grenade();
-                    break;
-                default:
-                    definition = Weapons.bow();
-                    break;
-            }
+            ItemDefinition[] catalog = {Weapons.pistol(), Weapons.machinegun(), Weapons.bow(), Weapons.grenade(),
+                    Weapons.shotgun(), Weapons.assaultRifle(), Weapons.grenadeLauncher(), Weapons.flamethrower(),
+                    Weapons.sniper(), Weapons.laser(), PassiveItems.of("coin"), PassiveItems.of("medal"),
+                    PassiveItems.of("spiked-barricade"), PassiveItems.of("silencer"), PassiveItems.of("scope"),
+                    PassiveItems.of("stimpack"), PassiveItems.of("toolbox")};
+            ItemDefinition definition = catalog[random.nextInt(catalog.length)];
             int roll = random.nextInt(PrototypeBalance.FIND_WEIGHT_GRAY + PrototypeBalance.FIND_WEIGHT_BLUE
                     + PrototypeBalance.FIND_WEIGHT_PURPLE + PrototypeBalance.FIND_WEIGHT_GOLD);
             int quality;

@@ -14,6 +14,16 @@ public class ItemGeometryTest {
     }
 
     @Test
+    public void authoredScopeAndMachineGunOccupyTheirVisibleCells() {
+        assertEquals(Arrays.asList(new Cell(0, 0), new Cell(1, 0)),
+                PassiveItems.of("scope").getCells());
+        assertEquals(Arrays.asList(new Cell(0, 0), new Cell(0, 1), new Cell(1, 1)),
+                Weapons.machinegun().getCells());
+        assertEquals(new Cell(0, 0), ItemGeometry.centeredAnchor(
+                new ItemInstance(Weapons.machinegun(), 1), 1f, 1f));
+    }
+
+    @Test
     public void handlesIrregularShapeAndNonzeroOffsetsWithoutClamping() {
         ItemDefinition shape = new ItemDefinition("L", Arrays.asList(
                 new Cell(-1, 2), new Cell(0, 2), new Cell(0, 3)));

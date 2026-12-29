@@ -1,0 +1,46 @@
+AUDIO-09..11 final QA summary — 07.12.2026
+
+GRADLE
+command: ./gradlew --offline :core:test --rerun-tasks :lwjgl3:installDist :lwjgl3:desktopJar :android:compileDebugJavaWithJavac -x exportArt
+exit: 0
+build: BUILD SUCCESSFUL, 26 tasks executed
+tests: 59 suites, 265 tests, 0 errors, 0 failures, 0 skipped
+android: :android:compileDebugJavaWithJavac succeeded (no APK/assemble/install/adb)
+jar: lwjgl3/build/libs/shelter-desktop.jar, 116 audio/sfx|music entries (114 files)
+log: tools/audio-qa/results/gradle-final-ui-fix.log (после UI-правки Sol)
+previous: gradle-final-after-fix.log (до UI-правки)
+
+DESKTOP HARNESS (in-project, real GL)
+exit: 0
+gdxAudio: com.badlogic.gdx.backends.lwjgl3.audio.OpenALLwjgl3Audio
+noDevice: false
+probe: Sound.play/stop returned voice id 0
+fixtures: menu/Expand/Shop/combat/paused/trait/result/Restart/16weapons3x/lifecycle
+cues: MENU, PREPARATION, BATTLE, DEFEAT, PREPARATION, BATTLE
+16weapons3x: 16 weapons, speed 3, active voices 2
+prefs: isolated setPreferencesConfig; QA_BASELINE bestScore=0 -> QA_FINAL=140
+screenshots: tools/audio-qa/results/desktop-*.png (10, upright after flip)
+log: tools/audio-qa/results/desktop-run-uifix.log
+qa paths: tools/audio-qa/results/desktop-run-meta-uifix.txt
+canonical QA prefs: /tmp/opencode/audio-qa-prefs-uifix-20261207103526
+
+SECOND PROCESS (same standalone QA prefs, post-UI)
+exit: 0
+loaded: {musicVolume=0.25, muted=false, sfxVolume=0.25}
+QA_BASELINE bestScore=140 -> QA_FINAL=140
+log: tools/audio-qa/results/standalone-harness-uifix2.log
+
+STANDALONE JAR (new empty dir, no assets/Aseprite/project; post-UI)
+normal main: audio initialized; exit 124 only from timeout 20s
+harness on fat jar classpath: exit 0, noDevice=false, probe id 0, all fixtures
+log: tools/audio-qa/results/standalone-run-uifix.log, standalone-harness-uifix.log, standalone-harness-uifix2.log
+meta: tools/audio-qa/results/standalone-meta-uifix.txt
+standalone dir: /tmp/opencode/audio-standalone-uifix-20261207103554 (qa-prefs)
+
+LIMITS
+- technical playback only, not human listening
+- Android device sound not tested
+- quick-tap/hold pickup UI not separately tested in this pass
+
+REGRESSION
+15 Playtest runs (5 seeds x minimal/no-pulse/normal): RESULT lines and full stdout SHA256 match design/audio/baseline-results.txt.

@@ -8,8 +8,8 @@ javac -cp core/build/classes/java/main -d /tmp/shelter-playtest/classes tools/pl
 java -cp core/build/classes/java/main:/tmp/shelter-playtest/classes org.l0vpre.shelter.Playtest 1
 ```
 
-The first argument is the trait seed; the supply seed is that value plus 10000 (thus `1` means trait seed 1 and supply seed 10001). Add `no-pulse` to disable Pulse, or `minimal` to keep only the starting pistol and disable Pulse.
+The first argument is the trait seed; the supply seed is that value plus 10000 and critical-hit seed is that value plus 20000. `minimal` keeps only the starting pistol, uses neither refreshes nor Pulse, and chooses the lowest-priority mandatory trait. `no-pulse` runs the normal inventory strategy without Pulse.
 
-The standard strategy spends expansion points near the starting area, places finds in available cells, merges when necessary, spends the three refreshes, and chooses damage and reload traits. Its placement search corresponds to a legal manual drag, not a short tap, which may merge first. No weapons, qualities, HP, or open cells are granted by the script.
+The standard strategy spends expansion points near the starting area, places finds in available cells, merges when necessary, and chooses damage and reload traits. It performs at most one refresh per shop, consuming free refreshes first and paying only when it holds at least twice the price. Placement search corresponds to legal manual drags; no weapons, qualities, HP, gold, or cells are granted by the script. Results report HP, level, kills, free and paid refreshes, and gold earned, spent and remaining. This simple policy does not prove general game balance.
 
-In the current temporary balance, trait seeds 1–5 with supply seeds 10001–10005 all reached victory on wave 99 with 100 barricade HP, around 1399–1402 seconds of simulated play. Seeds 1–3 also won with 100 HP without Pulse. The intentionally restricted `1 minimal` control lost on wave 20 after 431.63 seconds. These runs suggest a well-filled inventory can make the current temporary balance undemanding; they do not establish balance for all players.
+See `BALANCE.md` for the latest preliminary five-seed results and assumptions. Re-run after model changes.

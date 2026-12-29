@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img"><title>Диаграмма развёртывания</title><rect width="100%" height="100%" fill="white"/><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#253142"/></marker></defs><style>text{font-family:Arial,sans-serif;fill:#1e2936;font-size:19px} .title{font-size:30px;font-weight:bold} .small{font-size:17px} .box{fill:white;stroke:#253142;stroke-width:2} .link{fill:none;stroke:#253142;stroke-width:2} .dash{stroke-dasharray:7 5}</style>
+<text x="55" y="55" class="title" text-anchor="start">Диаграмма развёртывания</text>
+<text x="55" y="85" class="small" text-anchor="start">Локальное приложение: desktop и Android; сетевого сервера нет</text>
+<rect class="box" x="55" y="160" width="710" height="730" rx="0"/>
+<text x="85" y="200" class="" text-anchor="start">Рабочий компьютер</text>
+<rect class="box" x="830" y="160" width="710" height="730" rx="0"/>
+<text x="860" y="200" class="" text-anchor="start">Устройство Android</text>
+<rect class="box" x="90" y="245" width="640" height="270" rx="0"/>
+<text x="115" y="282" class="" text-anchor="start">«execution environment» JVM 17 + LWJGL3</text>
+<rect class="box" x="120" y="320" width="300" height="100" rx="0"/>
+<text x="140" y="355" class="" text-anchor="start">«artifact»</text>
+<text x="140" y="388" class="" text-anchor="start">Lwjgl3Launcher + core</text>
+<rect class="box" x="470" y="320" width="225" height="100" rx="0"/>
+<text x="490" y="355" class="" text-anchor="start">«artifact»</text>
+<text x="490" y="388" class="" text-anchor="start">PNG + JSON</text>
+<path class="link " d="M420 370 H470" marker-end="url(#arrow)"/>
+<rect class="box" x="120" y="555" width="575" height="90" rx="0"/>
+<text x="140" y="590" class="" text-anchor="start">«local storage» Preferences</text>
+<text x="140" y="622" class="" text-anchor="start">RecordStore</text>
+<text x="140" y="675" class="small" text-anchor="start">Локальное хранение, не СУБД</text>
+<path class="link " d="M270 420 V555" marker-end="url(#arrow)"/>
+<rect class="box" x="120" y="690" width="575" height="145" rx="0"/>
+<text x="145" y="728" class="" text-anchor="start">Только режим desktop --dev</text>
+<text x="145" y="764" class="" text-anchor="start">DesktopDevPrototype → Aseprite + исходники</text>
+<text x="145" y="800" class="small" text-anchor="start">Отслеживание и перезагрузка графики</text>
+<rect class="box" x="865" y="245" width="640" height="270" rx="0"/>
+<text x="890" y="282" class="" text-anchor="start">«execution environment» Android + libGDX</text>
+<rect class="box" x="895" y="320" width="310" height="100" rx="0"/>
+<text x="915" y="355" class="" text-anchor="start">«artifact»</text>
+<text x="915" y="388" class="" text-anchor="start">AndroidLauncher + core</text>
+<rect class="box" x="1250" y="320" width="220" height="100" rx="0"/>
+<text x="1270" y="355" class="" text-anchor="start">«artifact»</text>
+<text x="1270" y="388" class="" text-anchor="start">PNG + JSON</text>
+<path class="link " d="M1205 370 H1250" marker-end="url(#arrow)"/>
+<rect class="box" x="895" y="555" width="575" height="90" rx="0"/>
+<text x="915" y="590" class="" text-anchor="start">«local storage» Preferences</text>
+<text x="915" y="622" class="" text-anchor="start">RecordStore</text>
+<text x="915" y="675" class="small" text-anchor="start">Локальное хранение, не СУБД</text>
+<path class="link " d="M1050 420 V555" marker-end="url(#arrow)"/>
+<text x="895" y="735" class="small" text-anchor="start">Android: ресурсы включены в приложение;</text>
+<text x="895" y="765" class="small" text-anchor="start">Aseprite и отслеживание изменений не запускаются.</text>
+</svg>

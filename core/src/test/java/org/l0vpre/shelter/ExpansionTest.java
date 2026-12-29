@@ -49,7 +49,7 @@ public class ExpansionTest {
         assertEquals(3, session.getInventory().getFinds().size());
         assertFalse(session.confirmExpansion());
         assertTrue(ExpansionController.isExpansionWave(1));
-        assertTrue(ExpansionController.isExpansionWave(30));
-        assertFalse(ExpansionController.isExpansionWave(29));
+        assertTrue(ExpansionController.isExpansionWave(28));
+        assertFalse(ExpansionController.isExpansionWave(30));
     }
 }

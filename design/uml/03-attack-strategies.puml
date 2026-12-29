@@ -1,0 +1,31 @@
+@startuml
+' Снимок исходного кода: 07.12.2026, пакет org.l0vpre.shelter
+skinparam backgroundColor white
+skinparam classBackgroundColor white
+skinparam classBorderColor #333333
+skinparam classFontName DejaVu Sans
+skinparam classFontSize 18
+skinparam linetype ortho
+hide empty members
+interface AttackBehavior {
+  + attack(target: Enemy, enemies: List<Enemy>, damage: float,
+    originX: float, originY: float, range: float): void
+  + getEffectRadius(): float
+  + getCategory(): AttackCategory
+}
+class SingleAttack
+class AreaAttack {
+  - radius: float
+}
+class PierceAttack {
+  {static} + STRIP_WIDTH: float
+}
+class ConeAttack {
+  - width: float
+  - category: AttackCategory
+}
+AttackBehavior <|.. SingleAttack
+AttackBehavior <|.. AreaAttack
+AttackBehavior <|.. PierceAttack
+AttackBehavior <|.. ConeAttack
+@enduml

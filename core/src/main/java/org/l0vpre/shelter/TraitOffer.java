@@ -96,13 +96,13 @@ public record TraitOffer(TraitType type, TraitRarity rarity) {
     public String appliesTo() {
         switch (type) {
             case NORMAL_DAMAGE:
-                return "Pistol";
+                return "Normal weapons";
             case AREA_DAMAGE:
             case AREA_RELOAD:
-                return "Grenade";
+                return "AoE weapons";
             case PIERCE_DAMAGE:
             case PIERCE_RELOAD:
-                return "Bow Gun";
+                return "Pierce weapons";
             case RELOAD:
                 return "All weapons";
             case XP_GAIN:

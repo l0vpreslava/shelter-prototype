@@ -1,0 +1,36 @@
+> Task :core:compileJava
+> Task :core:processResources NO-SOURCE
+> Task :core:classes
+> Task :core:jar
+> Task :core:compileTestJava
+> Task :core:processTestResources NO-SOURCE
+> Task :core:testClasses
+> Task :core:test
+> Task :lwjgl3:compileJava
+> Task :lwjgl3:processResources
+> Task :lwjgl3:classes
+> Task :lwjgl3:jar
+> Task :lwjgl3:startScripts
+> Task :lwjgl3:installDist
+> Task :lwjgl3:desktopJar
+> Task :android:copyAndroidNatives
+> Task :android:preBuild
+> Task :android:preDebugBuild
+> Task :android:javaPreCompileDebug
+> Task :android:generateDebugResValues
+> Task :android:checkDebugAarMetadata
+> Task :android:mapDebugSourceSetPaths
+> Task :android:generateDebugResources
+> Task :android:packageDebugResources
+> Task :android:mergeDebugResources
+> Task :android:createDebugCompatibleScreenManifests
+> Task :android:extractDeepLinksDebug
+> Task :android:parseDebugLocalResources
+> Task :android:processDebugMainManifest
+> Task :android:processDebugManifest
+> Task :android:processDebugManifestForPackage
+> Task :android:processDebugResources
+> Task :android:compileDebugJavaWithJavac
+
+BUILD SUCCESSFUL in 14s
+26 actionable tasks: 26 executed

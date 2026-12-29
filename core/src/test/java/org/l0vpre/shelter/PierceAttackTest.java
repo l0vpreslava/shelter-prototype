@@ -68,7 +68,7 @@ public class PierceAttackTest {
         assertTrue(inventory.addFind(bow));
         assertTrue(inventory.toBackpack(bow, 3, 3));
         RunProgress progress = new RunProgress();
-        Battle battle = new Battle(new Barricade(100), 270, 210, 304, progress);
+        Battle battle = new Battle(new Barricade(100), 270, 210, 304, progress, TestFixtures.noCrit());
         battle.setWeapons(inventory.getBackpack());
         Enemy first = new MeleeEnemy(270, 400, 8, 0);
         Enemy second = new MeleeEnemy(270, 500, 8, 0);
@@ -78,7 +78,7 @@ public class PierceAttackTest {
         battle.addEnemy(third);
         battle.update(0.1f);
         assertEquals(2, battle.getKills());
-        assertEquals(10, progress.getGold());
+        assertEquals(100, progress.getGold());
         assertEquals(2, battle.getCooldown(bow), 0);
         assertEquals(8, third.getHp());
         assertEquals(270, battle.getShotX(), 0.001f);

@@ -17,17 +17,17 @@ public class BattleTest {
         battle.update(1.5f);
         assertEquals(100, barricade.getHp());
         battle.update(0.5f);
-        assertEquals(98, barricade.getHp());
+        assertEquals(80, barricade.getHp());
         battle.update(2);
-        assertEquals(94, barricade.getHp());
+        assertEquals(40, barricade.getHp());
     }
 
     @Test
     public void pistolSelectsClosestLivingTargetInRange() {
-        Battle battle = new Battle(new Barricade(100), 270, 210, 304);
+        Battle battle = new Battle(new Barricade(100), 270, 210, 304, null, TestFixtures.noCrit());
         Enemy outside = new MeleeEnemy(900, 304, 15, 0);
-        Enemy farther = new MeleeEnemy(270, 500, 15, 0);
-        Enemy closer = new MeleeEnemy(270, 400, 15, 0);
+        Enemy farther = new MeleeEnemy(270, 500, 1000, 0);
+        Enemy closer = new MeleeEnemy(270, 400, 1000, 0);
         battle.setWeapons(new Backpack());
         battle.addEnemy(outside);
         battle.addEnemy(farther);
@@ -35,15 +35,15 @@ public class BattleTest {
 
         battle.update(0.1f);
         assertEquals(15, outside.getHp());
-        assertEquals(15, farther.getHp());
-        assertEquals(9, closer.getHp());
+        assertEquals(1000, farther.getHp());
+        assertEquals(840, closer.getHp());
         battle.update(0.5f);
-        assertEquals(9, closer.getHp());
+        assertEquals(840, closer.getHp());
     }
 
     @Test
     public void switchesTargetAndCountsEachDeathOnce() {
-        Battle battle = new Battle(new Barricade(100), 270, 210, 304);
+        Battle battle = new Battle(new Barricade(100), 270, 210, 304, null, TestFixtures.noCrit());
         Enemy first = new MeleeEnemy(270, 400, 6, 0);
         Enemy second = new MeleeEnemy(270, 500, 6, 0);
         battle.setWeapons(new Backpack());
@@ -53,7 +53,7 @@ public class BattleTest {
         battle.update(0.1f);
         assertEquals(1, battle.getKills());
         assertEquals(1, battle.getEnemies().size());
-        battle.update(1);
+        battle.update(3.5f);
         assertEquals(2, battle.getKills());
         battle.update(2);
         assertEquals(2, battle.getKills());

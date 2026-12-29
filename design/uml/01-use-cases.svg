@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1400" viewBox="0 0 1500 1400" role="img"><title>Диаграмма вариантов использования</title><rect width="100%" height="100%" fill="white"/><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#253142"/></marker></defs><style>text{font-family:Arial,sans-serif;fill:#1e2936;font-size:19px} .title{font-size:30px;font-weight:bold} .small{font-size:17px} .box{fill:white;stroke:#253142;stroke-width:2} .link{fill:none;stroke:#253142;stroke-width:2} .dash{stroke-dasharray:7 5}</style>
+<text x="55" y="55" class="title" text-anchor="start">Диаграмма вариантов использования</text>
+<text x="55" y="85" class="small" text-anchor="start">Один внешний актор; автоматический бой запускается игроком</text>
+<rect class="box" x="480" y="115" width="950" height="1230" rx="0"/>
+<text x="520" y="151" class="" text-anchor="start">Shelter Prototype</text>
+<circle class="box" cx="215" cy="620" r="24"/>
+<path class="link " d="M215 644 V715 M175 671 H255 M215 715 L180 765 M215 715 L250 765" />
+<text x="215" y="805" class="" text-anchor="middle">Игрок</text>
+<path class="link " d="M255 670 L 610 220" />
+<ellipse class="box" cx="960" cy="220" rx="350" ry="37"/>
+<text x="960" y="227" class="" text-anchor="middle">Начать забег</text>
+<path class="link " d="M255 670 L 610 332" />
+<ellipse class="box" cx="960" cy="332" rx="350" ry="37"/>
+<text x="960" y="339" class="" text-anchor="middle">Подготовить инвентарь: перенос и слияние</text>
+<path class="link " d="M255 670 L 610 444" />
+<ellipse class="box" cx="960" cy="444" rx="350" ry="37"/>
+<text x="960" y="451" class="" text-anchor="middle">Обновить находки (Refresh)</text>
+<path class="link " d="M255 670 L 610 556" />
+<ellipse class="box" cx="960" cy="556" rx="350" ry="37"/>
+<text x="960" y="563" class="" text-anchor="middle">Расширить инвентарь (Expand)</text>
+<path class="link " d="M255 670 L 610 668" />
+<ellipse class="box" cx="960" cy="668" rx="350" ry="37"/>
+<text x="960" y="675" class="" text-anchor="middle">Начать автоматическую волну</text>
+<path class="link " d="M255 670 L 610 780" />
+<ellipse class="box" cx="960" cy="780" rx="350" ry="37"/>
+<text x="960" y="787" class="" text-anchor="middle">Применить Pulse</text>
+<path class="link " d="M255 670 L 610 892" />
+<ellipse class="box" cx="960" cy="892" rx="350" ry="37"/>
+<text x="960" y="899" class="" text-anchor="middle">Выбрать и подтвердить trait</text>
+<path class="link " d="M255 670 L 610 1004" />
+<ellipse class="box" cx="960" cy="1004" rx="350" ry="37"/>
+<text x="960" y="1011" class="" text-anchor="middle">Пауза / выход в меню</text>
+<path class="link " d="M255 670 L 610 1116" />
+<ellipse class="box" cx="960" cy="1116" rx="350" ry="37"/>
+<text x="960" y="1123" class="" text-anchor="middle">Посмотреть результат и рекорд</text>
+<path class="link " d="M255 670 L 610 1228" />
+<ellipse class="box" cx="960" cy="1228" rx="350" ry="37"/>
+<text x="960" y="1235" class="" text-anchor="middle">Начать заново</text>
+</svg>

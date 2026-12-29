@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1780" height="1280" viewBox="0 0 1780 1280" role="img">
+<rect width="100%" height="100%" fill="white"/>
+<defs><marker id="hollow" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M 1 1 L 14 8 L 1 15 Z" fill="white" stroke="#292929" stroke-width="1.7"/></marker><marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M 1 1 L 10 6 L 1 11" fill="none" stroke="#292929" stroke-width="1.6"/></marker><marker id="diamond" markerWidth="18" markerHeight="14" refX="1" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M 1 7 L 8 1 L 15 7 L 8 13 Z" fill="#292929" stroke="#292929" stroke-width="1.4"/></marker></defs>
+<g font-family="DejaVu Sans, sans-serif" fill="#202020">
+<text x="890" y="47" text-anchor="middle" font-size="26" font-weight="bold">Основные классы предметной области</text>
+<text x="890" y="78" text-anchor="middle" font-size="16" fill="#454545">«control» и «entity» — аналитические роли, а не аннотации Java</text>
+<polyline points="890,237 890,325 188,325 188,345" fill="none" stroke="#292929" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="196" y="333" text-anchor="start" font-size="15" fill="#303030" paint-order="stroke" stroke="white" stroke-width="5" stroke-linejoin="round">0..1</text>
+<polyline points="890,237 890,305 528,305 528,345" fill="none" stroke="#292929" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="536" y="333" text-anchor="start" font-size="15" fill="#303030" paint-order="stroke" stroke="white" stroke-width="5" stroke-linejoin="round">0..1</text>
+<polyline points="890,237 890,285 868,285 868,345" fill="none" stroke="#292929" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="876" y="333" text-anchor="start" font-size="15" fill="#303030" paint-order="stroke" stroke="white" stroke-width="5" stroke-linejoin="round">0..1</text>
+<polyline points="890,237 890,265 1208,265 1208,345" fill="none" stroke="#292929" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1216" y="333" text-anchor="start" font-size="15" fill="#303030" paint-order="stroke" stroke="white" stroke-width="5" stroke-linejoin="round">0..1</text>
+<polyline points="890,237 890,245 1548,245 1548,345" fill="none" stroke="#292929" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1556" y="333" text-anchor="start" font-size="15" fill="#303030" paint-order="stroke" stroke="white" stroke-width="5" stroke-linejoin="round">0..1</text>
+<polyline points="528,455 528,540 160,540 160,625" fill="none" stroke="#292929" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="528,455 528,625" fill="none" stroke="#292929" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="868,477 868,625" fill="none" stroke="#292929" stroke-width="1.7" stroke-linejoin="round" marker-start="url(#diamond)"/>
+<polyline points="868,757 868,810 1110,810 1110,905" fill="none" stroke="#292929" stroke-width="1.7" stroke-linejoin="round" marker-start="url(#diamond)"/>
+<polyline points="1260,960 1360,960" fill="none" stroke="#292929" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="1018,460 1030,460 1030,500 1710,500 1710,930 1670,930" fill="none" stroke="#292929" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="1515,1015 1515,1112 1210,1112 1210,1140" fill="none" stroke="#292929" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="1050,1190 850,1190" fill="none" stroke="#292929" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="177" y="612" text-anchor="start" font-size="15" fill="#303030" paint-order="stroke" stroke="white" stroke-width="5" stroke-linejoin="round">1</text>
+<text x="538" y="612" text-anchor="start" font-size="15" fill="#303030" paint-order="stroke" stroke="white" stroke-width="5" stroke-linejoin="round">0..*</text>
+<text x="878" y="612" text-anchor="start" font-size="15" fill="#303030" paint-order="stroke" stroke="white" stroke-width="5" stroke-linejoin="round">1</text>
+<text x="1120" y="895" text-anchor="start" font-size="15" fill="#303030" paint-order="stroke" stroke="white" stroke-width="5" stroke-linejoin="round">0..*</text>
+<text x="1349" y="950" text-anchor="start" font-size="15" fill="#303030" paint-order="stroke" stroke="white" stroke-width="5" stroke-linejoin="round">1</text>
+<text x="1680" y="920" text-anchor="start" font-size="15" fill="#303030" paint-order="stroke" stroke="white" stroke-width="5" stroke-linejoin="round">0..10</text>
+<text x="1223" y="1130" text-anchor="start" font-size="15" fill="#303030" paint-order="stroke" stroke="white" stroke-width="5" stroke-linejoin="round">1</text>
+<text x="862" y="1180" text-anchor="start" font-size="15" fill="#303030" paint-order="stroke" stroke="white" stroke-width="5" stroke-linejoin="round">0..1</text>
+<rect x="690" y="105" width="400" height="132" rx="2" fill="white" stroke="#292929" stroke-width="1.7"/>
+<text x="890" y="127" text-anchor="middle" font-size="15">«control»</text>
+<text x="890" y="154" text-anchor="middle" font-size="19" font-weight="bold">GameSession</text>
+<line x1="690" y1="167" x2="1090" y2="167" stroke="#444" stroke-width="1.3"/>
+<text x="704" y="192" font-size="18">− state: State</text>
+<text x="704" y="219" font-size="18">+ startWave(): boolean</text>
+<rect x="40" y="345" width="300" height="132" rx="2" fill="white" stroke="#292929" stroke-width="1.7"/>
+<text x="190" y="367" text-anchor="middle" font-size="15">«control»</text>
+<text x="190" y="394" text-anchor="middle" font-size="19" font-weight="bold">WaveController</text>
+<line x1="40" y1="407" x2="340" y2="407" stroke="#444" stroke-width="1.3"/>
+<text x="54" y="432" font-size="18">− spawned: int</text>
+<text x="54" y="459" font-size="18">+ update(delta, spawnY): void</text>
+<rect x="378" y="345" width="300" height="132" rx="2" fill="white" stroke="#292929" stroke-width="1.7"/>
+<text x="528" y="367" text-anchor="middle" font-size="15">«control»</text>
+<text x="528" y="394" text-anchor="middle" font-size="19" font-weight="bold">Battle</text>
+<line x1="378" y1="407" x2="678" y2="407" stroke="#444" stroke-width="1.3"/>
+<text x="392" y="432" font-size="18">− enemies: ArrayList&lt;Enemy&gt;</text>
+<text x="392" y="459" font-size="18">+ update(delta: float): void</text>
+<rect x="718" y="345" width="300" height="132" rx="2" fill="white" stroke="#292929" stroke-width="1.7"/>
+<text x="868" y="367" text-anchor="middle" font-size="15">«control»</text>
+<text x="868" y="394" text-anchor="middle" font-size="19" font-weight="bold">Inventory</text>
+<line x1="718" y1="407" x2="1018" y2="407" stroke="#444" stroke-width="1.3"/>
+<text x="732" y="432" font-size="18">− backpack: Backpack</text>
+<text x="732" y="459" font-size="15">+ getFinds(): List&lt;ItemInstance&gt;</text>
+<rect x="1058" y="345" width="300" height="132" rx="2" fill="white" stroke="#292929" stroke-width="1.7"/>
+<text x="1208" y="367" text-anchor="middle" font-size="15">«entity»</text>
+<text x="1208" y="394" text-anchor="middle" font-size="19" font-weight="bold">RunProgress</text>
+<line x1="1058" y1="407" x2="1358" y2="407" stroke="#444" stroke-width="1.3"/>
+<text x="1072" y="432" font-size="18">− xp: double</text>
+<text x="1072" y="459" font-size="18">− gold: int</text>
+<rect x="1398" y="345" width="300" height="132" rx="2" fill="white" stroke="#292929" stroke-width="1.7"/>
+<text x="1548" y="367" text-anchor="middle" font-size="15">«control»</text>
+<text x="1548" y="394" text-anchor="middle" font-size="19" font-weight="bold">SupplyController</text>
+<line x1="1398" y1="407" x2="1698" y2="407" stroke="#444" stroke-width="1.3"/>
+<text x="1412" y="432" font-size="18">− random: Random</text>
+<text x="1412" y="459" font-size="18">+ addFinds(inventory): void</text>
+<rect x="10" y="625" width="300" height="132" rx="2" fill="white" stroke="#292929" stroke-width="1.7"/>
+<text x="160" y="647" text-anchor="middle" font-size="15">«entity»</text>
+<text x="160" y="674" text-anchor="middle" font-size="19" font-weight="bold">Barricade</text>
+<line x1="10" y1="687" x2="310" y2="687" stroke="#444" stroke-width="1.3"/>
+<text x="24" y="712" font-size="18">− hp: int</text>
+<text x="24" y="739" font-size="18">+ takeDamage(damage): void</text>
+<rect x="378" y="625" width="300" height="132" rx="2" fill="white" stroke="#292929" stroke-width="1.7"/>
+<text x="528" y="647" text-anchor="middle" font-size="15">«abstract»</text>
+<text x="528" y="674" text-anchor="middle" font-size="19" font-weight="bold" font-style="italic">Enemy</text>
+<line x1="378" y1="687" x2="678" y2="687" stroke="#444" stroke-width="1.3"/>
+<text x="392" y="712" font-size="18">− hp: float</text>
+<text x="392" y="739" font-size="18">+ takeDamage(damage): void</text>
+<rect x="718" y="625" width="300" height="132" rx="2" fill="white" stroke="#292929" stroke-width="1.7"/>
+<text x="868" y="647" text-anchor="middle" font-size="15">«entity»</text>
+<text x="868" y="674" text-anchor="middle" font-size="19" font-weight="bold">Backpack</text>
+<line x1="718" y1="687" x2="1018" y2="687" stroke="#444" stroke-width="1.3"/>
+<text x="732" y="712" font-size="18">− open: boolean[][]</text>
+<text x="732" y="739" font-size="18">+ getWeaponCount(): int</text>
+<rect x="960" y="905" width="300" height="132" rx="2" fill="white" stroke="#292929" stroke-width="1.7"/>
+<text x="1110" y="927" text-anchor="middle" font-size="15">«record»</text>
+<text x="1110" y="954" text-anchor="middle" font-size="19" font-weight="bold">Placement</text>
+<line x1="960" y1="967" x2="1260" y2="967" stroke="#444" stroke-width="1.3"/>
+<text x="974" y="992" font-size="18">+ item(): ItemInstance</text>
+<text x="974" y="1019" font-size="18">+ row(): int  ·  column(): int</text>
+<rect x="1360" y="905" width="310" height="132" rx="2" fill="white" stroke="#292929" stroke-width="1.7"/>
+<text x="1515" y="927" text-anchor="middle" font-size="15">«entity»</text>
+<text x="1515" y="954" text-anchor="middle" font-size="19" font-weight="bold">ItemInstance</text>
+<line x1="1360" y1="967" x2="1670" y2="967" stroke="#444" stroke-width="1.3"/>
+<text x="1374" y="992" font-size="18">− quality: int</text>
+<text x="1374" y="1019" font-size="18">− definition: ItemDefinition</text>
+<rect x="1050" y="1140" width="320" height="105" rx="2" fill="white" stroke="#292929" stroke-width="1.7"/>
+<text x="1210" y="1162" text-anchor="middle" font-size="15">«entity»</text>
+<text x="1210" y="1189" text-anchor="middle" font-size="19" font-weight="bold">ItemDefinition</text>
+<line x1="1050" y1="1202" x2="1370" y2="1202" stroke="#444" stroke-width="1.3"/>
+<text x="1064" y="1227" font-size="18">− attack: AttackBehavior</text>
+<rect x="520" y="1140" width="330" height="105" rx="2" fill="white" stroke="#292929" stroke-width="1.7"/>
+<text x="685" y="1162" text-anchor="middle" font-size="15">«interface»</text>
+<text x="685" y="1189" text-anchor="middle" font-size="19" font-weight="bold">AttackBehavior</text>
+<line x1="520" y1="1202" x2="850" y2="1202" stroke="#444" stroke-width="1.3"/>
+<text x="534" y="1227" font-size="18">+ attack(...): void</text>
+</g>
+</svg>

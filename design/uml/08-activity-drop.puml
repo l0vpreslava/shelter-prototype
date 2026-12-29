@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 18
+start
+:drop(source, row, column);
+if (source принадлежит Inventory?) then (да)
+  :Для каждой занятой клетки формы проверить isOpen();
+  if (все клетки в границах и открыты?) then (да)
+    :targetsAt() — уникальные предметы;
+    if (одна цель и canMerge()?) then (да)
+      :merge() — улучшенный предмет\nостаётся на месте цели;
+      :return true;
+    else (нет)
+      :Рассчитать итог finds и weapon count;
+      if (finds ≤ 10 и weapons ≤ 16?) then (да)
+        :Переместить все цели в finds;
+        :place() или move() входящего предмета;
+        :return результат размещения;
+      else (нет)
+        :return false — состояние не меняется;
+      endif
+    endif
+  else (нет)
+    :return false — состояние не меняется;
+  endif
+else (нет)
+  :return false — состояние не меняется;
+endif
+stop
+@enduml

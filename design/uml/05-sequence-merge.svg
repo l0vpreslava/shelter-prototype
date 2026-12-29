@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1590" viewBox="0 0 1600 1590">
+<rect width="100%" height="100%" fill="white"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#26333d"/></marker></defs>
+<g font-family="Arial, sans-serif" fill="#192630" stroke="#26333d" stroke-width="2">
+<text x="800.0" y="42" font-size="24" text-anchor="middle" stroke="none" font-weight="bold">05 · Слияние предметов: последовательность вызовов</text>
+<rect x="-5" y="75" width="250" height="50" rx="5" fill="#eaf0f2"/>
+<text x="120.0" y="106.0" font-size="18" text-anchor="middle" stroke="none">Игрок</text>
+<path d="M 120 125 L 120 1540" fill="none" stroke-dasharray="7,6"/>
+<rect x="295" y="75" width="250" height="50" rx="5" fill="#eaf0f2"/>
+<text x="420.0" y="106.0" font-size="18" text-anchor="middle" stroke="none">ShelterPrototype / InputAdapter</text>
+<path d="M 420 125 L 420 1540" fill="none" stroke-dasharray="7,6"/>
+<rect x="685" y="75" width="250" height="50" rx="5" fill="#eaf0f2"/>
+<text x="810.0" y="106.0" font-size="18" text-anchor="middle" stroke="none">Inventory</text>
+<path d="M 810 125 L 810 1540" fill="none" stroke-dasharray="7,6"/>
+<rect x="1055" y="75" width="250" height="50" rx="5" fill="#eaf0f2"/>
+<text x="1180.0" y="106.0" font-size="18" text-anchor="middle" stroke="none">Backpack</text>
+<path d="M 1180 125 L 1180 1540" fill="none" stroke-dasharray="7,6"/>
+<path d="M 120 165 L 420 165" fill="none" marker-end="url(#arrow)"/>
+<text x="270.0" y="156" font-size="16" text-anchor="middle" stroke="none">touchUp(...)</text>
+<path d="M 420 225 L 810 225" fill="none" marker-end="url(#arrow)"/>
+<text x="615.0" y="216" font-size="16" text-anchor="middle" stroke="none">drop(source, row, column)</text>
+<path d="M 810 275 L 900 275 L 900 300 L 810 300" fill="none" marker-end="url(#arrow)"/>
+<text x="915" y="293" font-size="16" text-anchor="start" stroke="none">canDrop(source, row, column)</text>
+<path d="M 810 345 L 1180 345" fill="none" marker-end="url(#arrow)"/>
+<text x="995.0" y="336" font-size="16" text-anchor="middle" stroke="none">isOpen(...) — для каждой клетки формы</text>
+<path d="M 1180 390 L 810 390" fill="none" stroke-dasharray="7,6" marker-end="url(#arrow)"/>
+<text x="995.0" y="381" font-size="16" text-anchor="middle" stroke="none">true</text>
+<path d="M 810 440 L 900 440 L 900 465 L 810 465" fill="none" marker-end="url(#arrow)"/>
+<text x="915" y="458" font-size="16" text-anchor="start" stroke="none">targetsAt(source, row, column)</text>
+<path d="M 810 510 L 1180 510" fill="none" marker-end="url(#arrow)"/>
+<text x="995.0" y="501" font-size="16" text-anchor="middle" stroke="none">itemAt(...) — для каждой клетки формы</text>
+<path d="M 1180 555 L 810 555" fill="none" stroke-dasharray="7,6" marker-end="url(#arrow)"/>
+<text x="995.0" y="546" font-size="16" text-anchor="middle" stroke="none">target</text>
+<path d="M 810 610 L 900 610 L 900 635 L 810 635" fill="none" marker-end="url(#arrow)"/>
+<text x="915" y="628" font-size="16" text-anchor="start" stroke="none">canMerge(source, target)</text>
+<path d="M 810 680 L 1180 680" fill="none" marker-end="url(#arrow)"/>
+<text x="995.0" y="671" font-size="16" text-anchor="middle" stroke="none">getPlacements(), isOpen(), itemAt()</text>
+<path d="M 1180 725 L 810 725" fill="none" stroke-dasharray="7,6" marker-end="url(#arrow)"/>
+<text x="995.0" y="716" font-size="16" text-anchor="middle" stroke="none">цель совместима</text>
+<path d="M 810 780 L 900 780 L 900 805 L 810 805" fill="none" marker-end="url(#arrow)"/>
+<text x="915" y="798" font-size="16" text-anchor="start" stroke="none">targetsAt(...) и canMerge(...) повторно</text>
+<path d="M 810 850 L 900 850 L 900 875 L 810 875" fill="none" marker-end="url(#arrow)"/>
+<text x="915" y="868" font-size="16" text-anchor="start" stroke="none">merge(source, target)</text>
+<path d="M 810 920 L 900 920 L 900 945 L 810 945" fill="none" marker-end="url(#arrow)"/>
+<text x="915" y="938" font-size="16" text-anchor="start" stroke="none">canMerge(source, target)</text>
+<rect x="1350" y="975" width="220" height="50" rx="5" fill="#eaf0f2"/>
+<text x="1460.0" y="1006.0" font-size="18" text-anchor="middle" stroke="none">ItemInstance</text>
+<path d="M 1460 1025 L 1460 1540" fill="none" stroke-dasharray="7,6"/>
+<path d="M 810 1000 L 1460 1000" fill="none" marker-end="url(#arrow)"/>
+<text x="1135.0" y="991" font-size="16" text-anchor="middle" stroke="none">«create» new ItemInstance(...)</text>
+<path d="M 1460 1050 L 810 1050" fill="none" stroke-dasharray="7,6" marker-end="url(#arrow)"/>
+<text x="1135.0" y="1041" font-size="16" text-anchor="middle" stroke="none">improved</text>
+<path d="M 810 1115 L 1180 1115" fill="none" marker-end="url(#arrow)"/>
+<text x="995.0" y="1106" font-size="16" text-anchor="middle" stroke="none">remove(source), remove(target)</text>
+<path d="M 810 1185 L 1180 1185" fill="none" marker-end="url(#arrow)"/>
+<text x="995.0" y="1176" font-size="16" text-anchor="middle" stroke="none">place(improved, targetRow, targetColumn)</text>
+<path d="M 1180 1230 L 810 1230" fill="none" stroke-dasharray="7,6" marker-end="url(#arrow)"/>
+<text x="995.0" y="1221" font-size="16" text-anchor="middle" stroke="none">true</text>
+<text x="825" y="1305" font-size="16" text-anchor="start" stroke="none">source удаляется также из finds, если он там находится</text>
+<path d="M 810 1380 L 420 1380" fill="none" stroke-dasharray="7,6" marker-end="url(#arrow)"/>
+<text x="615.0" y="1371" font-size="16" text-anchor="middle" stroke="none">true</text>
+<path d="M 420 1460 L 120 1460" fill="none" stroke-dasharray="7,6" marker-end="url(#arrow)"/>
+<text x="270.0" y="1451" font-size="16" text-anchor="middle" stroke="none">обновлённый рюкзак</text>
+</g></svg>

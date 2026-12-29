@@ -50,13 +50,19 @@ public class HeroAnimationTest {
     @Test
     public void battleSignalsConsecutiveActualShotsEvenWhileEffectRemainsVisible() {
         Inventory inventory = TestFixtures.inventory();
-        Battle battle = new Battle(new Barricade(100), 270, 210, 304);
+        Battle battle = new Battle(new Barricade(100), 270, 210, 304, null, TestFixtures.noCrit());
+        assertTrue(inventory.leaveHere(inventory.getBackpack().itemAt(3, 3)));
+        ItemDefinition rapid = new ItemDefinition("rapid", "Rapid",
+                java.util.List.of(new Cell(0, 0)), 1, 0.1f, 450, new SingleAttack());
+        ItemInstance weapon = new ItemInstance(rapid, 1);
+        assertTrue(inventory.addFind(weapon));
+        assertTrue(inventory.toBackpack(weapon, 3, 3));
         battle.setWeapons(inventory.getBackpack());
         battle.addEnemy(new MeleeEnemy(270, 400, 100, 0));
         battle.update(0.01f);
         assertEquals(1, battle.getShotSequence());
         assertTrue(battle.isShotVisible());
-        battle.update(1);
+        battle.update(0.1f);
         assertEquals(2, battle.getShotSequence());
         assertTrue(battle.isShotVisible());
     }

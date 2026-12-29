@@ -4,9 +4,20 @@ plugins {
 
 def artDir = file('art/aseprite')
 def uiArtDir = file('art/ui-drafts')
+def fxArtDir = file('art/fx-drafts')
 def assetsDir = file('assets/sprites')
-def names = ['hero', 'enemy-melee', 'enemy-ranged', 'weapon-pistol', 'weapon-grenade', 'weapon-bow', 'barricade',
-             'ui-panel', 'ui-button', 'ui-button-primary', 'ui-slot']
+def names = [
+        'hero', 'enemy-melee', 'enemy-ranged', 'boss', 'barricade', 'arena', 'side-wall',
+        'weapon-pistol', 'weapon-machinegun', 'weapon-bow', 'weapon-grenade', 'weapon-shotgun',
+        'weapon-assault-rifle', 'weapon-grenade-launcher', 'weapon-flamethrower', 'weapon-sniper', 'weapon-laser',
+        'artifact-coin', 'artifact-medal', 'artifact-spiked-barricade', 'artifact-silencer',
+        'artifact-scope', 'artifact-stimpack', 'artifact-toolbox',
+        'fx-bullet', 'fx-enemy-bullet', 'fx-bow-bolt', 'fx-grenade', 'fx-launcher-shell',
+        'fx-muzzle-flash', 'fx-hit', 'fx-explosion', 'fx-flame', 'fx-laser',
+        'ui-panel', 'ui-button', 'ui-button-primary', 'ui-slot',
+        'trait-normal-damage', 'trait-area-damage', 'trait-xp-gain', 'trait-reload',
+        'trait-area-reload', 'trait-pierce-damage', 'trait-pierce-reload'
+]
 def asepriteCommand = System.getenv('ASEPRITE') ?: 'aseprite'
 def asepriteAvailable = new File(asepriteCommand).isAbsolute()
         ? new File(asepriteCommand).canExecute()
@@ -17,6 +28,7 @@ def asepriteAvailable = new File(asepriteCommand).isAbsolute()
 tasks.register('exportArt') {
     inputs.files(fileTree(artDir) { include '*.aseprite', '*.ase' })
     inputs.files(fileTree(uiArtDir) { include '*.aseprite', '*.ase' })
+    inputs.files(fileTree(fxArtDir) { include '*.aseprite', '*.ase' })
     inputs.property('asepriteCommand', asepriteCommand)
     inputs.property('asepriteAvailable', asepriteAvailable)
     outputs.files(names.collectMany { name ->
@@ -25,7 +37,8 @@ tasks.register('exportArt') {
 
     doLast {
         names.each { name ->
-            def sourceDir = name.startsWith('ui-') ? uiArtDir : artDir
+            def sourceDir = name.startsWith('ui-') ? uiArtDir :
+                    (name.startsWith('fx-') ? fxArtDir : artDir)
             def sources = [name + '.aseprite', name + '.ase'].collect { new File(sourceDir, it) }
                     .findAll { it.isFile() }
             def png = new File(assetsDir, name + '.png')

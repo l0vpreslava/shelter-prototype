@@ -1,6 +1,15 @@
 package org.l0vpre.shelter;
 
 public class TestFixtures {
+    public static java.util.Random noCrit() {
+        return new java.util.Random() {
+            @Override
+            public float nextFloat() {
+                return 1f;
+            }
+        };
+    }
+
     public static void confirmExpansion(GameSession session) {
         ExpansionController expansion = session.getExpansion();
         for (int column = 0; column < 9; column++) {

@@ -1,0 +1,21 @@
+07.12.2026, before audio implementation. Production Playtest, seeds 1..5.
+Each group order: minimal, no-pulse, normal. No test weapons/HP/gold granted.
+Baseline core tests: 159 passed, no failures/errors/skips.
+Raw output: /tmp/opencode/audio-baseline-playtest/output.txt
+Raw SHA256: 2bad6022e64e55425a4b95a4e5574659183abcd0707bbb70ab1a68c7f7556094
+
+RESULT seed=1 state=GAME_OVER time=66.73 wave=3 complete=2 hp=0 level=3 kills=14 freeRefresh=3 paidRefresh=0 gold=700 earned=700 spent=0 loops=676
+RESULT seed=1 state=VICTORY time=1463.23 wave=99 complete=99 hp=650 level=30 kills=2166 freeRefresh=0 paidRefresh=10 gold=59637 earned=172968 spent=113331 loops=14824
+RESULT seed=1 state=VICTORY time=1449.60 wave=99 complete=99 hp=650 level=30 kills=2166 freeRefresh=0 paidRefresh=10 gold=59637 earned=172968 spent=113331 loops=14690
+RESULT seed=2 state=GAME_OVER time=84.17 wave=4 complete=3 hp=0 level=3 kills=17 freeRefresh=3 paidRefresh=0 gold=850 earned=850 spent=0 loops=853
+RESULT seed=2 state=VICTORY time=1425.40 wave=99 complete=99 hp=450 level=30 kills=2166 freeRefresh=0 paidRefresh=10 gold=82100 earned=195431 spent=113331 loops=14442
+RESULT seed=2 state=VICTORY time=1415.62 wave=99 complete=99 hp=450 level=30 kills=2166 freeRefresh=0 paidRefresh=10 gold=82100 earned=195431 spent=113331 loops=14344
+RESULT seed=3 state=GAME_OVER time=66.73 wave=3 complete=2 hp=0 level=3 kills=14 freeRefresh=3 paidRefresh=0 gold=700 earned=700 spent=0 loops=676
+RESULT seed=3 state=VICTORY time=1420.27 wave=99 complete=99 hp=950 level=30 kills=2166 freeRefresh=0 paidRefresh=10 gold=75113 earned=188444 spent=113331 loops=14396
+RESULT seed=3 state=VICTORY time=1411.98 wave=99 complete=99 hp=950 level=30 kills=2166 freeRefresh=0 paidRefresh=10 gold=75113 earned=188444 spent=113331 loops=14315
+RESULT seed=4 state=GAME_OVER time=85.17 wave=4 complete=3 hp=0 level=3 kills=17 freeRefresh=3 paidRefresh=0 gold=850 earned=850 spent=0 loops=863
+RESULT seed=4 state=VICTORY time=1482.12 wave=99 complete=99 hp=650 level=30 kills=2166 freeRefresh=0 paidRefresh=10 gold=66179 earned=179510 spent=113331 loops=15018
+RESULT seed=4 state=VICTORY time=1452.82 wave=99 complete=99 hp=650 level=30 kills=2166 freeRefresh=0 paidRefresh=10 gold=66179 earned=179510 spent=113331 loops=14721
+RESULT seed=5 state=GAME_OVER time=84.73 wave=4 complete=3 hp=0 level=3 kills=18 freeRefresh=3 paidRefresh=0 gold=900 earned=900 spent=0 loops=859
+RESULT seed=5 state=VICTORY time=1424.95 wave=99 complete=99 hp=150 level=30 kills=2166 freeRefresh=0 paidRefresh=10 gold=49543 earned=162874 spent=113331 loops=14445
+RESULT seed=5 state=VICTORY time=1403.40 wave=99 complete=99 hp=150 level=30 kills=2166 freeRefresh=0 paidRefresh=10 gold=49543 earned=162874 spent=113331 loops=14231

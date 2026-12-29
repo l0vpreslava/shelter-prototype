@@ -25,8 +25,9 @@ public class GoldQualityTest {
     }
 
     @Test
-    public void goldTemporarilyKeepsPurpleDamage() {
-        assertEquals(remainingHpAfterShot(3), remainingHpAfterShot(4));
+    public void goldAndPurpleUseTheirDistinctCatalogDamage() {
+        assertEquals(740, remainingHpAfterShot(3));
+        assertEquals(690, remainingHpAfterShot(4));
     }
 
     private int remainingHpAfterShot(int quality) {
@@ -36,9 +37,9 @@ public class GoldQualityTest {
         ItemInstance weapon = new ItemInstance(Weapons.pistol(), quality);
         inventory.addFind(weapon);
         inventory.toBackpack(weapon, 3, 3);
-        Battle battle = new Battle(new Barricade(100), 270, 210, 304);
+        Battle battle = new Battle(new Barricade(100), 270, 210, 304, null, TestFixtures.noCrit());
         battle.setWeapons(inventory.getBackpack());
-        Enemy target = new MeleeEnemy(270, 400, 50, 0);
+        Enemy target = new MeleeEnemy(270, 400, 1000, 0);
         battle.addEnemy(target);
         battle.update(0.1f);
         return target.getHp();

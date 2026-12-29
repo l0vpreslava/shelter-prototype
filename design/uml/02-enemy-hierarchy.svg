@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1060" viewBox="0 0 1600 1060" role="img">
+<rect width="100%" height="100%" fill="white"/>
+<defs><marker id="hollow" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M 1 1 L 14 8 L 1 15 Z" fill="white" stroke="#292929" stroke-width="1.7"/></marker><marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M 1 1 L 10 6 L 1 11" fill="none" stroke="#292929" stroke-width="1.6"/></marker></defs>
+<g font-family="DejaVu Sans, sans-serif" fill="#202020">
+<text x="800" y="47" text-anchor="middle" font-size="26" font-weight="bold">Иерархия противников</text>
+<text x="800" y="78" text-anchor="middle" font-size="16" fill="#454545">Классы пакета org.l0vpre.shelter</text>
+<polyline points="480,585 480,475 800,475 800,409" fill="none" stroke="#292929" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#hollow)"/>
+<polyline points="1120,585 1120,475 800,475" fill="none" stroke="#292929" stroke-width="1.7" stroke-linejoin="round"/>
+<polyline points="480,874 480,725" fill="none" stroke="#292929" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#hollow)"/>
+<rect x="495" y="115" width="610" height="294" rx="2" fill="white" stroke="#292929" stroke-width="1.7"/>
+<text x="800" y="137" text-anchor="middle" font-size="15">«abstract»</text>
+<text x="800" y="164" text-anchor="middle" font-size="19" font-weight="bold" font-style="italic">Enemy</text>
+<line x1="495" y1="177" x2="1105" y2="177" stroke="#444" stroke-width="1.3"/>
+<text x="509" y="202" font-size="18">− x, y, hp, speed: float</text>
+<text x="509" y="229" font-size="18">+ update(delta: float, stopY: float): void</text>
+<text x="509" y="256" font-size="18">+ attack(delta: float, stopY: float, barricade: Barricade): void</text>
+<text x="509" y="283" font-size="18">+ takeDamage(damage: float): void</text>
+<text x="509" y="310" font-size="18" font-style="italic">+ getStopY(barricadeStopY: float): float</text>
+<text x="509" y="337" font-size="18" font-style="italic">+ getAttackInterval(): float</text>
+<text x="509" y="364" font-size="18" font-style="italic">+ getSpriteName(): String</text>
+<text x="509" y="391" font-size="18">+ getAttackDamage(): int</text>
+<rect x="180" y="585" width="600" height="140" rx="2" fill="white" stroke="#292929" stroke-width="1.7"/>
+<text x="480" y="615" text-anchor="middle" font-size="19" font-weight="bold">MeleeEnemy</text>
+<line x1="180" y1="628" x2="780" y2="628" stroke="#444" stroke-width="1.3"/>
+<text x="194" y="653" font-size="18">+ getStopY(barricadeStopY: float): float</text>
+<text x="194" y="680" font-size="18">+ getAttackInterval(): float</text>
+<text x="194" y="707" font-size="18">+ getSpriteName(): String</text>
+<rect x="820" y="585" width="600" height="140" rx="2" fill="white" stroke="#292929" stroke-width="1.7"/>
+<text x="1120" y="615" text-anchor="middle" font-size="19" font-weight="bold">RangedEnemy</text>
+<line x1="820" y1="628" x2="1420" y2="628" stroke="#444" stroke-width="1.3"/>
+<text x="834" y="653" font-size="18">+ getStopY(barricadeStopY: float): float</text>
+<text x="834" y="680" font-size="18">+ getAttackInterval(): float</text>
+<text x="834" y="707" font-size="18">+ getSpriteName(): String</text>
+<rect x="180" y="874" width="600" height="113" rx="2" fill="white" stroke="#292929" stroke-width="1.7"/>
+<text x="480" y="904" text-anchor="middle" font-size="19" font-weight="bold">BossEnemy</text>
+<line x1="180" y1="917" x2="780" y2="917" stroke="#444" stroke-width="1.3"/>
+<text x="194" y="942" font-size="18">+ getSpriteName(): String</text>
+<text x="194" y="969" font-size="18">+ getAttackDamage(): int</text>
+</g>
+</svg>

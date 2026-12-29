@@ -8,3 +8,5 @@ local.properties
 /dist/
 
 **/bin/
+
+/tools/audio-qa/classes/

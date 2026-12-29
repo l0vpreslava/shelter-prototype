@@ -19,6 +19,8 @@ public class GameSession {
     private ExpansionController expansion;
     private float abilityCooldown;
     private int refreshesRemaining;
+    private int paidRefreshes;
+    private final Random criticalRandom;
     private int currentWave;
     private int completedWaves;
     private int speed = 1;
@@ -34,14 +36,43 @@ public class GameSession {
     private final TraitGenerator traitGenerator;
     private final Random supplyRandom;
     private List<TraitOffer> traitOffers = Collections.emptyList();
+    private GameEventSink eventSink = GameEventSink.NONE;
 
     public GameSession() {
-        this(new Random(), new Random());
+        this(new Random(), new Random(), new Random());
     }
 
     public GameSession(Random traitRandom, Random supplyRandom) {
+        this(traitRandom, supplyRandom, new Random());
+    }
+
+    public GameSession(Random traitRandom, Random supplyRandom, Random criticalRandom) {
+        this.criticalRandom = criticalRandom;
         this.traitGenerator = new TraitGenerator(traitRandom);
         this.supplyRandom = supplyRandom;
+    }
+
+    public void setEventSink(GameEventSink sink) {
+        eventSink = GameEventSink.safe(sink);
+        if (barricade != null) {
+            barricade.setEventSink(eventSink);
+        }
+        if (battle != null) {
+            battle.setEventSink(eventSink);
+        }
+        if (inventory != null) {
+            inventory.setEventSink(eventSink);
+        }
+        if (expansion != null) {
+            expansion.setEventSink(eventSink);
+        }
+        if (progress != null) {
+            progress.setEventSink(eventSink);
+        }
+    }
+
+    private void emit(GameEvent event) {
+        eventSink.emit(event);
     }
 
     public State getState() {
@@ -86,7 +117,12 @@ public class GameSession {
         if (state != State.CHOOSING_TRAIT || index < 0 || index >= traitOffers.size()) {
             return false;
         }
+        if (index == selectedTrait) {
+            return true;
+        }
         selectedTrait = index;
+        TraitOffer offer = traitOffers.get(index);
+        emit(GameEvent.of(GameEvent.Type.TRAIT_SELECT, offer.title(), offer.rarity().ordinal()));
         return true;
     }
 
@@ -94,8 +130,10 @@ public class GameSession {
         if (state != State.CHOOSING_TRAIT || selectedTrait < 0) {
             return false;
         }
-        battle.applyTrait(traitOffers.get(selectedTrait));
+        TraitOffer offer = traitOffers.get(selectedTrait);
+        battle.applyTrait(offer);
         selectedTrait = -1;
+        emit(GameEvent.of(GameEvent.Type.TRAIT_CONFIRM, offer.title(), offer.rarity().ordinal()));
         nextChoice();
         return true;
     }
@@ -107,7 +145,7 @@ public class GameSession {
     private void nextChoice() {
         if (progress.hasPendingLevel()) {
             traitLevel = progress.takePendingLevel();
-            traitOffers = traitGenerator.generate(PrototypeBalance.TRAIT_OFFER_COUNT);
+            traitOffers = traitGenerator.generate(PrototypeBalance.TRAIT_OFFER_COUNT, currentWave);
             selectedTrait = -1;
             state = State.CHOOSING_TRAIT;
         } else if (supplyPending) {
@@ -139,6 +177,7 @@ public class GameSession {
             }
             if (closed > 0) {
                 expansion = new ExpansionController(inventory.getBackpack(), Math.min(6, closed));
+                expansion.setEventSink(eventSink);
                 initialExpansion = false;
                 state = State.EXPANDING;
                 return;
@@ -207,10 +246,11 @@ public class GameSession {
     public void start() {
         result = null;
         inventory = new Inventory();
-        barricade = new Barricade(100);
+        barricade = new Barricade(PrototypeBalance.BARRICADE_HP);
         progress = new RunProgress();
         battle = new Battle(barricade, CombatLayout.HERO_X, CombatLayout.HERO_Y,
-                CombatLayout.STOP_Y, progress);
+                CombatLayout.STOP_Y, progress, criticalRandom);
+        battle.setBackpack(inventory.getBackpack());
         supply = null;
         expansion = new ExpansionController(inventory.getBackpack(), 12);
         initialExpansion = true;
@@ -219,7 +259,8 @@ public class GameSession {
         traitOffers = Collections.emptyList();
         wave = null;
         abilityCooldown = 0;
-        refreshesRemaining = 3;
+        refreshesRemaining = PrototypeBalance.FREE_REFRESHES;
+        paidRefreshes = 0;
         currentWave = 0;
         completedWaves = 0;
         speed = 1;
@@ -229,19 +270,42 @@ public class GameSession {
         expansionDue = false;
         pausedFromState = null;
         state = State.EXPANDING;
+        inventory.setEventSink(eventSink);
+        barricade.setEventSink(eventSink);
+        progress.setEventSink(eventSink);
+        battle.setEventSink(eventSink);
+        expansion.setEventSink(eventSink);
+        emit(GameEvent.of(GameEvent.Type.RUN_START));
     }
 
     public int getRefreshesRemaining() {
         return refreshesRemaining;
     }
 
+    public int getRefreshCost() {
+        return refreshesRemaining > 0 ? 0 : PrototypeBalance.refreshCost(paidRefreshes);
+    }
+
+    public int getPaidRefreshes() {
+        return paidRefreshes;
+    }
+
     public boolean refreshFinds() {
-        if (state != State.PREPARING || refreshesRemaining == 0) {
+        if (state != State.PREPARING) {
+            return false;
+        }
+        int cost = getRefreshCost();
+        if (cost > 0 && !progress.spendGold(cost)) {
             return false;
         }
         inventory.discardFinds();
         supply.addFinds(inventory);
-        refreshesRemaining--;
+        if (refreshesRemaining > 0) {
+            refreshesRemaining--;
+        } else {
+            paidRefreshes++;
+        }
+        emit(GameEvent.of(GameEvent.Type.REFRESH, "", cost));
         return true;
     }
 
@@ -257,6 +321,7 @@ public class GameSession {
         currentWave++;
         wave = new WaveController(battle, currentWave);
         state = State.PLAYING;
+        emit(GameEvent.of(GameEvent.Type.WAVE_START, "", currentWave));
         return true;
     }
 
@@ -294,6 +359,7 @@ public class GameSession {
 
     private void completeWave() {
         completedWaves++;
+        emit(GameEvent.of(GameEvent.Type.WAVE_COMPLETE, "", completedWaves));
         if (completedWaves == PrototypeBalance.MAX_WAVE) {
             finishRun(true);
             return;
@@ -321,10 +387,15 @@ public class GameSession {
     }
 
     private void finishRun(boolean victory) {
-        if (result == null) {
-            result = new RunResult(victory, currentWave, completedWaves, battle.getKills(), progress.getGold());
+        boolean firstResult = result == null;
+        if (firstResult) {
+            result = new RunResult(victory, currentWave, completedWaves, battle.getKills(), progress.getGold(),
+                    progress.getGoldEarned(), progress.getGoldSpent());
         }
         state = victory ? State.VICTORY : State.GAME_OVER;
+        if (firstResult) {
+            emit(GameEvent.of(GameEvent.Type.RUN_END, "", victory ? 1 : 0));
+        }
     }
 
     public void menu() {
@@ -335,6 +406,7 @@ public class GameSession {
         lastSimulatedDelta = 0;
         if (battle != null) {
             battle.setSpawnY(spawnY);
+            battle.recalculateBarricade();
         }
         if (state != State.PLAYING || delta <= 0) {
             accumulatedTime = 0;
@@ -345,7 +417,11 @@ public class GameSession {
         while (accumulatedTime + 0.0000001 >= SIMULATION_STEP && state == State.PLAYING) {
             float step = (float) SIMULATION_STEP;
             accumulatedTime -= SIMULATION_STEP;
+            float previousCooldown = abilityCooldown;
             abilityCooldown = Math.max(0, abilityCooldown - step);
+            if (previousCooldown > 0 && abilityCooldown == 0) {
+                emit(GameEvent.of(GameEvent.Type.PULSE_READY));
+            }
             wave.update(step, spawnY);
             lastSimulatedDelta += step;
             if (battle.isGameOver()) {

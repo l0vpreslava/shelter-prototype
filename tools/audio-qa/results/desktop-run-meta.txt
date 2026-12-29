@@ -1,0 +1,2 @@
+QA_PREFS=/tmp/opencode/audio-qa-prefs-canonical-20261207102941
+QA_HOME=/tmp/opencode/audio-qa-home-canonical-20261207102941
